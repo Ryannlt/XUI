@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using Holdfast.Modding;
+using Xui.Shared.Logging;
+using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Protocol;
+using Xui.Shared.Panel.View;
+
+namespace Xui.Features.Panel
+{
+    // XUI's client half: learns the modules from the store, listens on their channels, and carries the presenter's requests to the servers.
+    // Every request goes on XUI's own channel; each module's server hears it there and answers on its own.
+    public sealed class PanelClient : IPanelChannel, IPanelHost, IDisposable
+    {
+        private const string QuietUnlock = "rc admin menu";
+        private const string Prefix = "Xui";
+
+        private readonly ModContext _context;
+        private readonly IModNetworking _networking;
+        private readonly ModLog _log;
+        private readonly PanelPresenter _presenter;
+        private readonly PanelWindow _window;
+        private readonly PanelHotkey _hotkey;
+        private readonly HashSet<uint> _modules = new();
+        private readonly PageParts _parts = new();
+
+        public PanelClient(ModContext context)
+        {
+            _context = context;
+            _networking = context.Networking;
+            _log = context.Log.For("Panel");
+            _presenter = new PanelPresenter(this, context.Clock);
+            _window = new PanelWindow(_presenter, this, Prefix);
+            _hotkey = new PanelHotkey(context.ClientQueries);
+            context.FrameTicked += OnFrame;
+        }
+
+        public void Dispose()
+        {
+            _context.FrameTicked -= OnFrame;
+            _window.Dispose();
+        }
+
+        public void SendHello() => _networking.SendModMessageToServer(PanelWire.Hello, PanelWire.Bytes(PanelWire.Version.ToString()));
+
+        public void SendBye() => _networking.SendModMessageToServer(PanelWire.Bye, Array.Empty<byte>());
+
+        public bool SendRun(string module, int seq, string command)
+        {
+            byte[] data = PanelWire.WriteRun(module, seq, command);
+            return data.Length <= PanelWire.MaxRunBytes && _networking.SendModMessageToServer(PanelWire.Run, data);
+        }
+
+        public void RunConsole(string command) => _context.Console.Execute(command, logResult: false);
+
+        public void Unlock() => RunConsole(QuietUnlock);
+
+        public void OnMessage(uint modId, string messageName, byte[] data)
+        {
+            if (messageName == PanelWire.Page) ReadPage(PanelWire.Text(data));
+            else if (messageName == PanelWire.PagePart && _parts.TryAdd(modId, data, out string json)) ReadPage(json);
+            else if (messageName == PanelWire.Reply && PanelWire.TryReadReply(data, out PanelReply reply)) _presenter.OnReply(reply.Seq, reply.Ok, reply.Text);
+        }
+
+        public void OnStoreChanged(string key, byte[] value)
+        {
+            if (key != PanelWire.ModulesKey || value == null) return;
+
+            foreach (string line in PanelWire.Text(value).Split('\n'))
+            {
+                int split = line.IndexOf('=');
+                if (split > 0 && uint.TryParse(line.Substring(split + 1), out uint id) && _modules.Add(id)) Listen(line.Substring(0, split), id);
+            }
+        }
+
+        private void Listen(string module, uint id)
+        {
+            _networking.RegisterModMessageListener(id);
+            _log.Info($"Listening to module {module} on channel {id}.");
+            if (_presenter.IsOpen) SendHello();
+        }
+
+        private void ReadPage(string json)
+        {
+            if (PanelCodec.TryRead(json, out PanelPage page)) _presenter.OnPage(page);
+            else _log.Warning("A panel page could not be read and was skipped.");
+        }
+
+        private void OnFrame()
+        {
+            if (_hotkey.PressedThisFrame()) _presenter.Toggle();
+            _presenter.Tick();
+            _window.Step();
+        }
+    }
+}

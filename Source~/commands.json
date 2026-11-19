@@ -1,0 +1,524 @@
+{
+ "tab": "Commands",
+ "icon": "C",
+ "order": 1,
+ "empty": "No commands you may run on this server.",
+ "groups": [
+  {
+   "name": "Players",
+   "entries": [
+    {
+     "label": "Kick",
+     "meta": "serverAdmin",
+     "help": "Removes a player from the server. They can rejoin.",
+     "template": "serverAdmin kick {player} {reason}",
+     "run": "Kick",
+     "confirm": true,
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to kick.",
+       "type": "player"
+      },
+      {
+       "name": "reason",
+       "label": "Reason",
+       "description": "Shown to the player. Optional.",
+       "type": "text",
+       "placeholder": "Optional"
+      }
+     ]
+    },
+    {
+     "label": "Ban",
+     "meta": "serverAdmin",
+     "help": "Bans a player from the server. Remove a ban in the banned players file.",
+     "template": "serverAdmin ban {player} {reason}",
+     "run": "Ban",
+     "confirm": true,
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to ban.",
+       "type": "player"
+      },
+      {
+       "name": "reason",
+       "label": "Reason",
+       "description": "Kept in the ban list and shown to the player.",
+       "type": "text",
+       "placeholder": "Reason"
+      }
+     ]
+    },
+    {
+     "label": "Slay",
+     "meta": "serverAdmin",
+     "help": "Kills a player where they stand.",
+     "template": "serverAdmin slay {player}",
+     "run": "Slay",
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to slay.",
+       "type": "player"
+      }
+     ]
+    },
+    {
+     "label": "Slap",
+     "meta": "serverAdmin",
+     "help": "Takes some health from a player.",
+     "template": "serverAdmin slap {player} {amount} {reason}",
+     "run": "Slap",
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to slap.",
+       "type": "player"
+      },
+      {
+       "name": "amount",
+       "label": "Damage",
+       "description": "Health to take, out of 100.",
+       "type": "number",
+       "min": 0,
+       "max": 100,
+       "step": 1,
+       "value": 10
+      },
+      {
+       "name": "reason",
+       "label": "Reason",
+       "description": "Shown to the player. Optional.",
+       "type": "text",
+       "placeholder": "Optional"
+      }
+     ]
+    },
+    {
+     "label": "Revive",
+     "meta": "serverAdmin",
+     "help": "Brings a dead player back where they fell.",
+     "template": "serverAdmin revive {player}",
+     "run": "Revive",
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to revive.",
+       "type": "player"
+      }
+     ]
+    },
+    {
+     "label": "Set health",
+     "meta": "serverAdmin",
+     "help": "Sets a player's health.",
+     "template": "serverAdmin setHealth {player} {health}",
+     "run": "Set",
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Whose health to set.",
+       "type": "player"
+      },
+      {
+       "name": "health",
+       "label": "Health",
+       "description": "The new health, out of 100.",
+       "type": "number",
+       "min": 1,
+       "max": 100,
+       "step": 1,
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Mute or unmute",
+     "meta": "serverAdmin",
+     "help": "Mutes or unmutes a player's text chat or voice chat until the map changes.",
+     "template": "serverAdmin {action} {player}",
+     "run": "Apply",
+     "options": [
+      {
+       "name": "action",
+       "label": "What",
+       "description": "Which chat, and whether to mute or unmute it.",
+       "type": "set",
+       "values": [
+        {
+         "value": "chatMute",
+         "label": "Mute text chat",
+         "description": "The player can't type in chat."
+        },
+        {
+         "value": "chatUnmute",
+         "label": "Unmute text chat",
+         "description": "The player can type in chat again."
+        },
+        {
+         "value": "voipMute",
+         "label": "Mute voice",
+         "description": "Nobody hears the player's voice chat."
+        },
+        {
+         "value": "voipUnmute",
+         "label": "Unmute voice",
+         "description": "The player's voice chat is heard again."
+        }
+       ]
+      },
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to mute or unmute.",
+       "type": "player"
+      }
+     ]
+    },
+    {
+     "label": "Bring to me",
+     "meta": "teleport",
+     "help": "Teleports a player to where you stand. Admins only: it can never be given to a group.",
+     "template": "teleport {player} me",
+     "run": "Teleport",
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to bring.",
+       "type": "player"
+      }
+     ]
+    },
+    {
+     "label": "Go to player",
+     "meta": "teleport",
+     "help": "Teleports you to a player. Admins only: it can never be given to a group, since it shows where they are.",
+     "template": "teleport me {player}",
+     "run": "Teleport",
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who to go to.",
+       "type": "player"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chat",
+   "entries": [
+    {
+     "label": "Broadcast",
+     "meta": "broadcast",
+     "help": "Sends a message to every connected player, signed as an admin message.",
+     "template": "broadcast {message}",
+     "run": "Send",
+     "options": [
+      {
+       "name": "message",
+       "label": "Message",
+       "description": "What every player sees.",
+       "type": "text",
+       "placeholder": "Message to everyone"
+      }
+     ]
+    },
+    {
+     "label": "Quiet broadcast",
+     "meta": "serverAdmin",
+     "help": "Sends a message to every player without the admin name on it.",
+     "template": "serverAdmin quietBroadcastMessage {message}",
+     "run": "Send",
+     "options": [
+      {
+       "name": "message",
+       "label": "Message",
+       "description": "What every player sees.",
+       "type": "text",
+       "placeholder": "Message to everyone"
+      }
+     ]
+    },
+    {
+     "label": "Private message",
+     "meta": "serverAdmin",
+     "help": "Sends a message only one player sees.",
+     "template": "serverAdmin privateMessage {player} {message}",
+     "run": "Send",
+     "options": [
+      {
+       "name": "player",
+       "label": "Player",
+       "description": "Who gets the message.",
+       "type": "player"
+      },
+      {
+       "name": "message",
+       "label": "Message",
+       "description": "What they see.",
+       "type": "text",
+       "placeholder": "Message"
+      }
+     ]
+    },
+    {
+     "label": "Poll",
+     "meta": "poll",
+     "help": "Starts the game's own poll, shown to every player.",
+     "template": "poll {seconds} {question} | {optionA} | {optionB}",
+     "run": "Start poll",
+     "options": [
+      {
+       "name": "seconds",
+       "label": "Duration",
+       "description": "How long the poll stays open, in seconds.",
+       "type": "number",
+       "min": 10,
+       "max": 120,
+       "hardMax": 600,
+       "step": 1,
+       "value": 30
+      },
+      {
+       "name": "question",
+       "label": "Question",
+       "description": "The question players vote on.",
+       "type": "text",
+       "placeholder": "Question"
+      },
+      {
+       "name": "optionA",
+       "label": "Option A",
+       "description": "The first answer.",
+       "type": "text",
+       "placeholder": "Yes"
+      },
+      {
+       "name": "optionB",
+       "label": "Option B",
+       "description": "The second answer.",
+       "type": "text",
+       "placeholder": "No"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Round",
+   "entries": [
+    {
+     "label": "All charge",
+     "meta": "ac",
+     "help": "Starts All Charge after a delay. Cancel stops one that is counting down.",
+     "template": "ac {delay}",
+     "run": "Start",
+     "more": [
+      {
+       "label": "Cancel",
+       "text": "ac -1"
+      }
+     ],
+     "options": [
+      {
+       "name": "delay",
+       "label": "Delay",
+       "description": "Seconds before All Charge starts.",
+       "type": "number",
+       "min": 0,
+       "max": 300,
+       "hardMax": 3600,
+       "step": 1,
+       "value": 30
+      }
+     ]
+    },
+    {
+     "label": "Restart",
+     "meta": "restart",
+     "help": "Restarts the server. Status shows a pending restart; Cancel stops it.",
+     "actions": [
+      {
+       "label": "Status",
+       "text": "restart status"
+      },
+      {
+       "label": "Restart now",
+       "text": "restart now",
+       "confirm": true
+      },
+      {
+       "label": "Cancel",
+       "text": "restart cancel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Map",
+   "entries": [
+    {
+     "label": "Map rotation",
+     "meta": "mapRotation",
+     "help": "Switches to a map rotation from the server config, by its number. The game can't list them, so XUI shows the ones in its cfg.",
+     "template": "mapRotation {index}",
+     "run": "Switch",
+     "confirm": true,
+     "options": [
+      {
+       "name": "index",
+       "label": "Rotation",
+       "description": "The rotation's number in the server config.",
+       "type": "number",
+       "min": 1,
+       "max": 10,
+       "step": 1,
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bots",
+   "entries": [
+    {
+     "label": "Spawn bots",
+     "meta": "carbonPlayers",
+     "help": "Adds bots to the server. They join a team and spawn like players.",
+     "template": "carbonPlayers spawn {count}",
+     "run": "Spawn",
+     "options": [
+      {
+       "name": "count",
+       "label": "How many",
+       "description": "Bots to add.",
+       "type": "number",
+       "min": 1,
+       "max": 20,
+       "hardMax": 100,
+       "step": 1,
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Remove bots",
+     "meta": "carbonPlayers",
+     "help": "Removes every bot from the server.",
+     "actions": [
+      {
+       "label": "Remove all",
+       "text": "carbonPlayers disperse",
+       "confirm": true
+      }
+     ]
+    },
+    {
+     "label": "Bot movement",
+     "meta": "carbonPlayers",
+     "help": "Whether bots move and turn on their own, or stand still until told otherwise.",
+     "template": "carbonPlayers ignoreAutoControls {still}",
+     "run": "Apply",
+     "options": [
+      {
+       "name": "still",
+       "label": "Stand still",
+       "description": "On: bots stand still. Off: they move on their own.",
+       "type": "set",
+       "values": [
+        {
+         "value": "true",
+         "label": "Stand still"
+        },
+        {
+         "value": "false",
+         "label": "Move on their own"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Server",
+   "entries": [
+    {
+     "label": "Reload files",
+     "meta": "fileReloader",
+     "help": "Reloads one of the server's config files without a restart.",
+     "template": "fileReloader {file}",
+     "run": "Reload",
+     "options": [
+      {
+       "name": "file",
+       "label": "File",
+       "description": "Which file to reload.",
+       "type": "set",
+       "values": [
+        {
+         "value": "serverAdmins",
+         "label": "Server admins"
+        },
+        {
+         "value": "serverVIPs",
+         "label": "Server VIPs"
+        },
+        {
+         "value": "bannedPlayers",
+         "label": "Banned players"
+        },
+        {
+         "value": "blackWhiteLists",
+         "label": "Black and white lists"
+        },
+        {
+         "value": "serverConfigFile",
+         "label": "Server config"
+        },
+        {
+         "value": "all",
+         "label": "All of them"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Other",
+   "entries": [
+    {
+     "label": "Any command",
+     "meta": "rc",
+     "help": "Runs any server console command as you typed it. For commands XUI doesn't describe yet. Admins only.",
+     "template": "{command}",
+     "run": "Run",
+     "options": [
+      {
+       "name": "command",
+       "label": "Command",
+       "description": "The command and its arguments, as after rc.",
+       "type": "text",
+       "placeholder": "e.g. get allowFiring"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
