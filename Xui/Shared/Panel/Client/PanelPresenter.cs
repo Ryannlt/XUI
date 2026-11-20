@@ -34,6 +34,7 @@ namespace Xui.Shared.Panel.Client
     public sealed class PanelPresenter
     {
         public const float ReplyTimeoutSeconds = 5f;
+        public const float ConfirmSeconds = 3f;
         private const string CommandSeparator = ";";
 
         private readonly IPanelChannel _channel;
@@ -47,6 +48,8 @@ namespace Xui.Shared.Panel.Client
         private readonly OptionRules _rules;
         private EntryIndex _index;
         private int _nextSeq = 1;
+        private string _armedKey = string.Empty;
+        private float _armedUntil;
 
         public PanelPresenter(IPanelChannel channel, IClock clock)
         {
@@ -63,6 +66,9 @@ namespace Xui.Shared.Panel.Client
 
         // The option whose help the right column shows changed: views redraw that column alone.
         public event Action FocusChanged;
+
+        // A confirming button's arming ran out, acted or passed to another button: views put the plain labels back.
+        public event Action ConfirmEnded;
 
         public string FocusedOption { get; private set; } = string.Empty;
 
@@ -310,6 +316,29 @@ namespace Xui.Shared.Panel.Client
                 _pending.Remove(pending.Key);
                 ShowWire($"No answer from {pending.Value.Module}.", WireState.Refused);
             }
+            if (_armedKey.Length > 0 && now > _armedUntil) Disarm();
+        }
+
+        // The first press of a confirming button only arms it; a second press of the same button within ConfirmSeconds acts.
+        public bool PressConfirm(string key)
+        {
+            bool acts = _armedKey == key && _clock.RealSeconds <= _armedUntil;
+            Disarm();
+            if (acts) return true;
+
+            _armedKey = key;
+            _armedUntil = _clock.RealSeconds + ConfirmSeconds;
+            return false;
+        }
+
+        public bool IsArmed(string key) => _armedKey == key;
+
+        private void Disarm()
+        {
+            if (_armedKey.Length == 0) return;
+
+            _armedKey = string.Empty;
+            ConfirmEnded?.Invoke();
         }
 
         private void Send(string command, string clearKey = "")

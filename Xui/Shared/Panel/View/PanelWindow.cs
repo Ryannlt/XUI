@@ -48,6 +48,7 @@ namespace Xui.Shared.Panel.View
             _presenter.Changed += Redraw;
             _presenter.ValueChanged += _page.RefreshStaged;
             _presenter.FocusChanged += _page.RefreshDetail;
+            _presenter.ConfirmEnded += _page.ResetConfirms;
         }
 
         public PanelFont Font { get; }
@@ -57,6 +58,7 @@ namespace Xui.Shared.Panel.View
             _presenter.Changed -= Redraw;
             _presenter.ValueChanged -= _page.RefreshStaged;
             _presenter.FocusChanged -= _page.RefreshDetail;
+            _presenter.ConfirmEnded -= _page.ResetConfirms;
             _focus.Reset();
             _w.ReleaseAllListeners();
             if (_root != null) Object.Destroy(_root);

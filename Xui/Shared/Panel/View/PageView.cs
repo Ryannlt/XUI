@@ -11,7 +11,6 @@ namespace Xui.Shared.Panel.View
     // Each column scrolls, and keeps its place when the same page is drawn again, so changing an option never jumps the list back to the top.
     public sealed class PageView
     {
-        private const float ConfirmSeconds = 3f;
         private const string ListName = "List";
         private const string OptionsName = "Options";
         private const string DetailName = "Detail";
@@ -21,6 +20,7 @@ namespace Xui.Shared.Panel.View
         private readonly OptionControls _controls;
         private readonly EntryList _list;
         private readonly Dictionary<string, ScrollRect> _scrolls = new();
+        private readonly List<(Button Button, ButtonSpec Spec)> _confirms = new();
         private string _shownPage = string.Empty;
         private string _shownPick = string.Empty;
         private TextMeshProUGUI _applyLabel;
@@ -38,10 +38,7 @@ namespace Xui.Shared.Panel.View
         {
             string pageId = $"{page.Module}|{page.Tab}|{page.PageIndex}";
             Dictionary<string, float> kept = KeptScroll(pageId);
-            _shownPage = pageId;
-            _shownPick = _presenter.PickedKey;
-            _scrolls.Clear();
-            _detail = null;
+            Forget(pageId);
             BuildList(Column(columns, ListName, Sizes.ListColumn), page);
             Transform options = Column(columns, OptionsName, Sizes.OptionColumn);
             Transform detail = Column(columns, DetailName, 0f);
@@ -53,6 +50,15 @@ namespace Xui.Shared.Panel.View
                 BuildDetail(picked);
             }
             Restore(kept);
+        }
+
+        private void Forget(string pageId)
+        {
+            _shownPage = pageId;
+            _shownPick = _presenter.PickedKey;
+            _scrolls.Clear();
+            _confirms.Clear();
+            _detail = null;
         }
 
         // Called when only a value changed, so the Apply button can count staged rows without a rebuild.
@@ -196,23 +202,31 @@ namespace Xui.Shared.Panel.View
         private GameObject Action(Transform parent, PanelAction action, bool primary) =>
             Confirmable(parent, new ButtonSpec(action.Label, () => _presenter.RunAction(action), primary, action.Confirm));
 
-        // The first press of a confirming button only arms it; a second press within a few seconds acts.
+        // The presenter keeps the arming, so a rebuild while armed still shows it and its timer puts the label back.
         private GameObject Confirmable(Transform parent, ButtonSpec spec)
         {
-            float armedUntil = -1f;
-            TextMeshProUGUI text = null;
-            Button button = _w.Press(parent, new ButtonSpec(spec.Label, () =>
-            {
-                if (!spec.Confirm || Time.realtimeSinceStartup <= armedUntil)
-                {
-                    spec.Clicked();
-                    return;
-                }
-                armedUntil = Time.realtimeSinceStartup + ConfirmSeconds;
-                text.text = $"{spec.Label}? Press again";
-            }, spec.Primary));
-            text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (!spec.Confirm) return _w.Press(parent, spec).gameObject;
+
+            string key = $"{_presenter.PickedKey}|{spec.Label}";
+            Button button = null;
+            button = _w.Press(parent, new ButtonSpec(spec.Label, () => PressConfirm(key, button, spec), spec.Primary));
+            _confirms.Add((button, spec));
+            if (_presenter.IsArmed(key)) Widgets.Arm(button, spec, true);
             return button.gameObject;
+        }
+
+        private void PressConfirm(string key, Button button, ButtonSpec spec)
+        {
+            if (_presenter.PressConfirm(key)) spec.Clicked();
+            else Widgets.Arm(button, spec, true);
+        }
+
+        public void ResetConfirms()
+        {
+            foreach ((Button button, ButtonSpec spec) in _confirms)
+            {
+                if (button != null) Widgets.Arm(button, spec, false);
+            }
         }
 
         // A child with no lines of its own shows its parent's, so a drill's help still lists the whole program.

@@ -33,6 +33,7 @@ namespace Xui.Shared.Panel.View
 
         // The mockup's button padding: a label longer than the minimum width widens its button instead of being cut.
         private const float ButtonPad = 18f;
+        private const string ConfirmLabel = "Confirm";
 
         // The mockup's hover is white at 6% over the row, and a press a little more.
         private static readonly Color Pressed = new(1f, 1f, 1f, 0.1f);
@@ -147,15 +148,29 @@ namespace Xui.Shared.Panel.View
             var shape = node.AddComponent<SlantedGraphic>();
             shape.Lean = Sizes.Slant;
             shape.Radius = Sizes.Corner;
-            shape.color = spec.Primary ? Palette.Accent : Palette.Raised;
             var button = node.AddComponent<Button>();
             button.targetGraphic = shape;
-            var style = new TextStyle(Sizes.Small, spec.Primary ? Palette.OnAccent : Palette.Dim, TextAlignmentOptions.Center, spec.Primary);
-            TextMeshProUGUI label = Text(node.transform, spec.Label, style);
+            TextMeshProUGUI label = Text(node.transform, spec.Label, new TextStyle(Sizes.Small, Palette.Dim, TextAlignmentOptions.Center));
+            Paint(shape, label, spec.Primary);
             Inset(label.rectTransform, Sizes.Slant);
             Size(node, Mathf.Max(Sizes.ButtonMin, label.GetPreferredValues(spec.Label).x + ButtonPad + ButtonPad), Sizes.Control);
             if (spec.Clicked != null) Listen(button.onClick, () => spec.Clicked());
             return button;
+        }
+
+        // "Confirm" is the one label short enough for any button, so an armed button shows it instead of its own.
+        public static void Arm(Button button, ButtonSpec spec, bool armed)
+        {
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+            label.text = armed ? ConfirmLabel : spec.Label;
+            Paint(button.targetGraphic, label, armed || spec.Primary);
+        }
+
+        private static void Paint(Graphic shape, TextMeshProUGUI label, bool solid)
+        {
+            shape.color = solid ? Palette.Accent : Palette.Raised;
+            label.color = solid ? Palette.OnAccent : Palette.Dim;
+            label.fontStyle = solid ? FontStyles.Bold : FontStyles.Normal;
         }
 
         // A small rounded chip of an arena's color.

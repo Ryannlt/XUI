@@ -92,14 +92,13 @@ namespace Xui.Shared.Panel.View
             return button.gameObject;
         }
 
-        // Picked fills with the arena's color and a dark bold number; unpicked stays Raised with a thin underline of its color.
         private static void ShowToggle(Button button, Image underline, Color? fill)
         {
             bool on = fill.HasValue;
             button.targetGraphic.color = fill ?? Palette.Raised;
             underline.enabled = !on;
             TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
-            label.color = on ? Palette.OnAccent : Palette.Dim;
+            label.color = on ? LabelColor.On(fill.Value) : Palette.Dim;
             label.fontStyle = on ? FontStyles.Bold : FontStyles.Normal;
         }
 

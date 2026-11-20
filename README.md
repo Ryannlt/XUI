@@ -5,9 +5,10 @@
 ## Using the panel
 
 * **F5** opens and closes it. Escape closes an open dropdown only.
-* **Commands** runs the server's console commands with a form for each one. **Players** lists who is on, with Message, Slay, Revive and Kick.
+* **Commands** has every server console command and every word they take, sorted the way ULX sorts them: Players, Teleport, Chat, Round, Maps, World, Bots, Bot control, Ships, Vehicles and Server. Each has a form with dropdowns for players, maps, factions, weather and the rest. **Players** lists who is on, with Message, Slay, Revive and Kick.
+* A command the game adds in an update shows up under Other with a plain text box until XUI describes it.
 * Pick a command in the list on the left. Its options open beside it. The bar at the bottom shows what was sent and what the server said.
-* Buttons that kick, ban or restart ask twice.
+* Buttons that kick, ban, change the map, restart or shut down ask twice.
 * Only logged-in admins can use it for now. If the panel says it is locked, press Unlock, or log in with `rc login` first.
 
 ## Adding your mod's tab

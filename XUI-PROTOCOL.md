@@ -35,7 +35,7 @@ Every message goes on its sender's own channel.
 - **Run text is hostile input.** It's what an admin would type after `rc`, at most 512 bytes, no control characters.
   Several lines of a staged Apply come joined with `;`. Run it through the same permission check as your rc commands.
 - **Send one message per action.** The server drops bursts over its per-player rate cap.
-- **A page over 16,000 characters goes in parts.** The game refuses a message over 64 KB, so `PanelWire.PageMessages` splits the JSON into `Panel.PagePart` messages numbered from 0, sent in order, and XUI joins them once the last one arrives. Send each message it returns and log any send that returns false.
+- **A page over 60,000 bytes of UTF-8 goes in parts.** The game refuses a message over 64 KB, so `PanelWire.PageMessages` splits the JSON into `Panel.PagePart` messages numbered from 0, sent in order, and XUI joins them once the last one arrives. Send each message it returns and log any send that returns false.
 - **Pages are per player.** Never put a page in the synced store: everything there reaches every client.
 - **A player who may not use your tab** gets one page with `"denied": true`. XUI hides the tab.
 - **Enemy positions** only ever go to logged-in admins.
@@ -73,6 +73,16 @@ Every message goes on its sender's own channel.
 | `name` | Dropdown, or a text field with `free: true` | `values`, `free` |
 | `text` | Text field | `placeholder` |
 
+A choice without `label` shows its `value`. Every key is optional apart from a page's `module` and `tab`, an entry's
+`label`, an option's `name` and `type`, and a choice's `value`: a missing text is empty, a missing switch false and a
+missing list empty, so the drop-in codec leaves those out.
+
 `setting` and `settingValue` show an empty option's fallback as "Default: ...". `positional: true` appends the value
 bare in order, `word: true` appends it bare, otherwise it goes in as `name=value`. Unknown keys are ignored, so a newer
 page still loads in an older XUI.
+
+**Shared options:** rows built from one template often repeat the same options, with only their values different.
+A page may list such an option once in `shared`, as an option without `value`. A row then sends
+`{ "use": 3, "value": "15" }`, which XUI reads as a copy of `shared[3]` with that value. The drop-in codec does this
+on its own for any option written twice on a page, so a module never builds `shared` by hand. An XUI older than this
+reads such a row as an empty option, and a choice without `label` as a blank row, so ship the module with a matching XUI.
