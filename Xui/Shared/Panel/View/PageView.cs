@@ -155,6 +155,7 @@ namespace Xui.Shared.Panel.View
         }
 
         // The buttons wrap onto new lines inside the column, never past it into the help.
+        // An entry with no command and no actions only informs, as the Groups tab's superadmin row does, so it gets no Run button.
         private void Actions(Transform options, PanelPage page, PanelEntry entry)
         {
             GameObject box = _w.Node("Actions", options);
@@ -162,7 +163,7 @@ namespace Xui.Shared.Panel.View
             var flow = new Flow(_w, box.transform, Sizes.OptionInner);
             if (page.Staged) StagedButtons(flow);
             else if (entry.Actions.Count > 0) entry.Actions.ForEach(a => flow.Add(Action(flow.Box, a, entry.Actions.IndexOf(a) == 0)));
-            else RunButtons(flow, entry);
+            else if (entry.Template.Length > 0 || entry.Command.Length > 0) RunButtons(flow, entry);
             entry.More.ForEach(a => flow.Add(Action(flow.Box, a, false)));
         }
 

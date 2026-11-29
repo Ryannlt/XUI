@@ -41,6 +41,10 @@ namespace Xui.Features.Panel
             _window.Dispose();
         }
 
+        public PanelPresenter Presenter => _presenter;
+
+        public void AddLayout(string layout, Func<Widgets, Popup, ILayoutView> make) => _window.AddLayout(layout, make);
+
         public void SendHello() => _networking.SendModMessageToServer(PanelWire.Hello, PanelWire.Bytes(PanelWire.Version.ToString()));
 
         public void SendBye() => _networking.SendModMessageToServer(PanelWire.Bye, Array.Empty<byte>());

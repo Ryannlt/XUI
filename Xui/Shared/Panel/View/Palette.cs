@@ -41,6 +41,12 @@ namespace Xui.Shared.Panel.View
         public const float Icon = 22f;
         public const float PageStrip = 32f;
         public const float Row = 32f;
+
+        // A list group's pill, inset from the list's sides, with a small gap below; its ends are half its height round, which the 16-radius pill sprite reaches at 16 / 19.
+        public const float PillRow = 38f;
+        public const float PillInset = 10f;
+        public const float PillGap = 4f;
+        public const float PillCornerScale = 16f / 19f;
         public const float Control = 40f;
         public const float ButtonMin = 120f;
         public const float ListColumn = 300f;

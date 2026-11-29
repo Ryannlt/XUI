@@ -1,5 +1,6 @@
 using Xui.Shared.Game;
 using Xui.Shared.Logging;
+using Xui.Shared.Storage;
 
 namespace Xui.Shared.Runtime
 {
@@ -8,5 +9,9 @@ namespace Xui.Shared.Runtime
         public ILogSink CreateLogSink() => new UnityLogSink();
 
         public IClock CreateClock() => new GameClock();
+
+        public ISettingsStore CreatePrefsStore() => new PrefsStore();
+
+        public IServerFiles ServerFiles => ServerFilesSeam.Current;
     }
 }

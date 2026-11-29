@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
 using Holdfast.Modding;
+using Xui.Features.Access;
+using Xui.Features.Core;
 using Xui.Features.Panel;
 using Xui.Features.Status;
+using Xui.Shared.Access;
 using Xui.Shared.Commands;
 using Xui.Shared.Config;
 using Xui.Shared.Game;
 using Xui.Shared.Logging;
+using Xui.Shared.Panel;
 using Xui.Shared.Players;
 using Xui.Shared.Rounds;
 using Xui.Shared.Runtime;
@@ -19,6 +23,7 @@ namespace Xui
     public sealed class ModContext : IDisposable
     {
         private const string ConfigPrefix = "XUI";
+        private const string AdminCommand = "admin";
 
         private readonly List<IDisposable> _features = new();
 
@@ -37,9 +42,12 @@ namespace Xui
             Round = new RoundTracker();
             Players = new PlayerRegistry(Round, Queries, Log);
             Admins = new AdminRegistry(Players, Log);
+            Access = new AccessGate(Admins, Players, new AccessRules());
+            CommandRules = new CommandRules(CommandsCatalog.Rules(), CommandsCatalog.Slots());
             Factions = new FactionResolver(Round, Log);
             Settings = new SettingsRegistry(Log);
             Commands = new CommandRouter(Replies, Admins, Log);
+            AdminWords = new WordCommand(AdminCommand);
             Config = new ConfigRouter(ConfigPrefix, Log);
 
             BuildFeatures();
@@ -79,11 +87,20 @@ namespace Xui
 
         public AdminRegistry Admins { get; }
 
+        // Superadmins and XUI's groups, for every check of who may do what.
+        public AccessGate Access { get; }
+
+        // What the catalog says about each vanilla command, shared by the runner and the grants.
+        public CommandRules CommandRules { get; }
+
         public FactionResolver Factions { get; }
 
         public SettingsRegistry Settings { get; }
 
         public CommandRouter Commands { get; }
+
+        // rc admin, whose words (menu, group, user, superadmin) each feature adds.
+        public WordCommand AdminWords { get; }
 
         public ConfigRouter Config { get; }
 
@@ -100,11 +117,15 @@ namespace Xui
         {
             Commands.Register(new GetCommand(Settings));
             Commands.Register(new SetCommand(Settings));
+            Commands.Register(AdminWords);
             Settings.Register(new DebugLoggingSetting(Log, Replies));
             Config.Register(new DebugLoggingVariable(Log));
             _features.Add(new StatusFeature(this));
             Panel = new PanelFeature(this);
             _features.Add(Panel);
+            var access = new AccessFeature(this, Panel.Modules);
+            _features.Add(access);
+            if (IsServer) Panel.AddPages(access.Pages);
         }
 
         public void Tick()

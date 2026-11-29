@@ -255,6 +255,9 @@ namespace Xui.Shared.Panel.Client
 
         public void RunAction(PanelAction action) => Send(action.Text);
 
+        // For a view that keeps state of its own, as the Groups tab does: the window draws again.
+        public void Refresh() => Raise();
+
         // Staged settings go as one message holding every changed line, since the server drops bursts over its per-player rate cap.
         public void Apply()
         {

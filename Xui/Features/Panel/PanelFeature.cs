@@ -1,6 +1,10 @@
 using System;
+using System.Collections.Generic;
 using Xui.Features.Core;
 using Xui.Features.Modules;
+using Xui.Shared.Panel;
+using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Panel
 {
@@ -17,14 +21,27 @@ namespace Xui.Features.Panel
             if (context.IsServer)
             {
                 _modules = new ModuleRegistry(context.Networking, context.Routines, context.Log.For("Modules"));
-                _server = new PanelServer(new CorePages(context.Players, context.Admins), new CoreRunner(context.Console, context.Admins), context);
-                context.Commands.Register(new AdminMenuCommand(_server));
+                var access = new CoreAccess(context.CommandRules, context.Access, context.Players);
+                _server = new PanelServer(new CorePages(context.Players, context.Access, access), new CoreRunner(context.Console, access, context.Log.For("Run")), context);
+                context.AdminWords.Add(new MenuWord(_server));
             }
             else
             {
                 _client = new PanelClient(context);
             }
         }
+
+        // Null on a client.
+        public ModuleRegistry Modules => _modules;
+
+        // Null on a server.
+        public PanelPresenter Presenter => _client?.Presenter;
+
+        // A view of another feature for pages that name this layout, as Groups does; a server draws nothing.
+        public void AddLayout(string layout, Func<Widgets, Popup, ILayoutView> make) => _client?.AddLayout(layout, make);
+
+        // Another feature's tabs, such as Groups, sent after XUI's own; a client has no pages to send.
+        public void AddPages(IPageSource source) => _server?.AddPages(source);
 
         public void Dispose()
         {

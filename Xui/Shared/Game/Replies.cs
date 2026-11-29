@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Text;
 using Holdfast.Modding;
 using Xui.Shared.Logging;
@@ -12,6 +14,9 @@ namespace Xui.Shared.Game
         private readonly GameConsole _console;
         private readonly IModNetworking _networking;
         private readonly ModLog _log;
+        private readonly List<string> _captured = new();
+        private bool _capturing;
+        private int _capturedPlayer;
 
         public Replies(GameConsole console, IModNetworking networking, ModLog log)
         {
@@ -22,8 +27,32 @@ namespace Xui.Shared.Game
 
         public void Send(int playerId, string text)
         {
+            if (_capturing && playerId == _capturedPlayer)
+            {
+                _captured.Add(text);
+                return;
+            }
+
             _console.Execute($"serverAdmin privateMessage {playerId} {text}");
             LogOnClient(playerId, text);
+        }
+
+        // While a panel request runs, what the server would tell that player comes back as the request's answer instead of a private message.
+        // Replies to anyone else, and anything said later (countdowns, program steps), go out as usual.
+        public string Capture(int playerId, Action run)
+        {
+            _capturing = true;
+            _capturedPlayer = playerId;
+            _captured.Clear();
+            try
+            {
+                run();
+            }
+            finally
+            {
+                _capturing = false;
+            }
+            return string.Join(" ", _captured);
         }
 
         // For things not worth interrupting the player on screen.

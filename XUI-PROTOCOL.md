@@ -38,7 +38,37 @@ Every message goes on its sender's own channel.
 - **A page over 60,000 bytes of UTF-8 goes in parts.** The game refuses a message over 64 KB, so `PanelWire.PageMessages` splits the JSON into `Panel.PagePart` messages numbered from 0, sent in order, and XUI joins them once the last one arrives. Send each message it returns and log any send that returns false.
 - **Pages are per player.** Never put a page in the synced store: everything there reaches every client.
 - **A player who may not use your tab** gets one page with `"denied": true`. XUI hides the tab.
-- **Enemy positions** only ever go to logged-in admins.
+- **Enemy positions** only ever go to superadmins: players on the server's admin list or logged in with rc. No group
+  grant changes that.
+
+## Groups
+
+Players run commands from the panel without an rc login when an XUI group allows it. XUI keeps its server data in an
+`XUI` folder beside the dedicated server, one cfg per kind: `groups.cfg` (groups and grants), `members.cfg` (AGS ids)
+and `server.cfg` (settings such as `adminsfile`). If the folder can't be made, the files sit beside the server as
+`XUI-groups.cfg` and so on; if files can't be written at all, they go to server PlayerPrefs as `XUI.groups.cfg` and so
+on. One line each, and any line reads from any of the files:
+
+```
+group moderator user 50
+grant moderator mds.xvx
+member <AGS id> moderator # Hal
+```
+
+- **Grants** read `<module>.<command>`, `<module>.*` or `*`. Use your module key, as `mds`.
+- **Your command list:** write your rc command names, one per line, to your own store under `Panel.Commands` once you
+  have joined XUI. The Groups tab lists them under a pill named after your module, so a group can be given one at a
+  time. Names only, since the store reaches every client.
+- **Restrictions** (`restrict <group> <access> self | max <option> <n> | only <option> <values> | except <option>
+  <values>`) are checked by XUI for vanilla commands only. A module may ignore them.
+- **Immunity:** a member may only act on players whose group has a lower immunity, and never on a superadmin.
+- **Superadmins** have everything and are never in the file.
+- **Following changes:** XUI writes `Panel.AccessVersion` to its own store after every change. Read the cfg after load
+  and again whenever that value changes (read it with `TryGetValue(hostId, key)`, since a server isn't known to hear
+  another mod's store writes).
+- **The drop-in evaluator** is MDS's `Shared/Access` and `Shared/Storage` folders: copy them, call
+  `AccessGate.MayRun(playerId, "<module>.<command>")` in your router, and `MayRunAny(playerId, "<module>.")` to
+  decide whether your tab is denied. A module that ignores groups stays admins-only, which is always allowed.
 
 ## A page
 
@@ -53,12 +83,15 @@ Every message goes on its sender's own channel.
 ```
 
 - A tab with `pageCount` above 1 gets a row of page tabs. Send each page as its own message.
+- `layout` and `data` are for XUI's own tabs: a page with a layout XUI knows (only `groups` so far) is drawn by that
+  view from `data`, a JSON text, instead of as list and option columns. A module leaves both out.
 - `staged: true` holds the page's changes until the player presses Apply.
 
 **Entry:** `label`, `meta` (short text on the right), `help`, then either `command` (options appended) or `template`
 (`{name}` placeholders; a word or comma part whose placeholder is empty drops out), `run` (the button's name),
 `confirm` (asks twice), `secondary` (`label` and `text`, a prefix such as `preview`), `more` and `actions` (buttons with
-`label`, `text`, `confirm`), `lines` (shown under the help), `options`.
+`label`, `text`, `confirm`), `lines` (shown under the help), `options`. An entry with no `command`, `template` or
+`actions` only informs and gets no button.
 
 **Option:** `name` (the rc word), `label`, `description`, `type`, `value`, and by type:
 

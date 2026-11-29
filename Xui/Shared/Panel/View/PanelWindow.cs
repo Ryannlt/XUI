@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Protocol;
 using Object = UnityEngine.Object;
 
 namespace Xui.Shared.Panel.View
@@ -26,6 +28,7 @@ namespace Xui.Shared.Panel.View
         private readonly Shapes _shapes;
         private readonly IPanelHost _host;
         private readonly WindowPlace _place;
+        private readonly Dictionary<string, ILayoutView> _layouts = new();
         private GameObject _root;
         private GameObject _window;
         private Transform _tabs;
@@ -52,6 +55,9 @@ namespace Xui.Shared.Panel.View
         }
 
         public PanelFont Font { get; }
+
+        // A view for pages that name this layout; make gets the window's own widgets and popup.
+        public void AddLayout(string layout, Func<Widgets, Popup, ILayoutView> make) => _layouts[layout] = make(_w, _popup);
 
         public void Dispose()
         {
@@ -151,7 +157,9 @@ namespace Xui.Shared.Panel.View
             GameObject columns = _w.Node("Columns", _body);
             _w.Row(columns, 0f).childForceExpandHeight = true;
             Widgets.Size(columns, 0f, 0f).flexibleHeight = 1f;
-            _page.Build(columns.transform, tab.PageAt(_presenter.PageIndex(tab)));
+            PanelPage page = tab.PageAt(_presenter.PageIndex(tab));
+            if (_layouts.TryGetValue(page.Layout, out ILayoutView layout)) layout.Build(columns.transform, page);
+            else _page.Build(columns.transform, page);
         }
 
         // Smaller than the top tabs and underlined rather than raised, so a module's own pages never look like another module.

@@ -41,12 +41,14 @@
    "pitch",
    "playerAction",
    "randomVoicePhrase",
+   "reload",
    "reverseDirectionWhenHitObstacle",
    "sapperBuildItem",
    "sapperChangeMode",
    "setRunning",
    "spawn",
    "spawnDeterministic",
+   "spawnRoster",
    "spawnSpecific",
    "startHealing",
    "stopHealing",
@@ -67,6 +69,16 @@
   "colviz": [
    "filterAndOrder",
    "loadAndGather"
+  ],
+  "combat": [
+   "damage",
+   "damageobject",
+   "damageplayer",
+   "damageship",
+   "damagevehicle",
+   "explode",
+   "help",
+   "launch"
   ],
   "customsongs": [
    "false",
@@ -136,6 +148,10 @@
    "serverAdmins",
    "serverConfigFile",
    "serverVIPs"
+  ],
+  "forceLoudVoiceChat": [
+   "<playerId|all>",
+   "[true|false]"
   ],
   "forceproxyupdaterate": [],
   "game": [
@@ -288,6 +304,9 @@
   ],
   "help": [],
   "mapRotation": [],
+  "modRules": [
+   "status"
+  ],
   "nature": [
    "preset",
    "wind"
@@ -314,23 +333,30 @@
    "ban",
    "chatMute",
    "chatUnmute",
+   "despawn",
+   "giveWeapon",
    "kick",
    "permChatMute",
    "permVoipMute",
    "privateMessage",
    "quietBroadcastMessage",
    "quietPrivateMessage",
+   "refillAmmo",
    "resetFriendlyFireDamage",
    "revive",
    "say",
+   "setAmmo",
    "setHealth",
    "slap",
    "slay",
+   "takeAllWeapons",
+   "takeWeapon",
    "voipMute",
    "voipUnmute"
   ],
   "set": [],
   "shiplist": [],
+  "spawnAt": [],
   "spawnXpBar": [
    "clear",
    "set"
@@ -380,6 +406,7 @@
   "allowArtyFiring",
   "allowBlocking",
   "allowCloseRangeFiringHitsOnFriendlyPlayersWhenFriendlyFireIsEnabled",
+  "allowCombatActionsWhileNotGrounded",
   "allowFiring",
   "allowFriendlyDamageDefences",
   "allowPreviewAnimations",
@@ -418,6 +445,7 @@
   "characterGodMode",
   "characterInfiniteFirearmAmmo",
   "characterInterpolationBackTime",
+  "characterInterruptActionsOnDamage",
   "characterJumpForce",
   "characterMaimedMovementTime",
   "characterMaimedTime",
@@ -432,6 +460,7 @@
   "characterMoveUnreliable",
   "characterPacketSendRate",
   "characterPositionReportWhileMovingOnly",
+  "characterPushAirControl",
   "characterRespawnTime",
   "characterRotationInterpolator",
   "characterRunBackwardsSpeed",

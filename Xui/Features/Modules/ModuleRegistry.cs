@@ -32,6 +32,19 @@ namespace Xui.Features.Modules
 
         public IReadOnlyDictionary<string, uint> Modules => _modules;
 
+        // The rc command names the module wrote to its own store; empty until it has.
+        public List<string> CommandsOf(string module)
+        {
+            var names = new List<string>();
+            if (!_modules.TryGetValue(module, out uint id) || !_networking.SessionDataStore.TryGetValue(id, PanelWire.CommandsKey, out byte[] value)) return names;
+
+            foreach (string name in PanelWire.Text(value).Split('\n'))
+            {
+                if (name.Length > 0) names.Add(name);
+            }
+            return names;
+        }
+
         public void Dispose() => _rendezvous.Withdraw();
 
         public void OnStoreChanged(uint modId, string key)

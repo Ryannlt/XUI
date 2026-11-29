@@ -1,37 +1,42 @@
 using System.Text;
-using Xui.Shared.Commands;
 using Xui.Shared.Game;
-using Xui.Shared.Players;
+using Xui.Shared.Logging;
 
 namespace Xui.Features.Core
 {
-    // Runs a vanilla command from the panel the way the player's own rc would, credited to them in the admin feed.
-    // Phase 1 is admins only; groups will ask AccessRules here instead.
+    // Runs a vanilla command from the panel for the player, credited to them in the admin feed, so a group member needs no rc login.
     // Never ExecuteForCurrentRound: it skips the server's admin-console-disallowed gate.
     public sealed class CoreRunner
     {
         private const string Done = "Done.";
+        private const string Failed = "The game didn't run it.";
 
         private readonly GameConsole _console;
-        private readonly AdminRegistry _admins;
+        private readonly CoreAccess _access;
+        private readonly ModLog _log;
 
-        public CoreRunner(GameConsole console, AdminRegistry admins)
+        public CoreRunner(GameConsole console, CoreAccess access, ModLog log)
         {
             _console = console;
-            _admins = admins;
+            _access = access;
+            _log = log;
         }
 
         public bool TryRun(int playerId, string command, out string reply)
         {
-            if (!_admins.IsAdmin(playerId))
+            RunVerdict verdict = _access.Check(playerId, command);
+            if (!verdict.IsAllowed)
             {
-                reply = CommandRouter.AdminsOnly;
+                _log.Info($"Player {playerId} ({_access.GroupOf(playerId)}) was refused '{command}': {verdict.Refusal}");
+                reply = verdict.Refusal;
                 return false;
             }
 
             bool ran = _console.TryExecute(command, out string output, playerId);
-            string text = WithoutTags(output).Trim();
-            reply = text.Length > 0 ? text : Done;
+            if (!_access.IsAdmin(playerId)) _log.Info($"Player {playerId} ({_access.GroupOf(playerId)}) ran '{command}': {(ran ? "ok" : "failed")}.");
+
+            string text = verdict.ShowsOutput ? WithoutTags(output).Trim() : string.Empty;
+            reply = text.Length > 0 ? text : ran ? Done : Failed;
             return ran;
         }
 

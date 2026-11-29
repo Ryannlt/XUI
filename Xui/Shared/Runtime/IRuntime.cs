@@ -1,5 +1,6 @@
 using Xui.Shared.Game;
 using Xui.Shared.Logging;
+using Xui.Shared.Storage;
 
 namespace Xui.Shared.Runtime
 {
@@ -9,5 +10,10 @@ namespace Xui.Shared.Runtime
         ILogSink CreateLogSink();
 
         IClock CreateClock();
+
+        ISettingsStore CreatePrefsStore();
+
+        // Null on a client, and on a server until the mod's [ServerOnly] part has loaded.
+        IServerFiles ServerFiles { get; }
     }
 }

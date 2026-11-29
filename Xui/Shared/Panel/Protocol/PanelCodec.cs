@@ -20,11 +20,18 @@ namespace Xui.Shared.Panel.Protocol
             Put(json, "empty", page.Empty);
             Put(json, "staged", page.Staged);
             if (page.Status != null) WriteStatus(json.Name("status"), page.Status);
+            WriteContent(json, page, shared);
+            return json.EndObject().ToString();
+        }
+
+        private static void WriteContent(JsonWriter json, PanelPage page, SharedOptions shared)
+        {
             PutList(json, "shared", shared.Definitions, (w, o) => WriteDefinition(w, o));
             PutList(json, "groups", page.Groups, (w, g) => WriteGroup(w, g, shared));
             PutList(json, "arenas", page.Arenas, WriteArena);
             PutList(json, "players", page.Players, WritePlayer);
-            return json.EndObject().ToString();
+            Put(json, "layout", page.Layout);
+            Put(json, "data", page.Data);
         }
 
         public static bool TryRead(string text, out PanelPage page)
@@ -40,7 +47,7 @@ namespace Xui.Shared.Panel.Protocol
                 Denied = Flag(json, "denied"), Empty = Str(json, "empty"), Staged = Flag(json, "staged"),
                 Status = Obj(json, "status") is { } status ? ReadStatus(status) : null,
                 Groups = ReadList(json, "groups", g => ReadGroup(g, shared)), Arenas = ReadList(json, "arenas", ReadArena),
-                Players = ReadList(json, "players", ReadPlayer),
+                Players = ReadList(json, "players", ReadPlayer), Layout = Str(json, "layout"), Data = Str(json, "data"),
             };
             return page.Module.Length > 0 && page.Tab.Length > 0;
         }

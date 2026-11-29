@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
 using Xui.Shared.Panel.Protocol;
 
@@ -13,7 +12,7 @@ namespace Xui.Shared.Panel.View
     {
         private const int EntryIndent = 28;
         private const int ChildIndent = 18;
-        private const int GroupMark = 18;
+        private const int PillArrowInset = 12;
         private const float MarkSlot = 16f;
         private const float PrefixSlot = 18f;
         private const float JoinedPrefixSlot = 24f;
@@ -35,16 +34,19 @@ namespace Xui.Shared.Panel.View
             else for (int g = 0; g < page.Groups.Count; g++) Group(list, page.Groups[g], g);
         }
 
+        // A group is a pill with its name on the left and the fold chevron on the right (Ryan, 2026-11-20).
         private void Group(Transform list, PanelGroup group, int index)
         {
             bool open = _presenter.OpenGroup() == index;
-            GameObject header = _w.Node("Group", list);
-            Widgets.Size(header, 0f, Sizes.Row);
-            header.AddComponent<Image>().color = open ? Palette.Raised : Color.clear;
-            _w.Hoverable(header, () => _presenter.ToggleGroup(index));
-            _w.Row(header, 0f, new RectOffset((int)Sizes.Pad, (int)Sizes.Pad, 0, 0));
-            Widgets.Size(_w.Text(header.transform, open ? "-" : "+", TextStyle.Body.Colored(Palette.Faint)).gameObject, GroupMark, Sizes.Row);
-            _w.Text(header.transform, group.Name, (open ? TextStyle.Body : TextStyle.BodyDim).Strong());
+            GameObject slot = _w.Node("Group", list);
+            Widgets.Size(slot, 0f, Sizes.PillRow + Sizes.PillGap);
+            _w.Row(slot, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, (int)Sizes.PillGap));
+            GameObject pill = _w.Node("Pill", slot.transform);
+            Widgets.Size(pill, 0f, Sizes.PillRow).flexibleWidth = 1f;
+            _w.Pill(pill, open ? Palette.AccentFill : Palette.Raised, () => _presenter.ToggleGroup(index));
+            _w.Row(pill, Sizes.Gap, new RectOffset((int)Sizes.Pad, PillArrowInset, 0, 0)).childAlignment = TextAnchor.MiddleLeft;
+            Widgets.Size(_w.Text(pill.transform, group.Name, TextStyle.Body.Strong()).gameObject, 0f, Sizes.PillRow).flexibleWidth = 1f;
+            _w.FoldMark(pill.transform, MarkSlot, open);
             if (open) Entries(list, group);
         }
 
@@ -69,18 +71,21 @@ namespace Xui.Shared.Panel.View
             foreach (PanelEntry child in entry.Children) Entry(list, child, depth + 1);
         }
 
+        // A row sits inside the same side margins as the pills, so a picked row lines up with its group; its label keeps its place from the list's edge.
         private void Row(Transform list, PanelEntry entry, int depth)
         {
-            GameObject row = _w.Node("Entry", list);
-            Widgets.Size(row, 0f, Sizes.Row);
+            GameObject slot = _w.Node("Entry", list);
+            Widgets.Size(slot, 0f, Sizes.Row);
+            _w.Row(slot, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, 0));
+            GameObject row = _w.Node("Row", slot.transform);
+            Widgets.Size(row, 0f, Sizes.Row).flexibleWidth = 1f;
             _w.Clickable(row, _presenter.IsPicked(entry) ? Palette.AccentFill : Color.clear, () => _presenter.Pick(entry));
             float mark = MarkWidth(entry);
-            float indent = EntryIndent + (depth + entry.Indent) * ChildIndent - (depth == 0 && mark > 0f ? mark + Sizes.Gap : 0f);
+            float indent = EntryIndent + (depth + entry.Indent) * ChildIndent - (depth == 0 && mark > 0f ? mark + Sizes.Gap : 0f) - Sizes.PillInset;
             _w.Row(row, Sizes.Gap, new RectOffset((int)Mathf.Max(Sizes.Gap, indent), (int)Sizes.Pad, 0, 0));
             if (depth == 0 && entry.Kind == EntryKinds.Add) _w.Edge(row.transform, Palette.Line, Side.Bottom);
             Mark(row.transform, entry, mark);
             Widgets.Size(_w.Text(row.transform, entry.Label, LabelStyle(entry, depth)).gameObject, 0f, Sizes.Row).flexibleWidth = 1f;
-            _w.Text(row.transform, entry.Meta, TextStyle.SmallDim.Aligned(TextAlignmentOptions.MidlineRight));
         }
 
         private float MarkWidth(PanelEntry entry)

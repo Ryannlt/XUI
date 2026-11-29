@@ -2,13 +2,18 @@ namespace Xui.Shared.Players
 {
     public sealed class Player : PlayerBase
     {
-        public Player(int playerId, ulong steamId)
+        public Player(int playerId, ulong steamId, string backendId)
             : base(playerId)
         {
             SteamId = steamId;
+            BackendId = backendId ?? string.Empty;
         }
 
+        // 0 off Steam, so console players are known by BackendId alone.
         public ulong SteamId { get; }
+
+        // The same on every platform, which is why group membership is kept by it and never by the reused player id.
+        public string BackendId { get; }
 
         public override bool IsBot => false;
 

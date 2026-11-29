@@ -52,18 +52,18 @@ namespace Xui.Shared.Players
 
         // OnServerPlayerJoined skips bots, which register at their first spawn.
         // It fires again every round.
-        public void OnPlayerJoined(int playerId, ulong steamId, string name, string regimentTag)
+        public void OnPlayerJoined(int playerId, ulong steamId, string backendId, string name, string regimentTag)
         {
             PlayerBase player = FindBase(playerId);
             if (player == null)
             {
-                player = new Player(playerId, steamId);
+                player = new Player(playerId, steamId, backendId);
                 _all.Add(player);
                 _spectating.Add(player);
             }
 
             player.Rename(name, regimentTag);
-            _log.Debug($"Joined: {player}");
+            _log.Debug($"Joined: {player}, backend id {backendId}.");
         }
 
         // The obsolete OnPlayerJoined is the only callback that names a bot, and it can arrive before the first spawn.

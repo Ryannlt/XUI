@@ -19,6 +19,13 @@ namespace Xui.Shared.Panel.Protocol
         public List<PanelGroup> Groups { get; set; } = new();
         public List<PanelArena> Arenas { get; set; } = new();
         public List<PanelPlayer> Players { get; set; } = new();
+
+        // A page drawn by a view of its own, which XUI registers by this name, instead of the list and option columns.
+        // A module leaves it empty; only XUI's own tabs use one, as the Groups tab does.
+        public string Layout { get; set; } = string.Empty;
+
+        // That view's own JSON, carried as text, so the page vocabulary needs no word for what only one view reads.
+        public string Data { get; set; } = string.Empty;
     }
 
     public sealed class PanelStatus

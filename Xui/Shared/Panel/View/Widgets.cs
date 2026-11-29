@@ -253,6 +253,17 @@ namespace Xui.Shared.Panel.View
             return Hoverable(node, clicked);
         }
 
+        // A list group's header: a pill that takes clicks, its hover glow the same shape.
+        public Button Pill(GameObject node, Color fill, Action clicked)
+        {
+            Sliced(node, _shapes.Pill, fill).pixelsPerUnitMultiplier = Sizes.PillCornerScale;
+            Button button = Hoverable(node, clicked);
+            var glow = (Image)button.targetGraphic;
+            glow.sprite = _shapes.Pill;
+            glow.pixelsPerUnitMultiplier = Sizes.PillCornerScale;
+            return button;
+        }
+
         public Button Hoverable(GameObject node, Action clicked)
         {
             GameObject glow = Node("Hover", node.transform);
