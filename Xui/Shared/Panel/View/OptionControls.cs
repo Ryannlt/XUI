@@ -37,7 +37,10 @@ namespace Xui.Shared.Panel.View
             _popup = popup;
             _presenter = presenter;
             _arenas = new ArenaControls(widgets, popup, presenter);
+            Players = new PlayerFinder(widgets, popup, presenter);
         }
+
+        public PlayerFinder Players { get; }
 
         public void Build(OptionContext ctx)
         {
@@ -49,8 +52,8 @@ namespace Xui.Shared.Panel.View
                 case OptionTypes.Point: Point(ctx); break;
                 case OptionTypes.Set when ctx.Option.Stepper: ChoiceStepper(ctx); break;
                 case OptionTypes.Set:
-                case OptionTypes.Arena:
-                case OptionTypes.Player: Choice(ctx); break;
+                case OptionTypes.Arena: Choice(ctx); break;
+                case OptionTypes.Player: Players.Option(ctx); break;
                 case OptionTypes.Name when !ctx.Option.Free: Choice(ctx); break;
                 default: Text(ctx); break;
             }
@@ -220,7 +223,6 @@ namespace Xui.Shared.Panel.View
             if (fallback != null) choices.Add(fallback);
 
             if (ctx.Option.Type == OptionTypes.Arena) ctx.Page.Arenas.ForEach(a => choices.Add(new PanelChoice { Value = Invariant(a.Number), Label = $"Arena {a.Number}" }));
-            else if (ctx.Option.Type == OptionTypes.Player) ctx.Page.Players.ForEach(p => choices.Add(new PanelChoice { Value = Invariant(p.Id), Label = p.Name, Description = $"{p.Faction}, {p.PlayerClass}" }));
             else choices.AddRange(ctx.Option.Values.FindAll(c => _presenter.Shows(ctx.Entry, c)));
             return choices;
         }

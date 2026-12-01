@@ -1427,6 +1427,50 @@
    ]
   },
   {
+   "category": "Teleport",
+   "covers": [
+    "admin toregiment"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Send to regiment",
+   "meta": "admin",
+   "help": "Sends a player to the middle of their regiment, next to one of the same class if there is one, else to the nearest friendly player. Shows nobody where anyone is.",
+   "template": "admin toregiment {player}",
+   "run": "Send",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to send.",
+     "type": "player"
+    }
+   ]
+  },
+  {
+   "category": "Teleport",
+   "covers": [
+    "admin return"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Return",
+   "meta": "admin",
+   "help": "Puts a player back where they stood before XUI last teleported them, as ULX's return does.",
+   "template": "admin return {player}",
+   "run": "Return",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to return.",
+     "type": "player"
+    }
+   ]
+  },
+  {
    "category": "Chat",
    "covers": [
     "broadcast"

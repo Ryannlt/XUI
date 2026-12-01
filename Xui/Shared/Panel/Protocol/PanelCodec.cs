@@ -182,7 +182,7 @@ namespace Xui.Shared.Panel.Protocol
             json.BeginObject().Name("n").Number(a.Number).Name("color").String(a.Color).EndObject();
 
         private static void WritePlayer(JsonWriter json, PanelPlayer p) =>
-            json.BeginObject().Name("id").Number(p.Id).Name("name").String(p.Name).Name("faction").String(p.Faction)
+            json.BeginObject().Name("id").Number(p.Id).Name("name").String(p.Name).Name("tag").String(p.Tag).Name("faction").String(p.Faction)
                 .Name("playerClass").String(p.PlayerClass).EndObject();
 
         // Empty texts, false switches and empty lists are left out, since the reader's defaults are the same values.
@@ -265,7 +265,7 @@ namespace Xui.Shared.Panel.Protocol
 
         private static PanelPlayer ReadPlayer(Dictionary<string, object> json) => new()
         {
-            Id = Int(json, "id"), Name = Str(json, "name"), Faction = Str(json, "faction"), PlayerClass = Str(json, "playerClass"),
+            Id = Int(json, "id"), Name = Str(json, "name"), Tag = Str(json, "tag"), Faction = Str(json, "faction"), PlayerClass = Str(json, "playerClass"),
         };
 
         private static List<T> ReadList<T>(Dictionary<string, object> json, string name, Func<Dictionary<string, object>, T> read)

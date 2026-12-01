@@ -24,6 +24,7 @@ namespace Xui.Shared.Panel.View
         private readonly Widgets _w;
         private readonly Popup _popup;
         private readonly PageView _page;
+        private readonly PlayerFinder _finder;
         private readonly InputFocus _focus;
         private readonly Shapes _shapes;
         private readonly IPanelHost _host;
@@ -46,7 +47,9 @@ namespace Xui.Shared.Panel.View
             Font = new PanelFont(prefix);
             _w = new Widgets(_shapes, Font, prefix);
             _popup = new Popup(_w);
-            _page = new PageView(_w, presenter, new OptionControls(_w, _popup, presenter));
+            var controls = new OptionControls(_w, _popup, presenter);
+            _finder = controls.Players;
+            _page = new PageView(_w, presenter, controls);
             _place = new WindowPlace(prefix);
             _presenter.Changed += Redraw;
             _presenter.ValueChanged += _page.RefreshStaged;
@@ -154,10 +157,11 @@ namespace Xui.Shared.Panel.View
         private void Loaded(PanelTab tab)
         {
             if (tab.HasPageStrip) PageStrip(tab);
+            PanelPage page = tab.PageAt(_presenter.PageIndex(tab));
+            if (!_layouts.ContainsKey(page.Layout)) _finder.Bar(_body, page);
             GameObject columns = _w.Node("Columns", _body);
             _w.Row(columns, 0f).childForceExpandHeight = true;
             Widgets.Size(columns, 0f, 0f).flexibleHeight = 1f;
-            PanelPage page = tab.PageAt(_presenter.PageIndex(tab));
             if (_layouts.TryGetValue(page.Layout, out ILayoutView layout)) layout.Build(columns.transform, page);
             else _page.Build(columns.transform, page);
         }

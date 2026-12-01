@@ -39,6 +39,7 @@ namespace Xui
             Replies = new Replies(Console, handles.Networking, Log);
             Routines = new Routines(Log, Clock);
             Queries = new PlayerQueries(handles.ServerQueries);
+            PlayerControl = handles.Player;
             Round = new RoundTracker();
             Players = new PlayerRegistry(Round, Queries, Log);
             Admins = new AdminRegistry(Players, Log);
@@ -80,6 +81,9 @@ namespace Xui
         public Routines Routines { get; }
 
         public PlayerQueries Queries { get; }
+
+        // The game's player handle for moves the console can't make; null in unit tests.
+        public IModPlayer PlayerControl { get; }
 
         public RoundTracker Round { get; }
 

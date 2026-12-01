@@ -18,6 +18,9 @@ namespace Xui.Shared.Panel.View
         public static readonly Color Line = new(0.227f, 0.188f, 0.22f);
         public static readonly Color Hover = new(1f, 1f, 1f, 0.06f);
 
+        // Selected text in a field: Accent, light enough to read the letters through.
+        public static readonly Color Selection = new(1f, 0.235f, 0.235f, 0.35f);
+
         // The dark label on a solid Accent button (the mockup's #1c171b).
         public static readonly Color OnAccent = new(0.11f, 0.09f, 0.106f);
     }

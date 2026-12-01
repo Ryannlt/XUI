@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using Xui.Shared.Game;
 using Xui.Shared.Logging;
@@ -22,6 +23,9 @@ namespace Xui.Features.Core
             _log = log;
         }
 
+        // An allowed command, just before the game runs it: a teleport's return point is taken here.
+        public event Action<int, string> Running;
+
         public bool TryRun(int playerId, string command, out string reply)
         {
             RunVerdict verdict = _access.Check(playerId, command);
@@ -32,6 +36,7 @@ namespace Xui.Features.Core
                 return false;
             }
 
+            Running?.Invoke(playerId, command);
             bool ran = _console.TryExecute(command, out string output, playerId);
             if (!_access.IsAdmin(playerId)) _log.Info($"Player {playerId} ({_access.GroupOf(playerId)}) ran '{command}': {(ran ? "ok" : "failed")}.");
 

@@ -66,6 +66,15 @@ namespace Xui.Shared.Panel.View
             return _content;
         }
 
+        // The open list under this anchor emptied for new rows, as typing in a find field needs; otherwise a fresh list.
+        public RectTransform Refill(RectTransform anchor)
+        {
+            if (!IsOpen || _anchor != anchor) return OpenBox(anchor);
+
+            Widgets.Clear(_content);
+            return _content;
+        }
+
         // Measured once the list has its width, so the wrapped descriptions give their real height.
         public void Fit()
         {

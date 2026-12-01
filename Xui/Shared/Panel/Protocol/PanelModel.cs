@@ -125,6 +125,7 @@ namespace Xui.Shared.Panel.Protocol
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string Tag { get; set; } = string.Empty;
         public string Faction { get; set; } = string.Empty;
         public string PlayerClass { get; set; } = string.Empty;
     }

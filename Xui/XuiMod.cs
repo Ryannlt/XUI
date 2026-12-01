@@ -82,6 +82,7 @@ namespace Xui
             if (!OnServer) return;
 
             _context.Players.OnPlayerJoined(playerId, steamId, backendId, details.DisplayName, details.RegimentTag);
+            _context.Players.OnPlatform(playerId, platform);
             _context.Admins.OnPlayerJoined(playerId, details.IsServerAdmin);
         }
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Xui.Shared.Panel;
 using Xui.Shared.Access;
@@ -11,9 +12,6 @@ namespace Xui.Features.Core
     public sealed class CorePages : IPageSource
     {
         public const string Module = "xui";
-        private const string PlayersTab = "Players";
-        private const string PlayersIcon = "P";
-        private const int PlayersOrder = 2;
 
         private readonly PlayerRegistry _players;
         private readonly AccessGate _gate;
@@ -26,28 +24,19 @@ namespace Xui.Features.Core
             _players = players;
             _gate = gate;
             _access = access;
+            PlayersTab = new PlayersPages(players, access);
             PanelCodec.TryRead(CommandsCatalog.PageJson, out _commands);
             foreach (EntryCover cover in CommandsCatalog.Covers()) _covers[Key(cover.Category, cover.Label)] = cover;
         }
 
+        public PlayersPages PlayersTab { get; }
+
         // A list, not an iterator: a yield in an IEnumerable method fails the build's code security scan.
         public List<PanelPage> For(int playerId)
         {
-            bool admin = _gate.IsAdmin(playerId);
-            return new List<PanelPage>
-            {
-                admin ? AllCommands() : CommandsFor(playerId),
-                admin ? Players() : PanelPages.Denied(Module, PlayersTab, PlayersIcon, PlayersOrder),
-            };
-        }
-
-        public PanelPage Players()
-        {
-            var page = new PanelPage { Module = Module, Tab = PlayersTab, Icon = PlayersIcon, Order = PlayersOrder, Empty = "Nobody is on the server." };
-            AddGroup(page, "Attacking", _players.Attacking);
-            AddGroup(page, "Defending", _players.Defending);
-            AddGroup(page, "Spectating", _players.Spectating);
-            return page;
+            var pages = new List<PanelPage> { _gate.IsAdmin(playerId) ? AllCommands() : CommandsFor(playerId) };
+            pages.AddRange(PlayersTab.For(playerId));
+            return pages;
         }
 
         private PanelPage AllCommands()
@@ -74,7 +63,7 @@ namespace Xui.Features.Core
         private bool MayUse(int playerId, string category, PanelEntry entry) =>
             _covers.TryGetValue(Key(category, entry.Label), out EntryCover cover) && _access.MayUse(playerId, cover);
 
-        private List<PanelPlayer> PlayerList(System.Predicate<IPlayer> shown)
+        private List<PanelPlayer> PlayerList(Predicate<IPlayer> shown)
         {
             var list = new List<PanelPlayer>();
             foreach (IPlayer player in _players.All)
@@ -85,14 +74,5 @@ namespace Xui.Features.Core
         }
 
         private static string Key(string category, string label) => category + "\n" + label;
-
-        private static void AddGroup(PanelPage page, string side, IReadOnlyList<IPlayer> players)
-        {
-            if (players.Count == 0) return;
-
-            var group = new PanelGroup { Name = $"{side} ({players.Count})" };
-            foreach (IPlayer player in players) group.Entries.Add(PlayerRow.Entry(player));
-            page.Groups.Add(group);
-        }
     }
 }

@@ -9,8 +9,8 @@ namespace Xui.Shared.Players
     // ARBritish and ARAmerican are real factions the FactionCountry enum doesn't name.
     public sealed class FactionResolver
     {
-        private const FactionCountry ArBritish = (FactionCountry)11;
-        private const FactionCountry ArAmerican = (FactionCountry)12;
+        public const FactionCountry ArBritish = (FactionCountry)11;
+        public const FactionCountry ArAmerican = (FactionCountry)12;
 
         private static readonly Dictionary<string, FactionCountry> ExtensionFactions = new(StringComparer.OrdinalIgnoreCase)
         {

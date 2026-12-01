@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using Xui.Features.Core;
 using Xui.Features.Modules;
+using Xui.Features.Players;
+using Xui.Features.Players.Client;
+using Xui.Features.Players.Moves;
+using Xui.Features.Players.View;
 using Xui.Shared.Panel;
 using Xui.Shared.Panel.Client;
 using Xui.Shared.Panel.View;
@@ -22,13 +26,26 @@ namespace Xui.Features.Panel
             {
                 _modules = new ModuleRegistry(context.Networking, context.Routines, context.Log.For("Modules"));
                 var access = new CoreAccess(context.CommandRules, context.Access, context.Players);
-                _server = new PanelServer(new CorePages(context.Players, context.Access, access), new CoreRunner(context.Console, access, context.Log.For("Run")), context);
+                var runner = new CoreRunner(context.Console, access, context.Log.For("Run"));
+                _server = new PanelServer(new CorePages(context.Players, context.Access, access), runner, context);
+                AddMoves(context, access, runner);
                 context.AdminWords.Add(new MenuWord(_server));
             }
             else
             {
                 _client = new PanelClient(context);
+                var roster = new RosterPresenter(_client.Presenter);
+                _client.AddLayout(RosterData.Layout, (widgets, popup) => new RosterView(widgets, popup, roster));
             }
+        }
+
+        // XUI's own teleports: the rc admin words, and a return point taken before every vanilla teleport the panel runs.
+        private static void AddMoves(ModContext context, CoreAccess access, CoreRunner runner)
+        {
+            var moves = new PlayerMoves(context, access);
+            runner.Running += moves.NoteTeleport;
+            context.AdminWords.Add(new MoveWord(PlayerMoves.ToRegimentWord, moves.ToRegiment));
+            context.AdminWords.Add(new MoveWord(PlayerMoves.ReturnWord, moves.Return));
         }
 
         // Null on a client.

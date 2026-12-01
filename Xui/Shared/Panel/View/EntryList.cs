@@ -17,9 +17,13 @@ namespace Xui.Shared.Panel.View
         private const float PrefixSlot = 18f;
         private const float JoinedPrefixSlot = 24f;
         private const string AddMark = "+";
+        private const string OnlyPlayers = "Player commands only";
+        private const float ChipHeight = 26f;
 
         private readonly Widgets _w;
         private readonly PanelPresenter _presenter;
+        private bool _finding;
+        private PanelPlayer _target;
 
         public EntryList(Widgets widgets, PanelPresenter presenter)
         {
@@ -28,16 +32,41 @@ namespace Xui.Shared.Panel.View
         }
 
         // A page of one group lists its entries without a header, since the header would only repeat the page's own tab.
+        // On a page with the player finder, the Player commands only chip comes first and the command search leaves out what doesn't match.
         public void Build(Transform list, PanelPage page)
         {
-            if (page.Groups.Count == 1) Entries(list, page.Groups[0]);
+            _finding = CommandFinder.Serves(page);
+            _target = _finding ? _presenter.Target() : null;
+            if (_finding) FilterChip(list);
+            if (_finding && !page.Groups.Exists(g => g.Entries.Exists(_presenter.Finder.Lists))) NoMatch(list);
+            else if (page.Groups.Count == 1) Entries(list, page.Groups[0]);
             else for (int g = 0; g < page.Groups.Count; g++) Group(list, page.Groups[g], g);
         }
 
+        // Off by default, so every command stays listed, Bot control included (Ryan, 2026-11-29).
+        private void FilterChip(Transform list)
+        {
+            GameObject row = _w.Node("Filter", list);
+            _w.Row(row, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, (int)Sizes.Gap)).childAlignment = TextAnchor.MiddleLeft;
+            _w.Chip(row.transform, new ButtonSpec(OnlyPlayers, _presenter.TogglePlayerCommandsOnly, _presenter.Finder.PlayerCommandsOnly), ChipHeight);
+        }
+
+        private void NoMatch(Transform list)
+        {
+            GameObject note = _w.Node("Note", list);
+            _w.Column(note, 0f, Widgets.Even(Sizes.Pad));
+            _w.Paragraph(note.transform, "No command matches. Clear the search, or turn off Player commands only.", TextStyle.BodyDim);
+        }
+
+        private bool Lists(PanelEntry entry) => !_finding || _presenter.Finder.Lists(entry);
+
         // A group is a pill with its name on the left and the fold chevron on the right (Ryan, 2026-11-20).
+        // While a command search is on, every group with a match is open.
         private void Group(Transform list, PanelGroup group, int index)
         {
-            bool open = _presenter.OpenGroup() == index;
+            if (!group.Entries.Exists(Lists)) return;
+
+            bool open = _presenter.OpenGroup() == index || (_finding && _presenter.Finder.Search.Length > 0);
             GameObject slot = _w.Node("Group", list);
             Widgets.Size(slot, 0f, Sizes.PillRow + Sizes.PillGap);
             _w.Row(slot, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, (int)Sizes.PillGap));
@@ -52,7 +81,7 @@ namespace Xui.Shared.Panel.View
 
         private void Entries(Transform list, PanelGroup group)
         {
-            foreach (PanelEntry entry in AddsFirst(group.Entries)) Entry(list, entry, 0);
+            foreach (PanelEntry entry in AddsFirst(group.Entries.FindAll(Lists))) Entry(list, entry, 0);
         }
 
         // A "+" row at the top level sits first, as the mockup's New program does.
@@ -86,6 +115,7 @@ namespace Xui.Shared.Panel.View
             if (depth == 0 && entry.Kind == EntryKinds.Add) _w.Edge(row.transform, Palette.Line, Side.Bottom);
             Mark(row.transform, entry, mark);
             Widgets.Size(_w.Text(row.transform, entry.Label, LabelStyle(entry, depth)).gameObject, 0f, Sizes.Row).flexibleWidth = 1f;
+            if (_target != null && entry.Options.Exists(CommandFinder.Fills)) _w.Text(row.transform, _target.Name, TextStyle.SmallDim);
         }
 
         private float MarkWidth(PanelEntry entry)

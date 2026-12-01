@@ -79,11 +79,11 @@ member <AGS id> moderator # Hal
   "status": { "text": "Running pits", "action": { "label": "Stop", "text": "program stop", "confirm": false } },
   "groups": [ { "name": "Lines", "entries": [ ... ] } ],
   "arenas": [ { "n": 1, "color": "#FF0000" } ],
-  "players": [ { "id": 4, "name": "Bot 2", "faction": "British", "playerClass": "Officer" } ] }
+  "players": [ { "id": 4, "name": "Bot 2", "tag": "45e", "faction": "British", "playerClass": "Officer" } ] }
 ```
 
 - A tab with `pageCount` above 1 gets a row of page tabs. Send each page as its own message.
-- `layout` and `data` are for XUI's own tabs: a page with a layout XUI knows (only `groups` so far) is drawn by that
+- `layout` and `data` are for XUI's own tabs: a page with a layout XUI knows (`groups` and `players` so far) is drawn by that
   view from `data`, a JSON text, instead of as list and option columns. A module leaves both out.
 - `staged: true` holds the page's changes until the player presses Apply.
 
@@ -100,7 +100,7 @@ member <AGS id> moderator # Hal
 | `number` | Box plus slider, or a stepper for whole counts spanning 20 or less | `min`, `max`, `hardMax`, `step` |
 | `set` | Dropdown | `values`: `value`, `label`, `description` |
 | `arena`, `arenas` | Dropdown, or one toggle per arena | the page's `arenas` |
-| `player` | Dropdown of players | the page's `players` |
+| `player` | Find a player field: matches drop down as you type | the page's `players`, found by name, `tag` or id |
 | `point` | Two boxes; both empty means where the player stands | |
 | `flag` | Switch; on adds the option's name | |
 | `name` | Dropdown, or a text field with `free: true` | `values`, `free` |

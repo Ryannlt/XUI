@@ -74,6 +74,11 @@ namespace Xui.Shared.Players
             else _pendingBotNames[playerId] = (name, regimentTag);
         }
 
+        public void OnPlatform(int playerId, PlayerPlatform platform)
+        {
+            if (FindBase(playerId) is Player human) human.SetPlatform(platform);
+        }
+
         public void OnDisplayNameChanged(int playerId, string name, string regimentTag)
         {
             FindBase(playerId)?.Rename(name, regimentTag);

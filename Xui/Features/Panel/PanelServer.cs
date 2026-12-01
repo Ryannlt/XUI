@@ -106,13 +106,9 @@ namespace Xui.Features.Panel
 
         private void OnPlayersChanged(IPlayer player)
         {
-            PanelPage page = null;
-            foreach (int viewer in _viewers)
+            foreach (int viewer in new List<int>(_viewers))
             {
-                if (!_access.IsAdmin(viewer)) continue;
-
-                page ??= _core.Players();
-                Send(viewer, page);
+                foreach (PanelPage page in _core.PlayersTab.For(viewer)) Send(viewer, page);
             }
         }
 

@@ -73,6 +73,9 @@ namespace Xui.Shared.Panel.Client
         public string FocusedOption { get; private set; } = string.Empty;
 
         public PanelBook Book { get; } = new();
+
+        // The Commands tab's picked player, command search and Player commands only chip; they stay through tab changes.
+        public CommandFinder Finder { get; } = new();
         public bool IsOpen { get; private set; }
         public string CurrentTabKey { get; private set; } = string.Empty;
         public string PickedKey { get; private set; } = string.Empty;
@@ -202,8 +205,11 @@ namespace Xui.Shared.Panel.Client
         public string ValueOf(PanelEntry entry, PanelOption option) => _rules.ValueOf(entry, option);
 
         // A choice with no default to fall back on shows its first value, and that is what a Run sends.
+        // A command's own Player option is the finder's picked player, never a first player nobody chose.
         private string Stored(PanelEntry entry, PanelOption option)
         {
+            if (CommandFinder.Fills(option)) return Finder.ValueOn(CurrentPage());
+
             string value = _values.TryGetValue(EntryKey(entry), out Dictionary<string, string> values) && values.TryGetValue(option.Name, out string typed)
                 ? typed
                 : option.Value;
@@ -212,16 +218,36 @@ namespace Xui.Shared.Panel.Client
 
         private static bool MustChoose(PanelOption option)
         {
-            bool isChoice = option.Type == OptionTypes.Set || option.Type == OptionTypes.Player || (option.Type == OptionTypes.Name && !option.Free);
+            bool isChoice = option.Type == OptionTypes.Set || (option.Type == OptionTypes.Name && !option.Free);
             return isChoice && option.SettingValue.Length == 0 && option.DefaultLabel.Length == 0 && !option.Optional;
         }
 
-        private string FirstChoice(PanelOption option)
-        {
-            if (option.Type != OptionTypes.Player) return option.Values.Count > 0 ? option.Values[0].Value : string.Empty;
+        private static string FirstChoice(PanelOption option) => option.Values.Count > 0 ? option.Values[0].Value : string.Empty;
 
-            PanelPage page = CurrentPage();
-            return page != null && page.Players.Count > 0 ? page.Players[0].Id.ToString() : string.Empty;
+        public PanelPlayer Target() => Finder.PlayerOn(CurrentPage());
+
+        public void PickTarget(int playerId, string name)
+        {
+            Finder.Pick(playerId, name);
+            Raise();
+        }
+
+        public void DropTarget()
+        {
+            Finder.Drop();
+            Raise();
+        }
+
+        public void SearchCommands(string text)
+        {
+            Finder.SetSearch(text);
+            Raise();
+        }
+
+        public void TogglePlayerCommandsOnly()
+        {
+            Finder.TogglePlayerCommandsOnly();
+            Raise();
         }
 
         public bool IsStaged(PanelEntry entry) => _staged.Contains(EntryKey(entry));
@@ -249,7 +275,13 @@ namespace Xui.Shared.Panel.Client
         public string CommandOf(PanelEntry entry) => CommandText.Build(entry, ValuesOf(entry));
 
         // A stored item's typed values are dropped once the server takes the change, since the page it sends back holds them.
-        public void Run(PanelEntry entry) => Send(CommandOf(entry), Index().IsStoredItem(entry) ? EntryKey(entry) : string.Empty);
+        // A command whose player nobody has found yet goes nowhere, and the wire says how to find one.
+        public void Run(PanelEntry entry)
+        {
+            PanelOption missing = entry.Options.Find(o => o.Type == OptionTypes.Player && !o.Optional && Shows(entry, o) && ValueOf(entry, o).Length == 0);
+            if (missing != null) ShowWire($"Find a player for {missing.Label} first: type part of a name, a tag or an id.", WireState.Refused);
+            else Send(CommandOf(entry), Index().IsStoredItem(entry) ? EntryKey(entry) : string.Empty);
+        }
 
         public void RunSecondary(PanelEntry entry) => Send(CommandText.WithPrefix(entry.Secondary.Text, CommandOf(entry)));
 

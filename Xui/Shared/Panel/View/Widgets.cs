@@ -19,6 +19,9 @@ namespace Xui.Shared.Panel.View
     // A label is only ever inset sideways: TMP hides a whole line whose box is shorter than the line, which once blanked every button and number box.
     public sealed class Widgets
     {
+        // Both sides of a chip's label.
+        private const float ChipPadding = 24f;
+        private const int CaretWidth = 2;
         private const float SwitchWidth = 56f;
         private const float SwitchHeight = 28f;
         private const float KnobSize = 22f;
@@ -79,6 +82,9 @@ namespace Xui.Shared.Panel.View
             if (border.a > 0f) Border(node.transform, border);
             return image;
         }
+
+        // Rounds only the given corners of a node's box, as joined segments need.
+        public void Round(GameObject node, Corners corners) => node.GetComponent<Image>().sprite = _shapes.Fill(corners);
 
         // A part of the window's frame: Window fill and a Dim border, rounded only at the corners asked for.
         public void Frame(GameObject node, Corners corners)
@@ -304,6 +310,22 @@ namespace Xui.Shared.Panel.View
             return field;
         }
 
+        // Every keystroke, for a field that shows matches while the player types; the field itself is never rebuilt by it.
+        public void Typed(TMP_InputField field, Action<string> typed) => Listen(field.onValueChanged, v => typed(v));
+
+        // Enter alone, where leaving the field must not act.
+        public void Submitted(TMP_InputField field, Action<string> submitted) => Listen(field.onSubmit, v => submitted(v));
+
+        // A rounded toggle sized to its label, in AccentFill while on: the spec's Primary marks it on.
+        public void Chip(Transform parent, ButtonSpec spec, float height)
+        {
+            GameObject node = Node("Chip", parent);
+            TextMeshProUGUI text = Text(node.transform, spec.Label, (spec.Primary ? TextStyle.Small : TextStyle.SmallDim).Aligned(TextAlignmentOptions.Center));
+            Stretch(text.rectTransform, 0f);
+            Size(node, text.GetPreferredValues(spec.Label).x + ChipPadding, height);
+            Clickable(node, spec.Primary ? Palette.AccentFill : Palette.Raised, spec.Clicked);
+        }
+
         // A dropdown's face: an optional color swatch, the value (Dim while it is the setting's default), and a chevron on the right.
         public ChoiceFace DropdownFace(GameObject face, Action clicked)
         {
@@ -434,6 +456,7 @@ namespace Xui.Shared.Panel.View
             return image;
         }
 
+        // TMP makes its caret in OnEnable, which ran inside AddComponent before the text existed, so the field is enabled again once it has its text.
         private void BuildTextArea(TMP_InputField field, string placeholder)
         {
             GameObject area = Node("Area", field.transform);
@@ -446,6 +469,12 @@ namespace Xui.Shared.Panel.View
             field.textViewport = areaRect;
             field.textComponent = value;
             field.placeholder = hint;
+            field.customCaretColor = true;
+            field.caretColor = Palette.Ink;
+            field.caretWidth = CaretWidth;
+            field.selectionColor = Palette.Selection;
+            field.enabled = false;
+            field.enabled = true;
         }
 
         private void Caret(Transform face)
