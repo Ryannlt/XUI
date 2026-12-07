@@ -304,8 +304,9 @@ namespace Xui.Shared.Panel.View
             var rect = (RectTransform)close.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.sizeDelta = new Vector2(Sizes.Close, Sizes.Close);
-            float down = Sizes.TabBar + Sizes.Border + (Sizes.PageStrip - Sizes.Border - Sizes.Close) * Half;
-            rect.anchoredPosition = new Vector2(-Sizes.Gap - Sizes.Border, -down);
+            // The same gap from the top and the right edge, so the X sits square in the corner (Ryan, 2026-12-02).
+            float gap = Sizes.Border + (Sizes.PageStrip - Sizes.Border - Sizes.Close) * Half;
+            rect.anchoredPosition = new Vector2(-gap, -(Sizes.TabBar + gap));
             _w.Box(close, Palette.Rail, Palette.Line);
             _w.Hoverable(close, _presenter.Close);
             Widgets.Stretch(_w.Text(close.transform, "X", TextStyle.BodyDim.Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Xui.Shared.Commands
 {
     // One rc command whose first parameter picks a word that features add on their own, as rc admin menu and rc admin group do.
-    public sealed class WordCommand : IConsoleCommand
+    public sealed class WordCommand : ISelfCheckedCommand
     {
         private readonly Dictionary<string, IConsoleCommand> _words = new(StringComparer.OrdinalIgnoreCase);
 
@@ -24,6 +24,9 @@ namespace Xui.Shared.Commands
             errorMessage = $"Usage: rc {Name} <{string.Join("|", _words.Keys)}> ...";
             return false;
         }
+
+        public bool ChecksAccess(string[] parameters) =>
+            parameters.Length > 0 && _words.TryGetValue(parameters[0], out IConsoleCommand word) && word is ISelfCheckedCommand self && self.ChecksAccess(parameters[1..]);
 
         public void Execute(int playerId, string[] parameters) => _words[parameters[0]].Execute(playerId, parameters[1..]);
     }

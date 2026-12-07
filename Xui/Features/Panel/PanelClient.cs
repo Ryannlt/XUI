@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Holdfast.Modding;
+using Xui.Features.Core;
 using Xui.Shared.Logging;
 using Xui.Shared.Panel.Client;
 using Xui.Shared.Panel.Protocol;
@@ -14,6 +15,8 @@ namespace Xui.Features.Panel
     {
         private const string QuietUnlock = "rc admin menu";
         private const string Prefix = "Xui";
+        private const string CommandFavorites = "Favorites.Commands";
+        private const string CommandsTab = "Commands";
 
         private readonly ModContext _context;
         private readonly IModNetworking _networking;
@@ -30,6 +33,7 @@ namespace Xui.Features.Panel
             _networking = context.Networking;
             _log = context.Log.For("Panel");
             _presenter = new PanelPresenter(this, context.Clock);
+            _presenter.UseFavorites(new FavoriteList(context.Runtime.CreatePrefsStore(), CommandFavorites), CorePages.Module, CommandsTab);
             _window = new PanelWindow(_presenter, this, Prefix);
             _hotkey = new PanelHotkey(context.ClientQueries);
             context.FrameTicked += OnFrame;

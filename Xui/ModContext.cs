@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using Holdfast.Modding;
 using Xui.Features.Access;
+using Xui.Features.Bans;
 using Xui.Features.Core;
+using Xui.Features.Logs;
+using Xui.Features.Maps;
 using Xui.Features.Panel;
+using Xui.Features.Settings;
 using Xui.Features.Status;
 using Xui.Shared.Access;
 using Xui.Shared.Commands;
@@ -41,6 +45,7 @@ namespace Xui
             Queries = new PlayerQueries(handles.ServerQueries);
             PlayerControl = handles.Player;
             Round = new RoundTracker();
+            Feed = new GameFeed();
             Players = new PlayerRegistry(Round, Queries, Log);
             Admins = new AdminRegistry(Players, Log);
             Access = new AccessGate(Admins, Players, new AccessRules());
@@ -70,6 +75,12 @@ namespace Xui
         // Raised every frame on both sides, after the routines step, for work that has to read input or move the panel.
         public event Action FrameTicked;
 
+        // The game's report of an admin action on a player, server side: victim id, admin id (-1 for the server or a mod), the ServerAdminAction's name, and its reason.
+        public event Action<int, int, string, string> AdminActed;
+
+        // Every console command the server ran that worked, from the config, an rc or a mod, as typed.
+        public event Action<string> ConsoleHeard;
+
         public ModLog Log { get; }
 
         public IClock Clock { get; }
@@ -86,6 +97,9 @@ namespace Xui
         public IModPlayer PlayerControl { get; }
 
         public RoundTracker Round { get; }
+
+        // Callbacks only the logs read: kills with their reason, hurts, chat, melee, rc use, round ends.
+        public GameFeed Feed { get; }
 
         public PlayerRegistry Players { get; }
 
@@ -130,7 +144,16 @@ namespace Xui
             var access = new AccessFeature(this, Panel.Modules);
             _features.Add(access);
             if (IsServer) Panel.AddPages(access.Pages);
+            _features.Add(new BansFeature(this, access.Store));
+            var logs = new LogsFeature(this, access.Store);
+            _features.Add(logs);
+            _features.Add(new SettingsFeature(this));
+            _features.Add(new MapsFeature(this, logs));
         }
+
+        public void OnAdminPlayerAction(int victimId, int adminId, string action, string reason) => AdminActed?.Invoke(victimId, adminId, action, reason);
+
+        public void OnConsoleCommand(string input) => ConsoleHeard?.Invoke(input);
 
         public void Tick()
         {

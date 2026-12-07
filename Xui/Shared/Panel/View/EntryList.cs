@@ -12,17 +12,18 @@ namespace Xui.Shared.Panel.View
     {
         private const int EntryIndent = 28;
         private const int ChildIndent = 18;
-        private const int PillArrowInset = 12;
         private const float MarkSlot = 16f;
         private const float PrefixSlot = 18f;
         private const float JoinedPrefixSlot = 24f;
         private const string AddMark = "+";
         private const string OnlyPlayers = "Player commands only";
         private const float ChipHeight = 26f;
+        private const string FavoritesName = "Favorites";
 
         private readonly Widgets _w;
         private readonly PanelPresenter _presenter;
         private bool _finding;
+        private bool _pins;
         private PanelPlayer _target;
 
         public EntryList(Widgets widgets, PanelPresenter presenter)
@@ -37,10 +38,39 @@ namespace Xui.Shared.Panel.View
         {
             _finding = CommandFinder.Serves(page);
             _target = _finding ? _presenter.Target() : null;
+            _pins = _presenter.HasFavorites(page);
             if (_finding) FilterChip(list);
             if (_finding && !page.Groups.Exists(g => g.Entries.Exists(_presenter.Finder.Lists))) NoMatch(list);
             else if (page.Groups.Count == 1) Entries(list, page.Groups[0]);
-            else for (int g = 0; g < page.Groups.Count; g++) Group(list, page.Groups[g], g);
+            else Groups(list, page);
+        }
+
+        private void Groups(Transform list, PanelPage page)
+        {
+            if (_pins) Favorites(list, page);
+            for (int g = 0; g < page.Groups.Count; g++) Group(list, page.Groups[g], g);
+        }
+
+        // The pinned commands from every group, in a pill of their own at the top (Ryan, 2026-12-03).
+        private void Favorites(Transform list, PanelPage page)
+        {
+            var pinned = new PanelGroup { Name = FavoritesName };
+            foreach (PanelGroup group in page.Groups) pinned.Entries.AddRange(group.Entries.FindAll(e => _presenter.IsFavorite(e) && Lists(e)));
+            bool searching = _finding && _presenter.Finder.Search.Length > 0;
+            if (searching && pinned.Entries.Count == 0) return;
+
+            bool open = _presenter.OpenGroup() == PanelPresenter.FavoritesGroup || searching;
+            PillRow(list, (FavoritesName, PanelPresenter.FavoritesGroup), open);
+            if (!open) return;
+            if (pinned.Entries.Count == 0) Note(list, "Pin a command with the star after its name to keep it here. Your pins stay on this computer.");
+            else Entries(list, pinned);
+        }
+
+        private void Note(Transform list, string text)
+        {
+            GameObject note = _w.Node("Note", list);
+            _w.Column(note, 0f, Widgets.Even(Sizes.Pad));
+            _w.Paragraph(note.transform, text, TextStyle.SmallDim);
         }
 
         // Off by default, so every command stays listed, Bot control included (Ryan, 2026-11-29).
@@ -67,16 +97,16 @@ namespace Xui.Shared.Panel.View
             if (!group.Entries.Exists(Lists)) return;
 
             bool open = _presenter.OpenGroup() == index || (_finding && _presenter.Finder.Search.Length > 0);
-            GameObject slot = _w.Node("Group", list);
-            Widgets.Size(slot, 0f, Sizes.PillRow + Sizes.PillGap);
-            _w.Row(slot, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, (int)Sizes.PillGap));
-            GameObject pill = _w.Node("Pill", slot.transform);
-            Widgets.Size(pill, 0f, Sizes.PillRow).flexibleWidth = 1f;
-            _w.Pill(pill, open ? Palette.AccentFill : Palette.Raised, () => _presenter.ToggleGroup(index));
-            _w.Row(pill, Sizes.Gap, new RectOffset((int)Sizes.Pad, PillArrowInset, 0, 0)).childAlignment = TextAnchor.MiddleLeft;
-            Widgets.Size(_w.Text(pill.transform, group.Name, TextStyle.Body.Strong()).gameObject, 0f, Sizes.PillRow).flexibleWidth = 1f;
-            _w.FoldMark(pill.transform, MarkSlot, open);
+            PillRow(list, (group.Name, index), open);
             if (open) Entries(list, group);
+        }
+
+        // A pill's name and the group number its click opens.
+        private void PillRow(Transform list, (string Name, int Index) header, bool open)
+        {
+            string name = header.Name;
+            int index = header.Index;
+            _w.GroupPill(list, new ButtonSpec(name, () => _presenter.ToggleGroup(index), open), Palette.Ink);
         }
 
         private void Entries(Transform list, PanelGroup group)
@@ -116,6 +146,7 @@ namespace Xui.Shared.Panel.View
             Mark(row.transform, entry, mark);
             Widgets.Size(_w.Text(row.transform, entry.Label, LabelStyle(entry, depth)).gameObject, 0f, Sizes.Row).flexibleWidth = 1f;
             if (_target != null && entry.Options.Exists(CommandFinder.Fills)) _w.Text(row.transform, _target.Name, TextStyle.SmallDim);
+            if (_pins && depth == 0) _w.Pin(row.transform, _presenter.IsFavorite(entry), () => _presenter.ToggleFavorite(entry));
         }
 
         private float MarkWidth(PanelEntry entry)

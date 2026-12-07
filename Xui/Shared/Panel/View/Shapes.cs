@@ -28,9 +28,18 @@ namespace Xui.Shared.Panel.View
         private const float PixelsPerUnit = 100f;
         private const float PixelCenter = 0.5f;
         private const int Doubled = 2;
+        private const int StarSize = 48;
+        private const int StarSamples = 4;
+        private const int StarPoints = 10;
+        private const float StarInner = 0.45f;
+        private const float StarRing = 4f;
+        private const float StarTurn = 36f;
+        private const float StarTop = 90f;
 
         private readonly List<Object> _made = new();
         private readonly Dictionary<(Corners, bool), Sprite> _boxes = new();
+        private Sprite _star;
+        private Sprite _starOutline;
 
         public Shapes()
         {
@@ -42,6 +51,9 @@ namespace Xui.Shared.Panel.View
 
         // A circle when square, a pill when stretched: the switch's track and knob, the slider's track and thumb.
         public Sprite Pill { get; }
+
+        // A five-point star, filled or as a ring: the favorites' pin.
+        public Sprite Star(bool filled) => filled ? (_star ??= MakeStar(false)) : (_starOutline ??= MakeStar(true));
 
         public Sprite Fill(Corners corners) => Box(corners, false);
 
@@ -86,6 +98,61 @@ namespace Xui.Shared.Panel.View
             _made.Add(texture);
             _made.Add(sprite);
             return sprite;
+        }
+
+        // Each pixel's coverage is the share of its sub-samples inside the star, and outside the inner star for a ring.
+        private Sprite MakeStar(bool outline)
+        {
+            var texture = new Texture2D(StarSize, StarSize, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            float radius = StarSize * PixelCenter - Edge;
+            Vector2[] outer = StarPolygon(radius);
+            Vector2[] inner = outline ? StarPolygon(radius - StarRing) : null;
+            for (int y = 0; y < StarSize; y++)
+            {
+                for (int x = 0; x < StarSize; x++) texture.SetPixel(x, y, new Color(1f, 1f, 1f, StarCoverage(new Vector2(x, y), outer, inner)));
+            }
+            texture.Apply();
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, StarSize, StarSize), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit);
+            _made.Add(texture);
+            _made.Add(sprite);
+            return sprite;
+        }
+
+        private static float StarCoverage(Vector2 pixel, Vector2[] outer, Vector2[] inner)
+        {
+            int hits = 0;
+            for (int i = 0; i < StarSamples * StarSamples; i++)
+            {
+                var at = new Vector2(pixel.x + (i % StarSamples + PixelCenter) / StarSamples, pixel.y + (i / StarSamples + PixelCenter) / StarSamples);
+                if (Inside(at, outer) && (inner == null || !Inside(at, inner))) hits++;
+            }
+            return hits / (float)(StarSamples * StarSamples);
+        }
+
+        // Points alternate between the outer radius and the inner one, starting at the top.
+        private static Vector2[] StarPolygon(float radius)
+        {
+            var points = new Vector2[StarPoints];
+            float center = StarSize * PixelCenter;
+            for (int i = 0; i < StarPoints; i++)
+            {
+                float angle = (StarTop + i * StarTurn) * Mathf.Deg2Rad;
+                float reach = i % Doubled == 0 ? radius : radius * StarInner;
+                points[i] = new Vector2(center + Mathf.Cos(angle) * reach, center + Mathf.Sin(angle) * reach);
+            }
+            return points;
+        }
+
+        // Even-odd ray cast to the right.
+        private static bool Inside(Vector2 at, Vector2[] polygon)
+        {
+            bool inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
+            {
+                Vector2 a = polygon[i], b = polygon[j];
+                if ((a.y > at.y) != (b.y > at.y) && at.x < (b.x - a.x) * (at.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            }
+            return inside;
         }
 
         // Texture rows count up from the bottom, so the top corners are the upper half.

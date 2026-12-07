@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Xui.Features.Core;
 using Xui.Features.Modules;
+using Xui.Features.Settings;
 using Xui.Shared.Access;
 using Xui.Shared.Groups;
 
@@ -17,6 +18,7 @@ namespace Xui.Features.Access
         private readonly EntryCover[] _covers;
         private readonly ModuleRegistry _modules;
         private readonly List<string> _categories = new();
+        private readonly GrantCategory _settings = SettingsAccess.GrantCategory(SettingsIndex.FromCatalog());
 
         public GrantCatalog(CommandRules rules, EntryCover[] covers, ModuleRegistry modules)
         {
@@ -42,11 +44,12 @@ namespace Xui.Features.Access
             return false;
         }
 
-        // The Groups tab's pills: each catalog category with its delegable commands, then each module with the commands it published.
+        // The Groups tab's pills: each catalog category with its delegable commands, the Settings categories, then each module with the commands it published.
         public List<GrantCategory> Categories()
         {
             var categories = new List<GrantCategory>();
             foreach (string name in _categories) categories.Add(CoreCategory(name));
+            categories.Add(_settings);
             foreach (string module in _modules.Modules.Keys) categories.Add(ModuleCategory(module));
             return categories;
         }

@@ -35,6 +35,9 @@ namespace Xui.Features.Players
         // Also on the row itself, not only in its dropdown.
         public bool Quick { get; set; }
 
+        // warn, kick or ban: opens the Bans tab's form for the player instead of running; the template is what the server checks.
+        public string Form { get; set; } = string.Empty;
+
         public bool NeedsText => Template.Contains(TextSlot);
 
         public string For(int playerId, string text) => Template.Replace(IdSlot, playerId.ToString()).Replace(TextSlot, text);

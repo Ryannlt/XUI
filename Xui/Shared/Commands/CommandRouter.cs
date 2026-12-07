@@ -50,7 +50,7 @@ namespace Xui.Shared.Commands
             if (!TryFind(input, out IConsoleCommand command, out string[] parameters)) return HandleResult.NotMine;
 
             if (!command.Validate(parameters, out string errorMessage)) return Refuse(playerId, command, errorMessage);
-            if (!_admins.IsAdmin(playerId)) return Refuse(playerId, command, AdminsOnly);
+            if (!_admins.IsAdmin(playerId) && !(command is ISelfCheckedCommand self && self.ChecksAccess(parameters))) return Refuse(playerId, command, AdminsOnly);
 
             command.Execute(playerId, parameters);
             return HandleResult.Ran;

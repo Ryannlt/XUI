@@ -9,6 +9,7 @@ using Xui.Shared.Access;
 using Xui.Shared.Commands;
 using Xui.Shared.Game;
 using Xui.Shared.Groups;
+using Xui.Shared.Logging;
 using Xui.Shared.Panel;
 using Xui.Shared.Panel.Protocol;
 using Xui.Shared.Storage;
@@ -33,8 +34,7 @@ namespace Xui.Features.Access
                 return;
             }
 
-            var settings = new FallbackStore(() => CfgOrNone(context), context.Runtime.CreatePrefsStore(), context.Log.For("Access"));
-            _store = new AccessStore(context.Access.Rules, settings, context.Log.For("Access"));
+            _store = new AccessStore(context.Access.Rules, SettingsStore(context, context.Log.For("Access")), context.Log.For("Access"));
             var grants = new GrantCatalog(context.CommandRules, CommandsCatalog.Covers(), modules);
             Pages = new GroupsPages(_store, grants, context);
             AddSuperadminWord(context, new GroupWord(_store, grants, context.Replies));
@@ -46,6 +46,12 @@ namespace Xui.Features.Access
 
         // Null on a client.
         public IPageSource Pages { get; }
+
+        // Null on a client.
+        public AccessStore Store => _store;
+
+        // The XUI folder beside the server, or the server's PlayerPrefs once a write there fails.
+        public static ISettingsStore SettingsStore(ModContext context, ModLog log) => new FallbackStore(() => CfgOrNone(context, log), context.Runtime.CreatePrefsStore(), log);
 
         public void Dispose()
         {
@@ -62,7 +68,7 @@ namespace Xui.Features.Access
         private static void AddSuperadminWord(ModContext context, IConsoleCommand word) =>
             context.AdminWords.Add(new SuperadminOnly(word, context.Access, context.Replies));
 
-        private static ISettingsStore CfgOrNone(ModContext context) => context.Runtime.ServerFiles is IServerFiles files ? new CfgStore(files, context.Log.For("Access")) : null;
+        private static ISettingsStore CfgOrNone(ModContext context, ModLog log) => context.Runtime.ServerFiles is IServerFiles files ? new CfgStore(files, log) : null;
 
         // A new value each time, even across map loads, which start this mod over.
         private void OnSaved() => _context.Networking?.SessionDataStore.SetValue(PanelWire.AccessVersionKey, PanelWire.Bytes(DateTime.UtcNow.Ticks.ToString()));

@@ -14,7 +14,7 @@ namespace Xui.Features.Access
     {
         private const string Tab = "Groups";
         private const string Icon = "G";
-        private const int Order = 3;
+        private const int Order = 5;
 
         private readonly AccessStore _store;
         private readonly GrantCatalog _grants;

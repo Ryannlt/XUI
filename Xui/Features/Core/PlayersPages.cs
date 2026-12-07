@@ -13,7 +13,7 @@ namespace Xui.Features.Core
     {
         private const string Tab = "Players";
         private const string Icon = "P";
-        private const int Order = 2;
+        private const int Order = 3;
         private const string SampleText = "hi";
         private const string BotMark = "BOT";
 

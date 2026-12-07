@@ -1,3 +1,5 @@
+using System;
+
 namespace Xui.Shared.Game
 {
     // A seam, so timed code runs in unit tests on a clock the test moves.
@@ -8,5 +10,8 @@ namespace Xui.Shared.Game
 
         // Unity's Time.realtimeSinceStartup: wall time, untouched by time scale.
         float RealSeconds { get; }
+
+        // Wall time for what outlasts the server's run, such as when a ban ends.
+        DateTime UtcNow { get; }
     }
 }

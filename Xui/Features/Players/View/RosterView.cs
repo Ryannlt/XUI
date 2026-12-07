@@ -14,14 +14,10 @@ namespace Xui.Features.Players.View
     {
         private const float BarHeight = 54f;
         private const float ChipsHeight = 40f;
-        private const float ToggleHeight = 34f;
         private const float ChipHeight = 26f;
         private const float GroupPick = 180f;
-        // Both sides of a toggle's label.
-        private const float TogglePadding = 24f;
         private const float Spacing = 8f;
         private const int BarPadding = 10;
-        private const float SegmentGap = 2f;
 
         private static readonly (RosterMode Mode, string Label)[] Modes =
         {
@@ -42,6 +38,7 @@ namespace Xui.Features.Players.View
         private readonly Popup _popup;
         private readonly RosterPresenter _presenter;
         private readonly RosterRows _rows;
+        private readonly Segments _segments;
         private readonly Dictionary<string, ScrollRect> _scrolls = new();
 
         public RosterView(Widgets widgets, Popup popup, RosterPresenter presenter)
@@ -50,6 +47,7 @@ namespace Xui.Features.Players.View
             _popup = popup;
             _presenter = presenter;
             _rows = new RosterRows(widgets, presenter);
+            _segments = new Segments(widgets);
         }
 
         public void Build(Transform body, PanelPage page)
@@ -74,12 +72,12 @@ namespace Xui.Features.Players.View
             _w.Row(bar, Spacing, new RectOffset((int)Sizes.Pad, (int)(Sizes.Close + Spacing + Sizes.Group), BarPadding, BarPadding)).childAlignment = TextAnchor.MiddleLeft;
             var modes = new List<ButtonSpec>();
             foreach ((RosterMode mode, string label) in Modes) modes.Add(new ButtonSpec($"{label} {_presenter.CountIn(mode)}", () => _presenter.SetMode(mode), _presenter.Mode == mode));
-            Segments(bar.transform, modes);
+            _segments.Row(bar.transform, modes);
             TMP_InputField search = _w.Field(bar.transform, "Search: name, tag, class, side (french cav, 45e), Enter", _presenter.SetSearch);
             search.text = _presenter.Search;
             if (_presenter.Mode != RosterMode.Players) return;
 
-            Segments(bar.transform, new List<ButtonSpec>
+            _segments.Row(bar.transform, new List<ButtonSpec>
             {
                 new("List", () => _presenter.SetSplit(false), !_presenter.Split), new("Split", () => _presenter.SetSplit(true), _presenter.Split),
             });
@@ -89,7 +87,7 @@ namespace Xui.Features.Players.View
         private void GroupDropdown(Transform bar)
         {
             GameObject face = _w.Node("Grouping", bar);
-            Widgets.Size(face, GroupPick, ToggleHeight);
+            Widgets.Size(face, GroupPick, Segments.Height);
             var choices = new List<PanelChoice>();
             string current = string.Empty;
             foreach ((RosterGrouping grouping, string label) in Groupings)
@@ -178,43 +176,6 @@ namespace Xui.Features.Players.View
             _scrolls[name] = scroll;
             _w.Column(scroll.content.gameObject, 0f);
             return scroll.content;
-        }
-
-        // Buttons joined edge to edge, rounded only on the outer ends, the one that is on underlined in Accent.
-        private void Segments(Transform parent, List<ButtonSpec> specs)
-        {
-            GameObject group = _w.Node("Segments", parent);
-            _w.Row(group, SegmentGap).childAlignment = TextAnchor.MiddleLeft;
-            for (int i = 0; i < specs.Count; i++) Segment(group.transform, specs[i], Ends(i, specs.Count));
-        }
-
-        private static Corners Ends(int index, int count) =>
-            (index == 0 ? Corners.TopLeft | Corners.BottomLeft : Corners.None) | (index == count - 1 ? Corners.TopRight | Corners.BottomRight : Corners.None);
-
-        private void Segment(Transform group, ButtonSpec spec, Corners corners)
-        {
-            GameObject node = _w.Node("Segment", group);
-            TextMeshProUGUI text = _w.Text(node.transform, spec.Label, (spec.Primary ? TextStyle.Small : TextStyle.SmallDim).Aligned(TextAlignmentOptions.Center));
-            Widgets.Stretch(text.rectTransform, 0f);
-            Widgets.Size(node, text.GetPreferredValues(spec.Label).x + TogglePadding, ToggleHeight);
-            _w.Clickable(node, spec.Primary ? Palette.AccentFill : Palette.Raised, spec.Clicked);
-            _w.Round(node, corners);
-            if (spec.Primary) Underline(node.transform);
-        }
-
-        private void Underline(Transform segment)
-        {
-            GameObject line = _w.Node("Underline", segment);
-            line.AddComponent<LayoutElement>().ignoreLayout = true;
-            var rect = (RectTransform)line.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.right;
-            rect.pivot = Vector2.zero;
-            rect.sizeDelta = new Vector2(0f, Sizes.Underline);
-            rect.anchoredPosition = Vector2.zero;
-            Image image = line.AddComponent<Image>();
-            image.color = Palette.Accent;
-            image.raycastTarget = false;
         }
 
         private void Note(Transform list, string text) => _w.Paragraph(list, text, TextStyle.SmallDim);

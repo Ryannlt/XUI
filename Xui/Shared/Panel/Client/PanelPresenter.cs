@@ -35,6 +35,9 @@ namespace Xui.Shared.Panel.Client
     {
         public const float ReplyTimeoutSeconds = 5f;
         public const float ConfirmSeconds = 3f;
+
+        // The Favorites pill's group number, kept apart from the page's own groups.
+        public const int FavoritesGroup = -2;
         private const string CommandSeparator = ";";
 
         private readonly IPanelChannel _channel;
@@ -50,6 +53,7 @@ namespace Xui.Shared.Panel.Client
         private int _nextSeq = 1;
         private string _armedKey = string.Empty;
         private float _armedUntil;
+        private string _favoritesTab = string.Empty;
 
         public PanelPresenter(IPanelChannel channel, IClock clock)
         {
@@ -127,7 +131,27 @@ namespace Xui.Shared.Panel.Client
             return tab?.PageAt(PageIndex(tab));
         }
 
-        public int OpenGroup() => _groupOf.TryGetValue(PageKey(), out int group) ? group : 0;
+        // Favorites start open once something is pinned, else the first group.
+        public int OpenGroup() => _groupOf.TryGetValue(PageKey(), out int group) ? group : HasFavorites(CurrentPage()) && Favorites.Count > 0 ? FavoritesGroup : 0;
+
+        // Pins for one tab's top-level entries, by label; null where no tab has them.
+        public IFavorites Favorites { get; private set; }
+
+        public void UseFavorites(IFavorites favorites, string module, string tab)
+        {
+            Favorites = favorites;
+            _favoritesTab = $"{module}|{tab}";
+        }
+
+        public bool HasFavorites(PanelPage page) => Favorites != null && page != null && $"{page.Module}|{page.Tab}" == _favoritesTab;
+
+        public bool IsFavorite(PanelEntry entry) => Favorites != null && Favorites.Has(entry.Label);
+
+        public void ToggleFavorite(PanelEntry entry)
+        {
+            Favorites?.Toggle(entry.Label);
+            Raise();
+        }
 
         public PanelEntry PickedEntry() => PickedKey.Length == 0 ? null : Index().Find(PickedKey);
 
@@ -390,6 +414,9 @@ namespace Xui.Shared.Panel.Client
             _pending[seq] = new Pending(tab.Module, _clock.RealSeconds, clearKey);
             ShowWire($"rc {command}", WireState.Sent);
         }
+
+        // A refusal the client finds on its own, as a form sent with a field missing, shown as the server's would be.
+        public void ShowRefusal(string text) => ShowWire(text, WireState.Refused);
 
         private void ShowWire(string text, WireState state)
         {

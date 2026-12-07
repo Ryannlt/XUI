@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Xui.Shared.Game
@@ -7,5 +8,7 @@ namespace Xui.Shared.Game
         public float GameSeconds => Time.time;
 
         public float RealSeconds => Time.realtimeSinceStartup;
+
+        public DateTime UtcNow => DateTime.UtcNow;
     }
 }

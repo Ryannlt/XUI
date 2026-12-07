@@ -9,6 +9,7 @@ namespace Xui.Features.Players
         private const string Life = "Life";
         private const string Chat = "Chat";
         private const string Remove = "Remove";
+        private const string Discipline = "Discipline";
 
         public static List<RosterAction> All() => new()
         {
@@ -25,8 +26,9 @@ namespace Xui.Features.Players
             new() { Category = Chat, Label = "Chat unmute", Template = "serverAdmin chatUnmute {id}", Help = "Lifts their text chat mute." },
             new() { Category = Chat, Label = "Voice mute", Template = "serverAdmin voipMute {id}", Help = "Stops their voice chat for everyone until the map changes." },
             new() { Category = Chat, Label = "Voice unmute", Template = "serverAdmin voipUnmute {id}", Help = "Lifts their voice chat mute." },
-            new() { Category = Remove, Label = "Kick", Template = "serverAdmin kick {id}", Confirm = true, Help = "Removes them from the server. They can rejoin. Press twice." },
-            new() { Category = Remove, Label = "Ban", Template = "serverAdmin ban {id}", Confirm = true, Help = "Bans them from the server. Press twice." },
+            new() { Category = Discipline, Label = "Warn", Template = "admin warn {id} {text}", Form = "warn", Help = "Opens the Bans tab's form to warn them with a reason." },
+            new() { Category = Discipline, Label = "Kick", Template = "admin kick {id} {text}", Form = "kick", Help = "Opens the Bans tab's form to kick them with a reason. They can rejoin." },
+            new() { Category = Discipline, Label = "Ban", Template = "admin ban {id} 10m {text}", Form = "ban", Help = "Opens the Bans tab's form to ban them for a while or for good." },
             new() { Category = Remove, Label = "Reset team damage", Template = "serverAdmin resetFriendlyFireDamage {id}", Help = "Forgets their friendly fire damage, so the limit starts over." },
         };
     }

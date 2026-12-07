@@ -40,6 +40,9 @@ namespace Xui.Features.Players.Client
 
         public int Picked { get; private set; } = NoPick;
 
+        // A Warn, Kick or Ban that opens the Bans tab's form: its word, the player id and name.
+        public event Action<string, int, string> FormAsked;
+
         // The picked player's message field is open.
         public bool Writing { get; private set; }
 
@@ -121,14 +124,15 @@ namespace Xui.Features.Players.Client
         // A message opens its field first; a confirmed action waits for its second press.
         public void Run(RosterPlayer player, RosterAction action)
         {
-            if (action.NeedsText) Change(() => Writing = true);
+            if (action.Form.Length > 0) FormAsked?.Invoke(action.Form, player.PlayerId, player.Name);
+            else if (action.NeedsText) Change(() => Writing = true);
             else if (action.Confirm && !_panel.PressConfirm(ConfirmKey(player, action))) _panel.Refresh();
             else _panel.RunAction(new PanelAction { Text = action.For(player.PlayerId, string.Empty) });
         }
 
         public void SendMessage(RosterPlayer player, string text)
         {
-            RosterAction message = Data.Actions.Find(action => action.NeedsText);
+            RosterAction message = Data.Actions.Find(action => action.NeedsText && action.Form.Length == 0);
             if (message == null || string.IsNullOrWhiteSpace(text)) return;
 
             Writing = false;

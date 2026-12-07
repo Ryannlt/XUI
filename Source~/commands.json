@@ -7,6 +7,8 @@
   "Players",
   "Teleport",
   "Chat",
+  "Bans",
+  "Logs",
   "Round",
   "Maps",
   "World",
@@ -26,7 +28,16 @@
   "StPeters": "St Peters",
   "IsleOfWake": "Isle of Wake",
   "HillsOfTyrol": "Hills of Tyrol",
-  "MeleeStrikeRandom": "Random melee strike"
+  "MeleeStrikeRandom": "Random melee strike",
+  "10m": "10 minutes",
+  "30m": "30 minutes",
+  "1h": "1 hour",
+  "6h": "6 hours",
+  "1d": "1 day",
+  "3d": "3 days",
+  "1w": "1 week",
+  "30d": "30 days",
+  "perm": "Permanent"
  },
  "lists": {
   "Factions": [
@@ -745,6 +756,17 @@
    "Red",
    "White",
    "Yellow"
+  ],
+  "banLengths": [
+   "10m",
+   "30m",
+   "1h",
+   "6h",
+   "1d",
+   "3d",
+   "1w",
+   "30d",
+   "perm"
   ]
  },
  "entries": [
@@ -1702,6 +1724,299 @@
    ]
   },
   {
+   "category": "Bans",
+   "covers": [
+    "admin warn"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Warn",
+   "meta": "admin",
+   "help": "Warns a player with a reason they see. Enough warnings kick or ban them, as set in the Bans tab's Rules.",
+   "template": "admin warn {player} {reason}",
+   "run": "Warn",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to warn.",
+     "type": "player"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ]
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin kick"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Kick with reason",
+   "meta": "admin",
+   "help": "Removes a player with a reason they see, and keeps it on their record. They can rejoin.",
+   "template": "admin kick {player} {reason}",
+   "run": "Kick",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to kick.",
+     "type": "player"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ],
+   "confirm": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin mute"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Mute for a while",
+   "meta": "admin",
+   "help": "Mutes a player's chat, voice or both for a set time. XUI mutes them again each time they join until it ends.",
+   "template": "admin mute {player} {scope} {length} {reason}",
+   "run": "Mute",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to mute.",
+     "type": "player"
+    },
+    {
+     "name": "scope",
+     "label": "Mutes",
+     "description": "Text chat, voice chat or both.",
+     "type": "set",
+     "values": [
+      {
+       "value": "chat",
+       "label": "Chat"
+      },
+      {
+       "value": "voice",
+       "label": "Voice"
+      },
+      {
+       "value": "both",
+       "label": "Both"
+      }
+     ],
+     "value": "chat"
+    },
+    {
+     "name": "length",
+     "label": "Length",
+     "description": "How long the mute lasts. A group's restriction on Length caps how long it may give.",
+     "type": "set",
+     "values": "@list banLengths",
+     "value": "1d"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ]
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin ban"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Ban for a while",
+   "meta": "admin",
+   "help": "Bans a player for a set time or for good. XUI kicks them at each join until it ends; a permanent ban also goes in the game's ban list.",
+   "template": "admin ban {player} {length} {reason}",
+   "run": "Ban",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to ban.",
+     "type": "player"
+    },
+    {
+     "name": "length",
+     "label": "Length",
+     "description": "How long the ban lasts. A group's restriction on Length caps how long it may give.",
+     "type": "set",
+     "values": "@list banLengths",
+     "value": "1d"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ],
+   "confirm": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin unban"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Unban",
+   "meta": "admin",
+   "help": "Lifts a ban, also from the game's ban list. Only the one who gave it or a higher rank can.",
+   "template": "admin unban {id}",
+   "run": "Unban",
+   "options": [
+    {
+     "name": "id",
+     "label": "AGS id",
+     "description": "The banned player's AGS id, shown in the Bans tab.",
+     "type": "text",
+     "placeholder": "7A3F09C21E84B6D0"
+    }
+   ],
+   "confirm": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin unmute"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Unmute",
+   "meta": "admin",
+   "help": "Lifts a mute that XUI keeps.",
+   "template": "admin unmute {id} {scope}",
+   "run": "Unmute",
+   "options": [
+    {
+     "name": "id",
+     "label": "AGS id",
+     "description": "The muted player's AGS id, shown in the Bans tab.",
+     "type": "text",
+     "placeholder": "7A3F09C21E84B6D0"
+    },
+    {
+     "name": "scope",
+     "label": "Mutes",
+     "description": "Text chat, voice chat or both.",
+     "type": "set",
+     "values": [
+      {
+       "value": "chat",
+       "label": "Chat"
+      },
+      {
+       "value": "voice",
+       "label": "Voice"
+      },
+      {
+       "value": "both",
+       "label": "Both"
+      }
+     ],
+     "value": "chat"
+    }
+   ]
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin unwarn"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Remove warning",
+   "meta": "admin",
+   "help": "Takes back one warning, counted from the oldest.",
+   "template": "admin unwarn {id} {number}",
+   "run": "Remove",
+   "options": [
+    {
+     "name": "id",
+     "label": "AGS id",
+     "description": "The player's AGS id, shown in the Bans tab.",
+     "type": "text",
+     "placeholder": "7A3F09C21E84B6D0"
+    },
+    {
+     "name": "number",
+     "label": "Warning",
+     "description": "Which warning, 1 for the oldest.",
+     "type": "number",
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "value": 1
+    }
+   ]
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin bans"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "See bans",
+   "meta": "admin",
+   "help": "Lists the bans and mutes in force. A group needs this to see the Bans tab.",
+   "template": "admin bans",
+   "run": "List",
+   "options": []
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin record"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Player record",
+   "meta": "admin",
+   "help": "Shows what admins did to a player. A group needs this to see the Record in the Bans tab.",
+   "template": "admin record {player}",
+   "run": "Show",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Whose record.",
+     "type": "player"
+    }
+   ]
+  },
+  {
    "category": "Round",
    "covers": [
     "ac"
@@ -1972,6 +2287,49 @@
     }
    ],
    "confirm": true
+  },
+  {
+   "category": "Maps",
+   "covers": [
+    "admin maps"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Queue next rotation",
+   "meta": "admin",
+   "help": "Plays this rotation when the round ends, instead of the next one. XUI changes the map near the end of the results screen. A group needs this to queue in the Maps tab.",
+   "template": "admin maps queue {index} {attacking} {defending}",
+   "run": "Queue",
+   "options": [
+    {
+     "name": "index",
+     "label": "Rotation",
+     "description": "The rotation's number in the server config, counted from 1.",
+     "type": "number",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "hardMax": 100,
+     "value": 1
+    },
+    {
+     "name": "attacking",
+     "label": "Attackers",
+     "description": "Attacking faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    },
+    {
+     "name": "defending",
+     "label": "Defenders",
+     "description": "Defending faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    }
+   ]
   },
   {
    "category": "World",
@@ -4212,6 +4570,91 @@
      "description": "The command and its arguments, as after rc.",
      "type": "text",
      "placeholder": "e.g. get allowFiring"
+    }
+   ]
+  },
+  {
+   "category": "Logs",
+   "covers": [
+    "admin logs"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "See logs",
+   "meta": "admin",
+   "help": "Lists this round's last kills. A group needs this to see the Logs tab: kills, damage, joins, admin use and rounds.",
+   "template": "admin logs",
+   "run": "List",
+   "options": []
+  },
+  {
+   "category": "Logs",
+   "covers": [
+    "admin chatlog"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Chat log",
+   "meta": "admin",
+   "help": "Lists this round's last chat lines, both sides' team chat included. A group needs this to see Chat in the Logs tab.",
+   "template": "admin chatlog",
+   "run": "List",
+   "options": []
+  },
+  {
+   "category": "Logs",
+   "covers": [
+    "admin logfiles"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Server log files",
+   "meta": "admin",
+   "help": "Opens a page of one of the game's own log files in the Logs tab, IPs hidden. A group needs this to see Server files there. The path of each file is set in the Logs tab's Setup.",
+   "template": "admin logfiles {file} {page}",
+   "run": "Read",
+   "options": [
+    {
+     "name": "file",
+     "label": "File",
+     "description": "Which of the game's log files.",
+     "type": "set",
+     "values": [
+      {
+       "value": "output",
+       "label": "Server log"
+      },
+      {
+       "value": "chat",
+       "label": "Chat log"
+      },
+      {
+       "value": "admin",
+       "label": "Admin log"
+      },
+      {
+       "value": "players",
+       "label": "Players log"
+      },
+      {
+       "value": "scoreboard",
+       "label": "Scoreboard log"
+      }
+     ],
+     "value": "output"
+    },
+    {
+     "name": "page",
+     "label": "Page",
+     "description": "1 is the newest 200 lines.",
+     "type": "number",
+     "min": 1,
+     "max": 999,
+     "step": 1,
+     "value": 1
     }
    ]
   }

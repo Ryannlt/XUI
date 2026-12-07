@@ -33,6 +33,11 @@ namespace Xui.Shared.Panel.View
         private const float CaretTurn = 45f;
         private const float Half = 0.5f;
         private const float ScrollStep = 40f;
+        private const float PinSlot = 24f;
+        private const float PinStar = 18f;
+        private const int PillArrowInset = 12;
+        private const float FoldSlot = 16f;
+        private const float PlainSliderMin = 160f;
 
         // The mockup's button padding: a label longer than the minimum width widens its button instead of being cut.
         private const float ButtonPad = 18f;
@@ -188,6 +193,37 @@ namespace Xui.Shared.Panel.View
             chip.raycastTarget = false;
             chip.pixelsPerUnitMultiplier = Sizes.SwatchCornerScale;
             return swatch;
+        }
+
+        // A list group's header (xui-pill-groups): a pill with its name on the left and the fold chevron on the right, AccentFill while open.
+        // The spec's Primary marks it open; label is the name's color, Gold where something under it is staged.
+        public void GroupPill(Transform list, ButtonSpec spec, Color label)
+        {
+            GameObject slot = Node("Group", list);
+            Size(slot, 0f, Sizes.PillRow + Sizes.PillGap);
+            Row(slot, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, (int)Sizes.PillGap));
+            GameObject pill = Node("Pill", slot.transform);
+            Size(pill, 0f, Sizes.PillRow).flexibleWidth = 1f;
+            Pill(pill, spec.Primary ? Palette.AccentFill : Palette.Raised, spec.Clicked);
+            Row(pill, Sizes.Gap, new RectOffset((int)Sizes.Pad, PillArrowInset, 0, 0)).childAlignment = TextAnchor.MiddleLeft;
+            Size(Text(pill.transform, spec.Label, TextStyle.Body.Strong().Colored(label)).gameObject, 0f, Sizes.PillRow).flexibleWidth = 1f;
+            FoldMark(pill.transform, FoldSlot, spec.Primary);
+        }
+
+        // A favorite's mark: a Dim star outline while off, a filled Gold star while on, in a square that takes the click. The game's font has no star glyph.
+        public void Pin(Transform parent, bool on, Action clicked)
+        {
+            GameObject slot = Node("Pin", parent);
+            Size(slot, PinSlot, PinSlot);
+            Clickable(slot, Color.clear, clicked);
+            GameObject star = Node("Star", slot.transform);
+            var rect = (RectTransform)star.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(Half, Half);
+            rect.sizeDelta = new Vector2(PinStar, PinStar);
+            Image image = star.AddComponent<Image>();
+            image.sprite = _shapes.Star(on);
+            image.color = on ? Palette.Gold : Palette.Dim;
+            image.raycastTarget = false;
         }
 
         // A parent row's fold mark: the dropdown's chevron, pointing right while folded and down while open.
@@ -361,6 +397,24 @@ namespace Xui.Shared.Panel.View
             slider.SetValueWithoutNotify(spec.Start);
             bubble.Show(slider.normalizedValue, spec.Describe(slider.value));
             Listen(slider.onValueChanged, _ => Slid(slider, bubble, spec));
+            return slider;
+        }
+
+        // A slider with no bubble or ends, for a row that shows its value in its own number box; the spec's Changed gets each snapped value while dragging.
+        // It sizes itself for a row: a slider with no layout size keeps uGUI's 100 by 100 default, and its thumb grows to match.
+        public Slider PlainSlider(Transform parent, SliderSpec spec)
+        {
+            Slider slider = BuildSlider(parent, spec.Range);
+            LayoutElement size = Size(slider.gameObject, PlainSliderMin, Sizes.Thumb);
+            size.minWidth = PlainSliderMin;
+            size.flexibleWidth = 1f;
+            slider.SetValueWithoutNotify(spec.Start);
+            Listen(slider.onValueChanged, value =>
+            {
+                float snapped = (float)spec.Range.Snap(value);
+                if (!Mathf.Approximately(snapped, value)) slider.SetValueWithoutNotify(snapped);
+                spec.Changed(snapped);
+            });
             return slider;
         }
 

@@ -54,6 +54,9 @@ namespace Xui.Features.Panel
             _access.Rules.Changed -= OnAccessChanged;
         }
 
+        // Each part of a panel run once it is done: player id, the command, whether it ran, and what the player was told.
+        public event Action<int, string, bool, string> PartRan;
+
         // Another feature's tabs, sent after the ones added before it.
         public void AddPages(IPageSource source) => _sources.Add(source);
 
@@ -98,9 +101,12 @@ namespace Xui.Features.Panel
             {
                 bool ran = _runner.TryRun(playerId, command, out string reply);
                 answers.Add(reply);
+                PartRan?.Invoke(playerId, command, ran, reply);
                 return ran;
             }
-            answers.Add(said.Length > 0 ? said : Done);
+            string answer = said.Length > 0 ? said : Done;
+            answers.Add(answer);
+            PartRan?.Invoke(playerId, command, result == HandleResult.Ran, answer);
             return result == HandleResult.Ran;
         }
 
@@ -110,6 +116,23 @@ namespace Xui.Features.Panel
             {
                 foreach (PanelPage page in _core.PlayersTab.For(viewer)) Send(viewer, page);
             }
+        }
+
+        // Another feature's tab changed, so everyone looking gets its pages again.
+        public void Resend(IPageSource source)
+        {
+            foreach (int viewer in new List<int>(_viewers))
+            {
+                foreach (PanelPage page in source.For(viewer)) Send(viewer, page);
+            }
+        }
+
+        // One viewer's copy of a feature's tab, after they asked it for something else to show.
+        public void Resend(IPageSource source, int viewerId)
+        {
+            if (!_viewers.Contains(viewerId)) return;
+
+            foreach (PanelPage page in source.For(viewerId)) Send(viewerId, page);
         }
 
         // A group change can open or close tabs for anyone looking, so everyone viewing gets their pages again.

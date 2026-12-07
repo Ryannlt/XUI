@@ -1,0 +1,2507 @@
+{
+ "_about": "XUI's Settings tab: the agreed mockup schema (D:/Holdfast/Mockups/XUI/build_settings.py). gen_settings_catalog.py turns it into SettingsCatalog.g.cs.",
+ "classes": [
+  [
+   "ArmyLineInfantry",
+   "Line"
+  ],
+  [
+   "LightInfantry",
+   "Light"
+  ],
+  [
+   "Grenadier",
+   "Grenadier"
+  ],
+  [
+   "Guard",
+   "Guard"
+  ],
+  [
+   "ArmyInfantryOfficer",
+   "Officer"
+  ],
+  [
+   "Sergeant",
+   "Sergeant"
+  ],
+  [
+   "Rifleman",
+   "Rifleman"
+  ],
+  [
+   "Surgeon",
+   "Surgeon"
+  ],
+  [
+   "Musician",
+   "Musician"
+  ],
+  [
+   "FlagBearer",
+   "Flag"
+  ],
+  [
+   "Hussar",
+   "Hussar"
+  ],
+  [
+   "Dragoon",
+   "Dragoon"
+  ],
+  [
+   "Cannoneer",
+   "Cannoneer"
+  ],
+  [
+   "Sapper",
+   "Sapper"
+  ],
+  [
+   "Carpenter",
+   "Carpenter"
+  ],
+  [
+   "NavalMarine",
+   "Marine"
+  ],
+  [
+   "NavalCaptain",
+   "Captain"
+  ],
+  [
+   "NavalSailor",
+   "Sailor"
+  ],
+  [
+   "NavalSailor2",
+   "Sailor 2"
+  ],
+  [
+   "CoastGuard",
+   "Coast guard"
+  ],
+  [
+   "Customs",
+   "Customs"
+  ]
+ ],
+ "categories": [
+  {
+   "name": "Combat",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "allowFiring",
+     "label": "Firearms can fire",
+     "kind": "switch",
+     "default": "true",
+     "description": "Allows players to fire or not",
+     "multiWord": false
+    },
+    {
+     "name": "allowArtyFiring",
+     "label": "Artillery can fire",
+     "kind": "switch",
+     "default": "true",
+     "description": "Allows players to fire or not",
+     "multiWord": false
+    },
+    {
+     "name": "allowBlocking",
+     "label": "Melee blocking",
+     "kind": "switch",
+     "default": "true",
+     "description": "Allows players to block or not",
+     "multiWord": false
+    },
+    {
+     "name": "allowWeaponHoldSwapOverride",
+     "label": "Swap hold while blocking is off",
+     "kind": "switch",
+     "default": "false",
+     "description": "Allows players to swap hold direction while blocking is disabled",
+     "multiWord": false
+    },
+    {
+     "name": "allowCombatActionsWhileNotGrounded",
+     "label": "Fight while in the air",
+     "kind": "switch",
+     "description": "Allows players to aim, fire and reload firearms, enter combat stance and melee attack while in mid-air (jumping or falling), and to jump while aiming or attacking. Default: false",
+     "multiWord": false
+    },
+    {
+     "name": "characterInterruptActionsOnDamage",
+     "label": "Damage interrupts actions",
+     "kind": "switch",
+     "description": "Whether taking damage interrupts the hit player's combat actions. True by default; false leaves their actions alone",
+     "multiWord": false
+    },
+    {
+     "name": "characterGodMode",
+     "label": "God mode",
+     "kind": "choice",
+     "default": "0",
+     "description": "GOD MODE (0 = None, 1 = Everyone, 2 = Attackers, 3 = Defenders)",
+     "multiWord": false,
+     "choices": [
+      [
+       "0",
+       "Off"
+      ],
+      [
+       "1",
+       "Everyone"
+      ],
+      [
+       "2",
+       "Attackers"
+      ],
+      [
+       "3",
+       "Defenders"
+      ]
+     ]
+    },
+    {
+     "name": "characterWeaponDamageScale",
+     "label": "Weapon damage",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Sets the scale of the damage that weapons do. '<scale>' for everyone, '<playerId> <dealt> [taken]' multiplies one player's damage dealt and taken on top (taken defaults to dealt), '<playerId> reset' drops that player's scales",
+     "multiWord": true
+    },
+    {
+     "name": "longRangeHeadshotDamage",
+     "label": "Long range headshot damage",
+     "kind": "share",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "unit": "%",
+     "default": "1",
+     "description": "Set the amount of damage headshots deal on long range. 0 = none, 1.0 = all health (instant kill / default)",
+     "multiWord": false
+    },
+    {
+     "name": "allowCloseRangeFiringHitsOnFriendlyPlayersWhenFriendlyFireIsEnabled",
+     "label": "Close range friendly hits",
+     "kind": "switch",
+     "default": "false",
+     "description": "Toggles whether players can hit friendly players with firearms at close range when friendly fire is enabled",
+     "multiWord": false
+    },
+    {
+     "name": "characterWeaponFirearmApplyDrop",
+     "label": "Bullet drop",
+     "kind": "switch",
+     "default": "true",
+     "description": "Specifies whether the firearm weapons apply drop",
+     "multiWord": false
+    },
+    {
+     "name": "characterWeaponApplyHorizontalDeviation",
+     "label": "Horizontal deviation",
+     "kind": "switch",
+     "default": "true",
+     "description": "Specifies whether the firearm weapons apply horizontal deviation",
+     "multiWord": false
+    },
+    {
+     "name": "characterWeaponInfiniteRange",
+     "label": "Infinite range",
+     "kind": "switch",
+     "default": "false",
+     "description": "Toggles infinite firearm ranges for testing purposes",
+     "multiWord": false
+    },
+    {
+     "name": "characterInfiniteFirearmAmmo",
+     "label": "Infinite ammo",
+     "kind": "switch",
+     "default": "false",
+     "description": "Toggles infinite firearm ammo for testing purposes",
+     "multiWord": false
+    },
+    {
+     "name": "characterExplosiveFirearms",
+     "label": "Explosive firearms",
+     "kind": "switch",
+     "default": "false",
+     "description": "Toggles the ability to make explosions happen with player firearms",
+     "multiWord": false
+    },
+    {
+     "name": "characterWeaponDamageObjects",
+     "label": "Hand weapons damage objects",
+     "kind": "switch",
+     "default": "false",
+     "description": "Specifies whether hand weapons can damage DamageableObjects",
+     "multiWord": false
+    },
+    {
+     "name": "firearmBulletTravelSpeed",
+     "label": "Bullet trail speed",
+     "kind": "number",
+     "min": 0,
+     "max": 1000.0,
+     "step": 10,
+     "default": "100",
+     "description": "Sets the forward velocity of firearm trails",
+     "multiWord": false
+    },
+    {
+     "name": "firearmTrailDurationMultiplier",
+     "label": "Bullet trail time",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplier for the duration of firearm shot trail visibility",
+     "multiWord": false
+    },
+    {
+     "name": "killerPlayerCardDuration",
+     "label": "Killer card time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 50.0,
+     "step": 0.5,
+     "unit": "s",
+     "default": "5",
+     "description": "Sets the minimum duration in seconds during which killer player cards are visible",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Melee",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "meleeChambering",
+     "label": "Chambering",
+     "kind": "switch",
+     "default": "true",
+     "description": "Toggles melee chambering",
+     "multiWord": false
+    },
+    {
+     "name": "meleeLegHitSystemEnabled",
+     "label": "Leg hits",
+     "kind": "switch",
+     "default": "false",
+     "description": "Allow or Disabled the lower body damage hit system.",
+     "multiWord": false
+    },
+    {
+     "name": "characterMeleeBlockStunTime",
+     "label": "Melee block stun time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 8.0,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.8",
+     "description": "The duration of a melee block stun",
+     "multiWord": false
+    },
+    {
+     "name": "characterMeleeHitOpponentStunTime",
+     "label": "Melee hit opponent stun time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.35",
+     "description": "The duration of a melee hit stun",
+     "multiWord": false
+    },
+    {
+     "name": "characterMeleeInterruptedStunTime",
+     "label": "Melee interrupted stun time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.4",
+     "description": "The duration of a melee interrupted stun",
+     "multiWord": false
+    },
+    {
+     "name": "characterMeleeBlockToIdleDelay",
+     "label": "Block linger time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.03",
+     "description": "The duration it takes for a pressed block to return to idle ('block lingering')",
+     "multiWord": false
+    },
+    {
+     "name": "characterMeleeBlockLingerToStrikeMinDelay",
+     "label": "Linger to strike delay",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.05",
+     "description": "The duration after which you are allowed to exit 'block lingering' to perform a strike (default 0.05). Lower to make feints quicker, increase to slow down feinting.",
+     "multiWord": false
+    },
+    {
+     "name": "characterMeleeWeaponReleaseTime",
+     "label": "Hold before release",
+     "kind": "seconds",
+     "min": -1.0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "-1",
+     "description": "Overwrite the required time to stay in a melee hold state until the player can release the attack",
+     "multiWord": false
+    },
+    {
+     "name": "blockingStrikeTransitionDelayMeleeWeapons",
+     "label": "Block to strike delay",
+     "kind": "seconds",
+     "min": -1.0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "-1",
+     "description": "Overwrite the blocking -> strike transition time for ALL melee weapons (Default: -1 = use per weapon default)",
+     "multiWord": false
+    },
+    {
+     "name": "idleToStrikeTransitionDelayMeleeWeapons",
+     "label": "Idle to strike delay",
+     "kind": "seconds",
+     "min": -1.0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "-1",
+     "description": "Overwrite the idle -> strike transition time for ALL melee weapons (Default: -1 = use per weapon default)",
+     "multiWord": false
+    },
+    {
+     "name": "crouchToStrikeDelay",
+     "label": "Crouch to strike delay",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.4",
+     "description": "Set minimum delay between going from crouch to melee strike (Default: 0.1 = transition time from crouch to combat stance)",
+     "multiWord": false
+    },
+    {
+     "name": "characterBlockGraceTime",
+     "label": "Block grace time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The duration of the block time",
+     "multiWord": false
+    },
+    {
+     "name": "meleeDisableWeaponPitch",
+     "label": "No weapon pitch",
+     "kind": "switch",
+     "default": "false",
+     "description": "Disables melee mode pitch handling",
+     "multiWord": false
+    },
+    {
+     "name": "meleeBlockStanceCompensation",
+     "label": "Block resync",
+     "kind": "switch",
+     "default": "true",
+     "description": "Forces blocking proxies to resync their block direction on block packet arrival",
+     "multiWord": false
+    },
+    {
+     "name": "moveP2PColliderOnMelee",
+     "label": "Move collider on strike",
+     "kind": "switch",
+     "description": "Enables or disables the movement of the player to player collider when holding a melee strike",
+     "multiWord": false
+    },
+    {
+     "name": "characterCombatStanceRunSpeed",
+     "label": "Combat stance run speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 3,
+     "step": 0.05,
+     "unit": "x",
+     "description": "Combat stance run speed modifier",
+     "multiWord": false,
+     "section": "Combat stance"
+    },
+    {
+     "name": "characterCombatStanceBlockRunSpeed",
+     "label": "Combat stance block run speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 3,
+     "step": 0.05,
+     "unit": "x",
+     "description": "Set combat stance melee block run speed modifier",
+     "multiWord": false
+    },
+    {
+     "name": "characterCombatStanceMeleeHoldRunSpeed",
+     "label": "Combat stance melee hold run speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 3,
+     "step": 0.05,
+     "unit": "x",
+     "description": "Set combat stance melee hold run speed modifier",
+     "multiWord": false
+    },
+    {
+     "name": "characterCombatStanceMeleeStrikeRunSpeed",
+     "label": "Combat stance melee strike run speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 3,
+     "step": 0.05,
+     "unit": "x",
+     "description": "Set combat stance melee strike run speed modifier",
+     "multiWord": false
+    },
+    {
+     "name": "characterCombatStanceMeleeHoldMaxRotationSpeed",
+     "label": "Combat stance melee hold max rotation speed",
+     "kind": "number",
+     "step": 1,
+     "description": "Set the combat stance melee strike holding max rotation speed",
+     "multiWord": false
+    },
+    {
+     "name": "characterCombatStanceMeleeStrikeMaxRotationSpeed",
+     "label": "Combat stance melee strike max rotation speed",
+     "kind": "number",
+     "step": 1,
+     "description": "Set the combat stance melee strike execute max rotation speed",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Secondary attack",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "secondaryAttackCooldownDuration",
+     "label": "Cooldown",
+     "kind": "seconds",
+     "min": 0,
+     "max": 20.0,
+     "step": 0.1,
+     "unit": "s",
+     "default": "2",
+     "description": "The duration of the cooldown between secondary attacks",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackTime",
+     "label": "Secondary attack time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 6.0,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.6",
+     "description": "The duration of a secondary attack duration",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackWindupTime",
+     "label": "Secondary attack windup time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.3",
+     "description": "Set the seconds until the SecondaryAttack starts scanning for hits",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackWinddownTime",
+     "label": "Secondary attack winddown time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.3",
+     "description": "Set the seconds until player can move again (negated by successful hit)",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackRange",
+     "label": "Secondary attack range",
+     "kind": "meters",
+     "min": 0,
+     "max": 50,
+     "step": 0.5,
+     "unit": "m",
+     "default": "0.75",
+     "description": "Set the seconds until the SecondaryAttack starts scanning for hits",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackForce",
+     "label": "Secondary attack force",
+     "kind": "number",
+     "min": 0,
+     "max": 85.0,
+     "step": 0.5,
+     "default": "8.5",
+     "description": "Set the seconds until the SecondaryAttackForce starts scanning for hits",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackLaunchAngle",
+     "label": "Secondary attack launch angle",
+     "kind": "degrees",
+     "min": 0,
+     "max": 90,
+     "step": 1,
+     "unit": "°",
+     "default": "0",
+     "description": "Set the seconds until the SecondaryAttackLaunchAngle starts scanning for hits",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackKickbackDuration",
+     "label": "Secondary attack kickback duration",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.22",
+     "description": "Set the seconds until the SecondaryAttackLaunchAngle starts scanning for hits",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackStagger",
+     "label": "Stagger",
+     "kind": "switch",
+     "default": "true",
+     "description": "Set the seconds until the SecondaryAttackLaunchAngle starts scanning for hits",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackMaimedTime",
+     "label": "Secondary attack maimed time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.45",
+     "description": "The duration of a secondary attack maim",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackMaxRotationSpeed",
+     "label": "Secondary attack max rotation speed",
+     "kind": "number",
+     "step": 1,
+     "description": "Set the secondary attack execute max rotation speed",
+     "multiWord": false
+    },
+    {
+     "name": "characterSecondaryAttackSmoothTimeRotationSpeed",
+     "label": "Secondary attack smooth time rotation speed",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "Set the secondary attack execute smooth rotation time / rate",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Movement",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "characterRunSpeed",
+     "label": "Run speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 3,
+     "step": 0.05,
+     "unit": "x",
+     "description": "The run speed scale of the characters. '<scale>' for everyone, '<playerId> <scale>' for one player only, '<playerId> reset' or 'reset' to drop player overrides",
+     "multiWord": true
+    },
+    {
+     "name": "characterWalkSpeed",
+     "label": "Walk speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The walk speed scale of the characters. '<scale>' for everyone, '<playerId> <scale>' for one player only, '<playerId> reset' or 'reset' to drop player overrides",
+     "multiWord": true
+    },
+    {
+     "name": "characterJumpForce",
+     "label": "Jump force",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The jump force scale of the characters. '<scale>' for everyone, '<playerId> <scale>' for one player only, '<playerId> reset' or 'reset' to drop player overrides",
+     "multiWord": true
+    },
+    {
+     "name": "characterFallDamageEnabled",
+     "label": "Fall damage",
+     "kind": "switch",
+     "default": "true",
+     "description": "Toggles players' fall damage. '<true|false>' for everyone, '<playerId> <true|false>' for one player only, '<playerId> reset' or 'reset' to drop player overrides",
+     "multiWord": true
+    },
+    {
+     "name": "characterRunForwardSpeed",
+     "label": "Run forward speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The forward run speed of the characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterRunBackwardsSpeed",
+     "label": "Run backwards speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The backwards run speed of the characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterRunStrafeSpeed",
+     "label": "Run strafe speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The strafe run speed of the characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterWalkForwardSpeed",
+     "label": "Walk forward speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The forward walk speed of the characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterWalkBackwardsSpeed",
+     "label": "Walk backwards speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The backwards walk speed of the characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterWalkStrafeSpeed",
+     "label": "Walk strafe speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The strafe walk speed of the characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterCrouchToggleCooldownTime",
+     "label": "Crouch toggle cooldown time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.3",
+     "description": "Crouching toggle cooldown",
+     "multiWord": false
+    },
+    {
+     "name": "characterPushAirControl",
+     "label": "Air control after push",
+     "kind": "number",
+     "step": 1,
+     "description": "Determines how much control a player has in the air after being pushed by the push console command",
+     "multiWord": false
+    },
+    {
+     "name": "characterStandupTime",
+     "label": "Standup time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 30.0,
+     "step": 0.1,
+     "unit": "s",
+     "default": "3",
+     "description": "The duration of the standing back up time",
+     "multiWord": false
+    },
+    {
+     "name": "characterMaimedTime",
+     "label": "Maimed time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The duration of a maim",
+     "multiWord": false
+    },
+    {
+     "name": "characterMaimedMovementTime",
+     "label": "Maimed movement time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The duration of a maim movement",
+     "multiWord": false
+    },
+    {
+     "name": "ragdollForceMultiplier",
+     "label": "Ragdoll force",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Specifies the ragdoll effects multiplier",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Spawning and health",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "characterRespawnTime",
+     "label": "Respawn time",
+     "kind": "longtime",
+     "min": 0,
+     "max": 300,
+     "step": 5,
+     "unit": "s",
+     "default": "5",
+     "description": "Instructs the clients to change the respawn time",
+     "multiWord": false
+    },
+    {
+     "name": "characterDynamicRespawnTime",
+     "label": "Respawn on dynamic sections",
+     "kind": "longtime",
+     "min": 0,
+     "max": 300,
+     "step": 5,
+     "unit": "s",
+     "default": "5",
+     "description": "Instructs the clients to change the respawn time for on dynamic spawn sections",
+     "multiWord": false
+    },
+    {
+     "name": "characterVehicleRespawnTime",
+     "label": "Respawn on vehicles",
+     "kind": "longtime",
+     "min": 0,
+     "max": 300,
+     "step": 5,
+     "unit": "s",
+     "default": "10",
+     "description": "Instructs the clients to change the respawn time for on vehicles",
+     "multiWord": false
+    },
+    {
+     "name": "minimumPlayersBeforeStarting",
+     "label": "Players to start",
+     "kind": "count",
+     "min": -1,
+     "max": 100,
+     "step": 1,
+     "default": "1",
+     "description": "The number of players before starting the match",
+     "multiWord": false
+    },
+    {
+     "name": "spawnSectionsCapturable",
+     "label": "Spawn points capturable",
+     "kind": "switch",
+     "default": "true",
+     "description": "Toggles the ability to make spawn capture points capturable",
+     "multiWord": false
+    },
+    {
+     "name": "createDynamicSpawnSectionWithReinforceOrder",
+     "label": "Squad camps",
+     "kind": "switch",
+     "default": "true",
+     "description": "Set whether squad camps are enabled",
+     "multiWord": false
+    },
+    {
+     "name": "fullPlayerHealingProcessTime",
+     "label": "Full heal time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 60.0,
+     "step": 0.5,
+     "unit": "s",
+     "default": "6",
+     "description": "Specifies the full time in seconds for a full healing process to finish",
+     "multiWord": false
+    },
+    {
+     "name": "fullPlayerLifeDrainProcessTime",
+     "label": "Life drain time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 50.0,
+     "step": 0.5,
+     "unit": "s",
+     "default": "5",
+     "description": "Specifies the full time in seconds for a full lifedrain process to finish",
+     "multiWord": false
+    },
+    {
+     "name": "maxDistanceAllowedForHealing",
+     "label": "Heal distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 50,
+     "step": 0.5,
+     "unit": "m",
+     "default": "2",
+     "description": "Specifies the max distance for surgeon heals",
+     "multiWord": false
+    },
+    {
+     "name": "allowSpawnedPlayersSpectateOnly",
+     "label": "Only spawned players spectate",
+     "kind": "switch",
+     "default": "false",
+     "description": "Only allow already spawned players to spectate",
+     "multiWord": false
+    },
+    {
+     "name": "freeflightCameraAllowed",
+     "label": "Free camera",
+     "kind": "switch",
+     "default": "true",
+     "description": "Determines whether the clients can use the freeflight camera",
+     "multiWord": false
+    },
+    {
+     "name": "freeflightCameraAllowedPostPermaDeath",
+     "label": "Free camera after final death",
+     "kind": "switch",
+     "default": "true",
+     "description": "Determines whether the clients can use the freeflight camera after dying on a no respawn match",
+     "multiWord": false
+    },
+    {
+     "name": "forceFirstPersonMode",
+     "label": "First person only",
+     "kind": "switch",
+     "default": "false",
+     "description": "Force players to play in First person",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Factions",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "factionMaxPlayers",
+     "label": "Max players",
+     "kind": "sides",
+     "description": "Caps how many players may be on a faction side this map. E.g. 'defenders 10', 'attackers 20 defenders 10', 'both 15', 'defenders reset', or 'reset' to clear both sides. Cleared on every map change",
+     "multiWord": true,
+     "rotationRequired": true
+    },
+    {
+     "name": "factionAvailableClasses",
+     "label": "Open classes",
+     "kind": "classes",
+     "description": "Restricts which classes a faction side may spawn as this map. E.g. 'defenders ArmyInfantryOfficer ArmyLineInfantry', 'both Surgeon Carpenter', 'defenders reset', or 'reset' to clear both sides. Cleared on every map change",
+     "multiWord": true,
+     "rotationRequired": true
+    },
+    {
+     "name": "!factionAvailableClasses",
+     "label": "Closed classes",
+     "kind": "classes",
+     "description": "Closes the listed classes for a faction side this map and leaves every other class open. E.g. 'defenders Surgeon Carpenter', 'both Hussar', 'defenders reset', or 'reset' to clear both sides. Cleared on every map change",
+     "multiWord": true,
+     "rotationRequired": true
+    },
+    {
+     "name": "revealFaction",
+     "label": "Reveal on the map",
+     "kind": "choice",
+     "description": "Reveal Faction (Attacker/Attacking, Defender/Defending, Both or FactionName (British, French ...)",
+     "multiWord": false,
+     "choices": [
+      [
+       "None",
+       "No one"
+      ],
+      [
+       "Attacking",
+       "Attackers"
+      ],
+      [
+       "Defending",
+       "Defenders"
+      ],
+      [
+       "Both",
+       "Both sides"
+      ]
+     ]
+    },
+    {
+     "name": "orderSystemEnabled",
+     "label": "Officer orders",
+     "kind": "switch",
+     "default": "true",
+     "description": "Toggles the officer order system",
+     "multiWord": false,
+     "configKey": "class_system_orders",
+     "rotationRequired": true
+    },
+    {
+     "name": "attackingFactionMaterialPoints",
+     "label": "Attacker materials",
+     "kind": "points",
+     "min": 0,
+     "max": 10000,
+     "step": 50,
+     "description": "Set the material points for the attacking faction",
+     "multiWord": false,
+     "configKey": "sappers_attacking_starting_materials",
+     "rotationRequired": true
+    },
+    {
+     "name": "defendingFactionMaterialPoints",
+     "label": "Defender materials",
+     "kind": "points",
+     "min": 0,
+     "max": 10000,
+     "step": 50,
+     "description": "Set the material points for the defending faction",
+     "multiWord": false,
+     "configKey": "sappers_defending_starting_materials",
+     "rotationRequired": true
+    },
+    {
+     "name": "vehicleHorseForAll",
+     "label": "Horse for everyone",
+     "kind": "switch",
+     "description": "Everyone gets a horse on spawn.",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleHorseForOfficer",
+     "label": "Horse for officers",
+     "kind": "switch",
+     "description": "Officers gets a horse on spawn.",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Players and voice",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "voiceChatEnabled",
+     "label": "Voice chat",
+     "kind": "choice",
+     "default": "1",
+     "description": "Specifies whether voice chat is enabled or not (0 = Noone can speak, 1 = Everyone, 2 = Only Attackers, 3 = Only Defenders)",
+     "multiWord": false,
+     "choices": [
+      [
+       "0",
+       "No one"
+      ],
+      [
+       "1",
+       "Everyone"
+      ],
+      [
+       "2",
+       "Attackers"
+      ],
+      [
+       "3",
+       "Defenders"
+      ]
+     ]
+    },
+    {
+     "name": "voiceChat3D",
+     "label": "3D voice",
+     "kind": "switch",
+     "default": "true",
+     "description": "Specifies the spatial settings of the Voice Chat players",
+     "multiWord": false
+    },
+    {
+     "name": "voiceChatCompressionMethod",
+     "label": "Voice quality",
+     "kind": "choice",
+     "description": "Specifies the voice chat compression method",
+     "multiWord": false,
+     "choices": [
+      [
+       "DreasOpus",
+       "DreasOpus"
+      ]
+     ]
+    },
+    {
+     "name": "allowPreviewAnimations",
+     "label": "Emotes",
+     "kind": "switch",
+     "default": "false",
+     "description": "Allows usage of the preview animations on the clients (dance, etc...)",
+     "multiWord": false
+    },
+    {
+     "name": "showNameTagsOnNonCollidingPlayers",
+     "label": "Name tags on pass-through players",
+     "kind": "switch",
+     "description": "Shows the crosshair name tag of players you can walk through (collision rules off for them, or hidden by a duel). Off by default: walk-through players get no crosshair name tag.",
+     "multiWord": false
+    },
+    {
+     "name": "dropThingsInfront",
+     "label": "Drop items in front",
+     "kind": "switch",
+     "default": "true",
+     "description": "Drops thing infront of player instead of on the player",
+     "multiWord": false
+    },
+    {
+     "name": "botsAutoMove",
+     "label": "Bots move",
+     "kind": "switch",
+     "default": "true",
+     "description": "Enables / disables movement of connected bots",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Artillery and sappers",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "cannonLoadingSpeedMultiplier",
+     "label": "Cannon loading speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies cannon loading, ramming, pushing, and cooldown speed, also including rockets and machine guns",
+     "multiWord": false
+    },
+    {
+     "name": "cannonMoverSpeedMultiplier",
+     "label": "Cannon mover speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies cannon mover speed",
+     "multiWord": false
+    },
+    {
+     "name": "cannonMoverRotationMultiplier",
+     "label": "Cannon mover rotation",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies cannon mover rotation",
+     "multiWord": false
+    },
+    {
+     "name": "cannonRecoilSpeedMultiplier",
+     "label": "Cannon recoil speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies cannon recoil speed",
+     "multiWord": false
+    },
+    {
+     "name": "cannonsBypassFiringInterval",
+     "label": "No cannon firing interval",
+     "kind": "switch",
+     "default": "false",
+     "description": "Specifies whether the cannons should bypass their firing interval (for fun)",
+     "multiWord": false
+    },
+    {
+     "name": "rocketProjectileVelocity",
+     "label": "Rocket projectile velocity",
+     "kind": "number",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "default": "1",
+     "description": "sets the velocity of the rocket projectile with given input",
+     "multiWord": false
+    },
+    {
+     "name": "rocketProjectileGravity",
+     "label": "Rocket projectile gravity",
+     "kind": "number",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "default": "1",
+     "description": "Change gravity of the rocket",
+     "multiWord": false
+    },
+    {
+     "name": "rocketProjectileDeviation",
+     "label": "Rocket projectile deviation",
+     "kind": "number",
+     "min": 0,
+     "max": 50.0,
+     "step": 0.5,
+     "default": "5",
+     "description": "Set a positive value that can be used to randomize the flight deviation.",
+     "multiWord": false
+    },
+    {
+     "name": "rocketProjectileRandomizedInterval",
+     "label": "Rocket projectile randomized interval",
+     "kind": "seconds",
+     "min": 0,
+     "max": 20.0,
+     "step": 0.1,
+     "unit": "s",
+     "default": "2",
+     "description": "The frequency of random positioning of the projectile in seconds.",
+     "multiWord": false
+    },
+    {
+     "name": "rocketMoverSpeedMultiplier",
+     "label": "Rocket mover speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies rocket mover speed",
+     "multiWord": false
+    },
+    {
+     "name": "rocketMoverRotationMultiplier",
+     "label": "Rocket mover rotation",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies rocket mover rotation",
+     "multiWord": false
+    },
+    {
+     "name": "mortarProjectileVelocity",
+     "label": "Mortar projectile velocity",
+     "kind": "number",
+     "min": 0,
+     "max": 600.0,
+     "step": 5,
+     "default": "60",
+     "description": "Set a positive value that can be used for mortar projectile velocity.",
+     "multiWord": false
+    },
+    {
+     "name": "pathProjectileVelocity",
+     "label": "Path projectile velocity",
+     "kind": "number",
+     "min": 0,
+     "max": 1450.0,
+     "step": 10,
+     "default": "145",
+     "description": "sets the path velocity of the rocket projectile with given input",
+     "multiWord": false
+    },
+    {
+     "name": "artyProjectileBounceSpeedReduction",
+     "label": "Bounce slowdown",
+     "kind": "share",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "unit": "%",
+     "default": "0.666",
+     "description": "Set a positive value that can be used for bounce slowdowns.",
+     "multiWord": false
+    },
+    {
+     "name": "artilleryDamageableObjectPenetrationDamageDecrease",
+     "label": "Damage kept after penetrating",
+     "kind": "share",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "unit": "%",
+     "default": "0.3",
+     "description": "Scale with which to modify the future damage (to other damageable objects) of projectiles penetrating (destroying & moving through) a damageable object.",
+     "multiWord": false
+    },
+    {
+     "name": "lanternsAsProjectiles",
+     "label": "Lanterns as projectiles",
+     "kind": "switch",
+     "default": "false",
+     "description": "Allows usage of hand held lanterns as artillery projectiles",
+     "multiWord": false
+    },
+    {
+     "name": "explosionScaleMultiplier",
+     "label": "Explosion scale",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Specifies the explosion scale multiplier",
+     "multiWord": false
+    },
+    {
+     "name": "explosionKnockbackForceMultiplier",
+     "label": "Explosion knockback force",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Specifies the explosion knockback force multiplier",
+     "multiWord": false
+    },
+    {
+     "name": "explosionKnockbackAngle",
+     "label": "Explosion knockback angle",
+     "kind": "degrees",
+     "min": 0,
+     "max": 90,
+     "step": 1,
+     "unit": "°",
+     "default": "60",
+     "description": "Specifies the explosion knockback force multiplier",
+     "multiWord": false
+    },
+    {
+     "name": "explosionKnockbackMaimedTime",
+     "label": "Explosion knockback maimed time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 15.0,
+     "step": 0.1,
+     "unit": "s",
+     "default": "1.5",
+     "description": "Specifies the explosion knockback maimed time",
+     "multiWord": false
+    },
+    {
+     "name": "constructSpeedMultiplier",
+     "label": "Build speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Set the speed multiplier for constructing and deconstructing sapper objects",
+     "multiWord": false
+    },
+    {
+     "name": "repairSpeedMultiplier",
+     "label": "Repair speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Set the speed multiplier for repairing damageable objects",
+     "multiWord": false
+    },
+    {
+     "name": "instantBuildMode",
+     "label": "Instant build",
+     "kind": "switch",
+     "default": "false",
+     "description": "Instant build emplacements",
+     "multiWord": false
+    },
+    {
+     "name": "allowFriendlyDamageDefences",
+     "label": "Damage own defenses",
+     "kind": "switch",
+     "default": "false",
+     "description": "If enabled, friendly players may destroy the emplacements created by their own faction",
+     "multiWord": false
+    },
+    {
+     "name": "kickAllWoodObjects",
+     "label": "Kick down any wood",
+     "kind": "switch",
+     "default": "false",
+     "description": "Break all wood objects by kicking",
+     "multiWord": false
+    },
+    {
+     "name": "ladderMoverSpeedMultiplier",
+     "label": "Ladder mover speed",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies ladder mover speed",
+     "multiWord": false
+    },
+    {
+     "name": "ladderMoverRotationMultiplier",
+     "label": "Ladder mover rotation",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Multiplies ladder mover rotation",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Ships and boats",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "shipSailWindUnitMultiplier",
+     "label": "Sail wind effect",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Wind affect potency on the sails multiplier",
+     "multiWord": false,
+     "configKey": "ship_speed_multiplier",
+     "rotationRequired": true
+    },
+    {
+     "name": "windDirectionAffectsShipSpeed",
+     "label": "Wind direction counts",
+     "kind": "switch",
+     "default": "true",
+     "description": "Specifies whether the wind direction affects the speed of the ships",
+     "multiWord": false
+    },
+    {
+     "name": "shipFlyMode",
+     "label": "Flying ships",
+     "kind": "switch",
+     "default": "false",
+     "description": "Ship fly mode...",
+     "multiWord": false,
+     "configKey": "ships_spacemode",
+     "rotationRequired": true
+    },
+    {
+     "name": "shipsOpenAllSails",
+     "label": "All sails open",
+     "kind": "switch",
+     "description": "Opens or closes all sails on all ships (true = open/drop, false = close/furl)",
+     "multiWord": false
+    },
+    {
+     "name": "shipDrivingFieldsScale",
+     "label": "Ship driving fields scale",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Specifies the scale of the fields that are used when driving ships",
+     "multiWord": false
+    },
+    {
+     "name": "shipForceZoneStrengthMultiplier",
+     "label": "Ship force zone strength",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Strength of ship force zone multiplier",
+     "multiWord": false
+    },
+    {
+     "name": "projectileShipVelocityAddonMultiplier",
+     "label": "Ship speed added to shots",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "Sets the percentage of a moving ship's velocity to add on to the velocity of naval cannon projectiles",
+     "multiWord": false
+    },
+    {
+     "name": "shipRamKnockbackForce",
+     "label": "Ship ram knockback force",
+     "kind": "number",
+     "min": 0,
+     "max": 60.0,
+     "step": 0.5,
+     "default": "6",
+     "description": "Sets the average knockback force to apply on ship ramming",
+     "multiWord": false
+    },
+    {
+     "name": "shipRamKnockbackRadiusPerUnitDamage",
+     "label": "Ship ram knockback radius per unit damage",
+     "kind": "number",
+     "min": 0,
+     "max": 1.0,
+     "step": 0.01,
+     "default": "0.1",
+     "description": "Sets the knockback radius length for ship ramming per unit damage applied",
+     "multiWord": false
+    },
+    {
+     "name": "shipMastBonusRepairHealthMultiplier",
+     "label": "Ship mast bonus repair health",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 20.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "2",
+     "description": "Sets the bonus repaired health multiplier when repairing a ship mast.",
+     "multiWord": false
+    },
+    {
+     "name": "capturedShipStartingResourcesPercent",
+     "label": "Resources after capture",
+     "kind": "share",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "unit": "%",
+     "default": "0.5",
+     "description": "Sets the percentage of starting resources a ship gets set to once it's captured",
+     "multiWord": false
+    },
+    {
+     "name": "sunkVersusCapturedShipResourcesDroppedPercent",
+     "label": "Resources dropped when sunk",
+     "kind": "share",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "unit": "%",
+     "default": "0.5",
+     "description": "Sets the percentage of resources dropped when a ship is sunk compared to when a ship is captured",
+     "multiWord": false
+    },
+    {
+     "name": "shipResourceBoxDespawnTime",
+     "label": "Ship resource box despawn time",
+     "kind": "longtime",
+     "min": 0,
+     "max": 3000.0,
+     "step": 10,
+     "unit": "s",
+     "default": "300",
+     "description": "Sets how much time in seconds it takes for a ship resource drop box to despawn.",
+     "multiWord": false
+    },
+    {
+     "name": "rowboatCooldownBetweenSpawns",
+     "label": "Rowboat cooldown between spawns",
+     "kind": "longtime",
+     "min": 0,
+     "max": 1200.0,
+     "step": 10,
+     "unit": "s",
+     "default": "120",
+     "description": "Rowboat spawning delay between spawns",
+     "multiWord": false,
+     "configKey": "rowboat_cooldown_timer",
+     "rotationRequired": true
+    },
+    {
+     "name": "rowboatCooldownBetweenSpawnsWhileSinking",
+     "label": "Rowboat cooldown between spawns while sinking",
+     "kind": "longtime",
+     "min": 0,
+     "max": 300,
+     "step": 5,
+     "unit": "s",
+     "default": "5",
+     "description": "Rowboat spawning delay between spawns while sinking",
+     "multiWord": false,
+     "configKey": "rowboat_cooldown_while_sinking_timer",
+     "rotationRequired": true
+    },
+    {
+     "name": "rowboatSpawnHoldInteractionTime",
+     "label": "Rowboat spawn hold interaction time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 50.0,
+     "step": 0.5,
+     "unit": "s",
+     "default": "5",
+     "description": "Rowboat spawning action duration",
+     "multiWord": false
+    },
+    {
+     "name": "rowboatSpawnHoldInteractionTimeWhileSinking",
+     "label": "Rowboat spawn hold interaction time while sinking",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.5",
+     "description": "Rowboat spawning action duration while sinking",
+     "multiWord": false
+    },
+    {
+     "name": "gunboatMaxSpawnCount",
+     "label": "Gunboat max spawn count",
+     "kind": "count",
+     "min": -1,
+     "max": 100,
+     "step": 1,
+     "default": "-1",
+     "description": "Max number of active gunboats at once (-1 = no limit)",
+     "multiWord": false
+    },
+    {
+     "name": "gunboatCooldownBetweenSpawns",
+     "label": "Gunboat cooldown between spawns",
+     "kind": "longtime",
+     "min": 0,
+     "max": 1200.0,
+     "step": 10,
+     "unit": "s",
+     "default": "120",
+     "description": "Gunboat spawning delay between spawns",
+     "multiWord": false
+    },
+    {
+     "name": "rocketboatMaxSpawnCount",
+     "label": "Rocketboat max spawn count",
+     "kind": "count",
+     "min": -1,
+     "max": 100,
+     "step": 1,
+     "default": "-1",
+     "description": "Max number of active rocketboats at once (-1 = no limit)",
+     "multiWord": false
+    },
+    {
+     "name": "rocketboatCooldownBetweenSpawns",
+     "label": "Rocketboat cooldown between spawns",
+     "kind": "longtime",
+     "min": 0,
+     "max": 1200.0,
+     "step": 10,
+     "unit": "s",
+     "default": "120",
+     "description": "Rocketboat spawning delay between spawns",
+     "multiWord": false
+    },
+    {
+     "name": "steamboat2GunMaxSpawnCount",
+     "label": "Steamboat2 gun max spawn count",
+     "kind": "count",
+     "min": -1,
+     "max": 100,
+     "step": 1,
+     "default": "-1",
+     "description": "Max number of active steamboat 2 guns at once (-1 = no limit)",
+     "multiWord": false
+    },
+    {
+     "name": "steamboat2GunCooldownBetweenSpawns",
+     "label": "Steamboat2 gun cooldown between spawns",
+     "kind": "longtime",
+     "min": 0,
+     "max": 1200.0,
+     "step": 10,
+     "unit": "s",
+     "default": "120",
+     "description": "Steamboat 2 Gun spawning delay between spawns",
+     "multiWord": false
+    },
+    {
+     "name": "autoKillableBoatCooldownTimer",
+     "label": "Abandoned boat timer",
+     "kind": "longtime",
+     "min": 0,
+     "max": 600.0,
+     "step": 5,
+     "unit": "s",
+     "default": "60",
+     "description": "Delay to auto kill boats cooldown timer",
+     "multiWord": false
+    },
+    {
+     "name": "shipsForceInputAxis",
+     "label": "Server steers ships",
+     "kind": "switch",
+     "default": "false",
+     "description": "Toggles auto-ship movement input on or off. When on, the server will apply movement input for ships",
+     "multiWord": false
+    },
+    {
+     "name": "shipsInputAxisX",
+     "label": "Server steering amount",
+     "kind": "number",
+     "step": 1,
+     "description": "If shipsForceInputAxis is on, this will be the value of the input axis X-value that the server applies to the ships",
+     "multiWord": false
+    },
+    {
+     "name": "fakeBuoyancyOnly",
+     "label": "Fake buoyancy only",
+     "kind": "switch",
+     "description": "If set to true, the ships will only use fake buoyancy",
+     "multiWord": false
+    },
+    {
+     "name": "fakeBuoyancyAmplitude",
+     "label": "Fake buoyancy amplitude",
+     "kind": "number",
+     "step": 1,
+     "description": "Sets the fake buoyancy amplitude",
+     "multiWord": false
+    },
+    {
+     "name": "fakeBuoyancyWaveLength",
+     "label": "Fake buoyancy wave length",
+     "kind": "number",
+     "step": 1,
+     "description": "Sets the fake buoyancy wave length",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Horses",
+   "superadminDefault": false,
+   "variables": [
+    {
+     "name": "useSpecialHorseVariants",
+     "label": "Special horses",
+     "kind": "switch",
+     "default": "false",
+     "description": "Allows 'Special' horse variants.",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleJumpHeightMultiplier",
+     "label": "Vehicle jump height",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 13.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1.3",
+     "description": "Multiplier for the jump height of the horses.",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleAirForwardMultiplier",
+     "label": "Vehicle air forward",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 8.0,
+     "step": 0.05,
+     "unit": "x",
+     "default": "0.8",
+     "description": "Multiplier for the jump forward of the horses.",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleDamageResistanceMultiplier",
+     "label": "Vehicle damage resistance",
+     "kind": "multiplier",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "unit": "x",
+     "default": "1",
+     "description": "The Vehicle Damage Resistance Multiplier",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleAllowCollisionSlowdown",
+     "label": "Slow down on collision",
+     "kind": "switch",
+     "default": "true",
+     "description": "Vehicle allow collision slowdowns and stoppage when they get damaged.",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleAllowDamageRearing",
+     "label": "Rear when hit",
+     "kind": "switch",
+     "default": "true",
+     "description": "vehicle allow damage rearing when they get damaged.",
+     "multiWord": false
+    },
+    {
+     "name": "VehicleAllowDamageSlowdown",
+     "label": "Slow down when hit",
+     "kind": "switch",
+     "default": "true",
+     "description": "vehicle allow damage slowdown when they get damaged.",
+     "multiWord": false
+    },
+    {
+     "name": "destroyVehiclesInWorld",
+     "label": "Destroy vehicles in world",
+     "kind": "switch",
+     "default": "false",
+     "description": "Destroy vehicles in world.",
+     "multiWord": false
+    },
+    {
+     "name": "secondsSpawnedBeforeDespawn",
+     "label": "Minimum lifetime",
+     "kind": "longtime",
+     "min": 0,
+     "max": 600.0,
+     "step": 5,
+     "unit": "s",
+     "default": "60",
+     "description": "Seconds that need to pass before a vehicle dies by itself after getting spawned in. [min lifetime]",
+     "multiWord": false
+    },
+    {
+     "name": "secondsToPassAfterDismounted",
+     "label": "Despawn after dismount",
+     "kind": "longtime",
+     "min": 0,
+     "max": 300,
+     "step": 5,
+     "unit": "s",
+     "default": "30",
+     "description": "Seconds that need to pass before a vehicle dies by itself after getting dismounted. [lonelyness timer]",
+     "multiWord": false
+    },
+    {
+     "name": "secondsToPassAfterHealthUpdated",
+     "label": "Despawn after a hit",
+     "kind": "longtime",
+     "min": 0,
+     "max": 300,
+     "step": 5,
+     "unit": "s",
+     "default": "15",
+     "description": "Seconds that need to pass before a vehicle dies by itself after getting hit. [hit reaction timer]",
+     "multiWord": false
+    }
+   ]
+  },
+  {
+   "name": "Network",
+   "superadminDefault": true,
+   "variables": [
+    {
+     "name": "networkLODEnabled",
+     "label": "Network LOD",
+     "kind": "switch",
+     "default": "true",
+     "description": "Determines whether the Network-LOD system is enabled.  If set to false, all the proxies will be updated all the time",
+     "multiWord": false
+    },
+    {
+     "name": "networkLODUpdateRate",
+     "label": "Network lodupdate rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.3",
+     "description": "The rate in seconds at which the Network LOD (runs on every player creator instance) updates the send rates for the proxies",
+     "multiWord": false
+    },
+    {
+     "name": "spyglassNetworkLODDistanceReduceScale",
+     "label": "Spyglass network loddistance reduce scale",
+     "kind": "share",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "unit": "%",
+     "default": "0.3",
+     "description": "Specifies the scale (less than 1) by which the players' distance is reduced when a particular player is using the spyglass",
+     "multiWord": false
+    },
+    {
+     "name": "firingWeaponsMaximumAllowedPingRewindMilliSeconds",
+     "label": "Firearm ping rewind",
+     "kind": "ms",
+     "min": 0,
+     "max": 3000.0,
+     "step": 10,
+     "unit": "ms",
+     "default": "300",
+     "description": "The maximum allowed ping rewind in milliseconds for firing weapons",
+     "multiWord": false
+    },
+    {
+     "name": "meleeMaximumAllowedPingRewindMilliSeconds",
+     "label": "Melee ping rewind",
+     "kind": "ms",
+     "min": 0,
+     "max": 1000,
+     "step": 10,
+     "unit": "ms",
+     "default": "100",
+     "description": "The maximum allowed ping rewind in milliseconds for melee strikes",
+     "multiWord": false
+    },
+    {
+     "name": "characterPacketSendRate",
+     "label": "Packet send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.07",
+     "description": "The rate in seconds at which the owner update the server with his data",
+     "multiWord": false
+    },
+    {
+     "name": "characterMinimumSendRate",
+     "label": "Minimum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The minimum update send rate in seconds a character proxy can have",
+     "multiWord": false
+    },
+    {
+     "name": "characterMaximumSendRate",
+     "label": "Maximum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The maximum update send rate in seconds a character proxy can have",
+     "multiWord": false
+    },
+    {
+     "name": "characterSendRateLerpStartDistance",
+     "label": "Send rate lerp start distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 50,
+     "step": 0.5,
+     "unit": "m",
+     "description": "Distance at which the send rate starts getting reduced for characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterSendRateLerpCutoffDistance",
+     "label": "Send rate lerp cutoff distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 3000.0,
+     "step": 10,
+     "unit": "m",
+     "default": "300",
+     "description": "Distance at which the send rate reaches the minimum send rate for characters",
+     "multiWord": false
+    },
+    {
+     "name": "characterInterpolationBackTime",
+     "label": "Interpolation back time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.15",
+     "description": "The delay in seconds when updating the movement of the character proxies (RPC)",
+     "multiWord": false
+    },
+    {
+     "name": "characterRotationInterpolator",
+     "label": "Rotation interpolator",
+     "kind": "share",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "unit": "%",
+     "default": "0.6",
+     "description": "Character Rotation Interpolation (0-1)",
+     "multiWord": false
+    },
+    {
+     "name": "characterMoveUnreliable",
+     "label": "Move unreliable",
+     "kind": "switch",
+     "default": "false",
+     "description": "Determines whether the ServerMove RPC from the client is sent reliably or unreliably",
+     "multiWord": false
+    },
+    {
+     "name": "characterPositionReportWhileMovingOnly",
+     "label": "Position report while moving only",
+     "kind": "switch",
+     "default": "false",
+     "description": "Instructs the owners to only send a position report only while moving",
+     "multiWord": false
+    },
+    {
+     "name": "proxyMeleeSendRate",
+     "label": "Proxy melee send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The maximum update send rate in seconds a melee ranged proxy can have",
+     "multiWord": false
+    },
+    {
+     "name": "proxyPacketBroadcasting",
+     "label": "Proxy packet broadcasting",
+     "kind": "switch",
+     "default": "true",
+     "description": "Specifies whether we update the clients with ingame data.  Should always be true unless when debugging",
+     "multiWord": false
+    },
+    {
+     "name": "proxySmootheningSpeedPitch",
+     "label": "Proxy smoothening speed pitch",
+     "kind": "number",
+     "min": 0,
+     "max": 100.0,
+     "step": 1,
+     "default": "10",
+     "description": "Set proxies Pitch smoothening values.",
+     "multiWord": false
+    },
+    {
+     "name": "ownerPositionReportRate",
+     "label": "Owner position report rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.033",
+     "description": "Gets or sets the rate at which the server receives position reports from the owner player of networked objects in seconds.  Examples: 0.1s = 10hz, 0.033s = 30hz, 0.0167s = 60hz",
+     "multiWord": false
+    },
+    {
+     "name": "ownerSmootheningSpeed",
+     "label": "Owner smoothening speed",
+     "kind": "number",
+     "min": 0,
+     "max": 100.0,
+     "step": 1,
+     "default": "10",
+     "description": "Set owner smoothening values.",
+     "multiWord": false
+    },
+    {
+     "name": "useRewinderForProxyBroadcast",
+     "label": "Use rewinder for proxy broadcast",
+     "kind": "switch",
+     "default": "true",
+     "description": "When enabled, proxy position/rotation is sourced from the latest Rewinder snapshot instead of the current transform",
+     "multiWord": false
+    },
+    {
+     "name": "forcedFullPacketMaxAge",
+     "label": "Forced full packet max age",
+     "kind": "count",
+     "min": -1,
+     "max": 100,
+     "step": 1,
+     "default": "10",
+     "description": "Specifies how often we're going to send a full packet of data instead of a stripped down version of one. Default is: every 10 packets, we send a full packet 'reconciling'",
+     "multiWord": false
+    },
+    {
+     "name": "broadcastAlwaysFullPayload",
+     "label": "Broadcast always full payload",
+     "kind": "switch",
+     "default": "false",
+     "description": "If set to true, the proxies and clients will always be sending and recieving full payloads",
+     "multiWord": false
+    },
+    {
+     "name": "broadcastProxyReliable",
+     "label": "Broadcast proxy reliable",
+     "kind": "switch",
+     "default": "true",
+     "description": "If set to true, the RPCs sent to the proxies will be reliable instead of unreliable (more bandwidth because of ACKs)",
+     "multiWord": false
+    },
+    {
+     "name": "sendFullCameraData",
+     "label": "Send full camera data",
+     "kind": "switch",
+     "default": "false",
+     "description": "Always send player camera position and direction to server",
+     "multiWord": false
+    },
+    {
+     "name": "shipMinimumSendRate",
+     "label": "Ship minimum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The minimum update send rate in seconds a ship can have",
+     "multiWord": false
+    },
+    {
+     "name": "shipMaximumSendRate",
+     "label": "Ship maximum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The maximum update send rate in seconds a ship can have",
+     "multiWord": false
+    },
+    {
+     "name": "shipProxyMinimumSendRate",
+     "label": "Ship proxy minimum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The minimum update send rate in seconds a ship proxy can have",
+     "multiWord": false
+    },
+    {
+     "name": "shipProxyMaximumSendRate",
+     "label": "Ship proxy maximum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The maximum update send rate in seconds a ship proxy can have",
+     "multiWord": false
+    },
+    {
+     "name": "shipSendRateLerpStartDistance",
+     "label": "Ship send rate lerp start distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 50,
+     "step": 0.5,
+     "unit": "m",
+     "description": "Distance at which the send rate starts getting reduced for ships",
+     "multiWord": false
+    },
+    {
+     "name": "shipSendRateLerpCutoffDistance",
+     "label": "Ship send rate lerp cutoff distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 20000.0,
+     "step": 100,
+     "unit": "m",
+     "default": "2000",
+     "description": "Distance at which the send rate reaches the minimum send rate for ships",
+     "multiWord": false
+    },
+    {
+     "name": "shipInterpolationBackTime",
+     "label": "Ship interpolation back time",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0.4",
+     "description": "The delay in seconds when updating the movement of the ship owner and proxy (RPC)",
+     "multiWord": false
+    },
+    {
+     "name": "shipExtrapolationLimit",
+     "label": "Ship extrapolation limit",
+     "kind": "number",
+     "min": 0,
+     "max": 10.0,
+     "step": 0.1,
+     "default": "1",
+     "description": "The time in seconds for extrapolating (based on previous packets) the movement of the ship owner and proxy (RPC) i.e. for how long can we extrapolate after recieving the last packet",
+     "multiWord": false
+    },
+    {
+     "name": "shipCorrectionDistance",
+     "label": "Ship correction distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 80.0,
+     "step": 0.5,
+     "unit": "m",
+     "default": "8",
+     "description": "The discrepancy distance between the ship creator and the owner before the owner snaps into the correct place  i.e. applies a correction",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleMinimumSendRate",
+     "label": "Vehicle minimum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The minimum update send rate in seconds a vehicle can have",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleMaximumSendRate",
+     "label": "Vehicle maximum send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "The maximum update send rate in seconds a vehicle can have",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleSendRateLerpStartDistance",
+     "label": "Vehicle send rate lerp start distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 50,
+     "step": 0.5,
+     "unit": "m",
+     "description": "Distance at which the send rate starts getting reduced for vehicles",
+     "multiWord": false
+    },
+    {
+     "name": "vehicleSendRateLerpCutoffDistance",
+     "label": "Vehicle send rate lerp cutoff distance",
+     "kind": "meters",
+     "min": 0,
+     "max": 3000.0,
+     "step": 10,
+     "unit": "m",
+     "default": "300",
+     "description": "Distance at which the send rate reaches the minimum send rate for vehicles",
+     "multiWord": false
+    },
+    {
+     "name": "uLinkSendRate",
+     "label": "Ulink send rate",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "uLink's send rate.  This only affects state-syncronizations, not RPCs",
+     "multiWord": false
+    },
+    {
+     "name": "uLinkBatchSendAtEndOfFrame",
+     "label": "Ulink batch send at end of frame",
+     "kind": "switch",
+     "description": "Queue all outgoing messages until the end of frame. Batching lets uLink do more optimizations such as fitting multiple messages in a single packet, if they are not too big. There will be a slight CPU and bandwidth cost for turning off batching, how much depends on the amount and type of messages. But one benefit of disabling it, is that you then know the message has been sent after NetworkView.RPC(...) has returned and CPU profiling of RPCs is more accurate, in Unity's Profiler.",
+     "multiWord": false
+    },
+    {
+     "name": "uLinkTimeBetweenPings",
+     "label": "Ulink time between pings",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "This lets you set how often the server should send pings in seconds. If you decrease this value, uLink will send pings more often, increasing bandwidth. If you increase this value, less bandwidth will be used, but you risk connection timeout if many ping messages are being lost.",
+     "multiWord": false
+    },
+    {
+     "name": "uLinkTimeoutDelay",
+     "label": "Ulink timeout delay",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "This lets you set how long the server should wait for a pong message, in seconds, before treating the connection as lost. This value should be altered together with the timeBetweenPings value.",
+     "multiWord": false
+    },
+    {
+     "name": "timeoutDelay",
+     "label": "Timeout delay",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "This lets you set how long the server should wait for a pong message, in seconds, before treating the connection as lost. This value should be altered together with the timeBetweenPings value.",
+     "multiWord": false
+    },
+    {
+     "name": "timeFunction",
+     "label": "Time function",
+     "kind": "choice",
+     "description": "Specifies uLink's time measurement function.  Options: StopWatch (Default), TickCount, DateTime",
+     "multiWord": false,
+     "choices": [
+      [
+       "StopWatch",
+       "StopWatch"
+      ],
+      [
+       "TickCount",
+       "TickCount"
+      ],
+      [
+       "DateTime",
+       "DateTime"
+      ]
+     ]
+    },
+    {
+     "name": "autoSyncClientsClock",
+     "label": "Auto sync clients clock",
+     "kind": "switch",
+     "default": "true",
+     "description": "Periodically calls uLink.Network.ResynchronizeClock() on the clients",
+     "multiWord": false
+    },
+    {
+     "name": "receiveBudgetEnabled",
+     "label": "Receive budget enabled",
+     "kind": "switch",
+     "description": "Master enable for the NetBase.ReceivePackets drain budget. When ON (default), the BG receive loop yields once the per-call time / bytes budget on NetConfiguration is exhausted, so a UDP flood can't monopolize a CPU core. When OFF, the loop runs uncapped (pre-fix behavior). Flip OFF as a runtime escape hatch if the budget ever causes a regression.",
+     "multiWord": false
+    },
+    {
+     "name": "receiveBufferSize",
+     "label": "Receive buffer size",
+     "kind": "count",
+     "min": -1,
+     "max": 100,
+     "step": 1,
+     "description": "Modify the Network Engine Receive Buffer Size",
+     "multiWord": false
+    },
+    {
+     "name": "sendBufferSize",
+     "label": "Send buffer size",
+     "kind": "count",
+     "min": -1,
+     "max": 100,
+     "step": 1,
+     "description": "Modify the Network Engine Send Buffer Size",
+     "multiWord": false
+    },
+    {
+     "name": "serverHandleUsingQueue",
+     "label": "Server handle using queue",
+     "kind": "switch",
+     "default": "false",
+     "description": "should server handle using queue system",
+     "multiWord": false
+    },
+    {
+     "name": "serverMaximumAllowedTimestep",
+     "label": "Server maximum allowed timestep",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "description": "Sets the maximum allowed timestep for one frame.",
+     "multiWord": false
+    },
+    {
+     "name": "fixedTimestepServer",
+     "label": "Fixed timestep server",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0",
+     "description": "Server-only fixed timestep override. When > 0, takes priority over fixedTimestep on the server. Set to 0 to disable override.",
+     "multiWord": false
+    },
+    {
+     "name": "fixedTimestepClient",
+     "label": "Fixed timestep client",
+     "kind": "seconds",
+     "min": 0,
+     "max": 5,
+     "step": 0.05,
+     "unit": "s",
+     "default": "0",
+     "description": "Client-only fixed timestep override. When > 0, takes priority over fixedTimestep on clients. Set to 0 to disable override.",
+     "multiWord": false
+    }
+   ]
+  }
+ ],
+ "hidden": {
+  "debug": [
+   "DEBUG_shipSpeed",
+   "DEBUG_shipTorque",
+   "allowAmmoSelectorUIDebugShow",
+   "broadcastMeleeDebugDataStrikeInfo",
+   "drawCannonPathTrajectories",
+   "drawFirearmTrajectories",
+   "drawFirearmTrajectoriesInfo",
+   "devMode",
+   "logPools",
+   "logPoolCount",
+   "modAllocationProbeEnabled",
+   "modObjectCensusEnabled",
+   "modErrorLogThrottleEnabled",
+   "netTimingMetricsEnabled",
+   "cameraEnabled",
+   "cameraFarClippingPlane",
+   "meshRenderers",
+   "toggleScoreboardScrollRectGameObject",
+   "getDamageableObjects",
+   "getInteractableObjects"
+  ],
+  "client": [
+   "FullScreen",
+   "resolution",
+   "rdpSetup"
+  ],
+  "obsolete": [
+   "framerate",
+   "tickRate",
+   "fixedTimestep",
+   "windDirection"
+  ],
+  "info": [
+   "version",
+   "serverFPS",
+   "serverTime"
+  ],
+  "action": [
+   "default",
+   "endEvent",
+   "triggerDynamicCapturePoint",
+   "roundEndFactionWin",
+   "roundEndPlayerWin",
+   "meleeArenaRoundEndFactionWin",
+   "cameraOffset"
+  ]
+ }
+}

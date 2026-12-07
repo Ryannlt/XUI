@@ -28,6 +28,9 @@ namespace Xui.Shared.Players
             _round.RoundStarted += OnRoundStarted;
         }
 
+        // Every join callback, so once a round for each player on the server.
+        public event Action<Player> PlayerJoined;
+
         public event Action<IPlayer> PlayerSpawned;
 
         public event Action<IPlayer> PlayerDied;
@@ -64,6 +67,7 @@ namespace Xui.Shared.Players
 
             player.Rename(name, regimentTag);
             _log.Debug($"Joined: {player}, backend id {backendId}.");
+            if (player is Player human) PlayerJoined?.Invoke(human);
         }
 
         // The obsolete OnPlayerJoined is the only callback that names a bot, and it can arrive before the first spawn.

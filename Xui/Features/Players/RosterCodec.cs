@@ -29,7 +29,7 @@ namespace Xui.Features.Players
 
         private static void WriteAction(JsonWriter json, RosterAction action) =>
             json.BeginObject().Name("label").String(action.Label).Name("category").String(action.Category).Name("template").String(action.Template).Name("help").String(action.Help)
-                .Name("confirm").Bool(action.Confirm).Name("quick").Bool(action.Quick).EndObject();
+                .Name("confirm").Bool(action.Confirm).Name("quick").Bool(action.Quick).Name("form").String(action.Form).EndObject();
 
         private static void WritePlayer(JsonWriter json, RosterPlayer player)
         {
@@ -43,7 +43,7 @@ namespace Xui.Features.Players
 
         private static RosterAction ReadAction(Dictionary<string, object> json) => new()
         {
-            Label = Str(json, "label"), Category = Str(json, "category"), Template = Str(json, "template"), Help = Str(json, "help"), Confirm = Flag(json, "confirm"), Quick = Flag(json, "quick"),
+            Label = Str(json, "label"), Category = Str(json, "category"), Template = Str(json, "template"), Help = Str(json, "help"), Confirm = Flag(json, "confirm"), Quick = Flag(json, "quick"), Form = Str(json, "form"),
         };
 
         private static RosterPlayer ReadPlayer(Dictionary<string, object> json)

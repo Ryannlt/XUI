@@ -19,6 +19,7 @@ namespace Xui.Features.Panel
         private readonly ModuleRegistry _modules;
         private readonly PanelServer _server;
         private readonly PanelClient _client;
+        private readonly RosterPresenter _roster;
 
         public PanelFeature(ModContext context)
         {
@@ -26,16 +27,18 @@ namespace Xui.Features.Panel
             {
                 _modules = new ModuleRegistry(context.Networking, context.Routines, context.Log.For("Modules"));
                 var access = new CoreAccess(context.CommandRules, context.Access, context.Players);
-                var runner = new CoreRunner(context.Console, access, context.Log.For("Run"));
-                _server = new PanelServer(new CorePages(context.Players, context.Access, access), runner, context);
-                AddMoves(context, access, runner);
+                Access = access;
+                Runner = new CoreRunner(context.Console, access, context.Log.For("Run"));
+                _server = new PanelServer(new CorePages(context.Players, context.Access, access), Runner, context);
+                AddMoves(context, access, Runner);
                 context.AdminWords.Add(new MenuWord(_server));
             }
             else
             {
                 _client = new PanelClient(context);
-                var roster = new RosterPresenter(_client.Presenter);
-                _client.AddLayout(RosterData.Layout, (widgets, popup) => new RosterView(widgets, popup, roster));
+                _roster = new RosterPresenter(_client.Presenter);
+                _roster.FormAsked += AskForm;
+                _client.AddLayout(RosterData.Layout, (widgets, popup) => new RosterView(widgets, popup, _roster));
             }
         }
 
@@ -51,8 +54,32 @@ namespace Xui.Features.Panel
         // Null on a client.
         public ModuleRegistry Modules => _modules;
 
+        // Who may run which vanilla command from the panel; null on a client.
+        public CoreAccess Access { get; }
+
+        // Runs the panel's vanilla commands; null on a client.
+        public CoreRunner Runner { get; }
+
         // Null on a server.
         public PanelPresenter Presenter => _client?.Presenter;
+
+        // Warn, Kick or Ban picked in the Players or Logs tab, which open the Bans tab's form: the word, the player id, their name; never raised on a server.
+        public event Action<string, int, string> FormAsked;
+
+        public void AskForm(string word, int playerId, string name) => FormAsked?.Invoke(word, playerId, name);
+
+        // Each part of a panel run once done, server side: player id, command, whether it ran, the reply.
+        public event Action<int, string, bool, string> PartRan
+        {
+            add
+            {
+                if (_server != null) _server.PartRan += value;
+            }
+            remove
+            {
+                if (_server != null) _server.PartRan -= value;
+            }
+        }
 
         // A view of another feature for pages that name this layout, as Groups does; a server draws nothing.
         public void AddLayout(string layout, Func<Widgets, Popup, ILayoutView> make) => _client?.AddLayout(layout, make);
@@ -60,10 +87,16 @@ namespace Xui.Features.Panel
         // Another feature's tabs, such as Groups, sent after XUI's own; a client has no pages to send.
         public void AddPages(IPageSource source) => _server?.AddPages(source);
 
+        // Sends a feature's tab again to everyone looking, after it changed.
+        public void Resend(IPageSource source) => _server?.Resend(source);
+
+        public void Resend(IPageSource source, int viewerId) => _server?.Resend(source, viewerId);
+
         public void Dispose()
         {
             _server?.Dispose();
             _modules?.Dispose();
+            if (_roster != null) _roster.FormAsked -= AskForm;
             _client?.Dispose();
         }
 

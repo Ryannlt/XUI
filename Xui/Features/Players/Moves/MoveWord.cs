@@ -4,7 +4,7 @@ using Xui.Shared.Commands;
 namespace Xui.Features.Players.Moves
 {
     // rc admin toregiment <id|me> and rc admin return <id|me>: one player each, the work done by PlayerMoves.
-    public sealed class MoveWord : IConsoleCommand
+    public sealed class MoveWord : ISelfCheckedCommand
     {
         private readonly Action<int, string> _run;
 
@@ -22,6 +22,9 @@ namespace Xui.Features.Players.Moves
             errorMessage = valid ? string.Empty : $"Usage: rc admin {Name} <player id|me>";
             return valid;
         }
+
+        // PlayerMoves asks CoreAccess before every move.
+        public bool ChecksAccess(string[] parameters) => true;
 
         public void Execute(int playerId, string[] parameters) => _run(playerId, parameters[0]);
     }

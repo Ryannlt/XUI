@@ -59,11 +59,20 @@ namespace Xui
 
             _context.Admins.OnAdminProof(playerId);
             _context.Commands.Handle(playerId, input);
+            _context.Feed.OnRc(playerId, input, output, success);
+        }
+
+        public void OnConsoleCommand(string input, string output, bool success)
+        {
+            if (OnServer && success) _context.OnConsoleCommand(input);
         }
 
         public void OnRCLogin(int playerId, string inputPassword, bool isLoggedIn)
         {
-            if (OnServer && isLoggedIn) _context.Admins.OnAdminProof(playerId);
+            if (!OnServer || !isLoggedIn) return;
+
+            _context.Admins.OnAdminProof(playerId);
+            _context.Feed.OnRcLogin(playerId);
         }
 
         public void OnRoundDetails(int roundId, string serverName, string mapName, FactionCountry attackingFaction, FactionCountry defendingFaction, GameplayMode gameplayMode, GameType gameType)
@@ -130,11 +139,45 @@ namespace Xui
 
             if (newHp <= 0f) _context.Players.OnPlayerDied(playerId);
             else _context.Players.OnPlayerSurvived(playerId, newHp);
+            _context.Feed.OnHurt(playerId, oldHp, newHp, reason.ToString());
+        }
+
+        public void OnAdminPlayerAction(int playerId, int adminId, ServerAdminAction action, string reason)
+        {
+            if (OnServer) _context.OnAdminPlayerAction(playerId, adminId, action.ToString(), reason ?? string.Empty);
         }
 
         public void OnPlayerKilledPlayer(int killerPlayerId, int victimPlayerId, EntityHealthChangedReason reason, string details)
         {
-            if (OnServer) _context.Players.OnPlayerKilled(killerPlayerId, victimPlayerId);
+            if (!OnServer) return;
+
+            _context.Players.OnPlayerKilled(killerPlayerId, victimPlayerId);
+            _context.Feed.OnKilled(killerPlayerId, victimPlayerId, reason.ToString(), details ?? string.Empty);
+        }
+
+        public void OnTextMessage(int playerId, TextChatChannel channel, string text)
+        {
+            if (OnServer) _context.Feed.OnChat(playerId, channel.ToString(), text ?? string.Empty);
+        }
+
+        public void OnPlayerBlock(int attackingPlayerId, int defendingPlayerId)
+        {
+            if (OnServer) _context.Feed.OnMeleeMet(attackingPlayerId, defendingPlayerId);
+        }
+
+        public void OnPlayerClash(int attackingPlayerId, int defendingPlayerId)
+        {
+            if (OnServer) _context.Feed.OnMeleeMet(attackingPlayerId, defendingPlayerId);
+        }
+
+        public void OnRoundEndFactionWinner(FactionCountry factionCountry, FactionRoundWinnerReason reason)
+        {
+            if (OnServer) _context.Feed.OnRoundEnded(factionCountry.ToString(), reason.ToString());
+        }
+
+        public void OnVehicleSpawned(int vehicleId, FactionCountry vehicleFaction, PlayerClass vehicleClass, GameObject vehicleObject, int ownerPlayerId)
+        {
+            if (OnServer) _context.Feed.OnHorseSpawned(ownerPlayerId, vehicleObject);
         }
     }
 }
