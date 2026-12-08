@@ -17,23 +17,50 @@ namespace Xui.Shared.Panel.View
         public float Lean = DefaultLean;
         public float Radius = DefaultRadius;
 
+        // Above zero only a band this wide is drawn along the inside of the rect, as the pad selection's outline of a slanted button.
+        public float Ring;
+
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             try
             {
                 vh.Clear();
-                List<Vector2> outline = SlantOutline.Points(GetPixelAdjustedRect(), Lean, Radius);
-                Vector2 middle = SlantOutline.Middle(outline);
-                Color32 fill = color;
-                Color32 clear = new(fill.r, fill.g, fill.b, 0);
-                vh.AddVert(middle, fill, Vector2.zero);
-                foreach (Vector2 point in outline) vh.AddVert(point, fill, Vector2.zero);
-                foreach (Vector2 point in outline) vh.AddVert(point + (point - middle).normalized * Feather, clear, Vector2.zero);
-                Triangulate(vh, outline.Count);
+                if (Ring > 0f) PopulateRing(vh);
+                else PopulateFill(vh);
             }
             catch (Exception)
             {
                 // A drawing failure must not reach the game's UI loop; the button only loses its fill.
+            }
+        }
+
+        private void PopulateFill(VertexHelper vh)
+        {
+            List<Vector2> outline = SlantOutline.Points(GetPixelAdjustedRect(), Lean, Radius);
+            Vector2 middle = SlantOutline.Middle(outline);
+            Color32 fill = color;
+            Color32 clear = new(fill.r, fill.g, fill.b, 0);
+            vh.AddVert(middle, fill, Vector2.zero);
+            foreach (Vector2 point in outline) vh.AddVert(point, fill, Vector2.zero);
+            foreach (Vector2 point in outline) vh.AddVert(point + (point - middle).normalized * Feather, clear, Vector2.zero);
+            Triangulate(vh, outline.Count);
+        }
+
+        // The same outline twice, the outer one with its round grown by the band, so both have the same points and pair up into quads.
+        private void PopulateRing(VertexHelper vh)
+        {
+            Rect rect = GetPixelAdjustedRect();
+            var inside = new Rect(rect.x + Ring, rect.y + Ring, rect.width - Ring - Ring, rect.height - Ring - Ring);
+            List<Vector2> outer = SlantOutline.Points(rect, Lean, Radius + Ring);
+            List<Vector2> inner = SlantOutline.Points(inside, Lean, Radius);
+            foreach (Vector2 point in inner) vh.AddVert(point, color, Vector2.zero);
+            foreach (Vector2 point in outer) vh.AddVert(point, color, Vector2.zero);
+            int count = inner.Count;
+            for (int i = 0; i < count; i++)
+            {
+                int next = (i + 1) % count;
+                vh.AddTriangle(i, count + i, count + next);
+                vh.AddTriangle(i, count + next, next);
             }
         }
 

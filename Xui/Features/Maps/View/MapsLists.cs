@@ -106,7 +106,7 @@ namespace Xui.Features.Maps.View
             var request = new PopupRequest { Current = _presenter.ModeFilter, Picked = _presenter.SetModeFilter };
             request.Choices.Add(new PanelChoice { Value = string.Empty, Label = AnyMode });
             foreach (string mode in MapModes.Modes) request.Choices.Add(new PanelChoice { Value = mode, Label = MapsTexts.Words(mode) });
-            _cells.Dropdown(holder.transform, request);
+            _cells.Dropdown(holder.transform, request, ChipHeight);
             return holder;
         }
 

@@ -59,6 +59,8 @@ namespace Xui.Features.Panel
             return data.Length <= PanelWire.MaxRunBytes && _networking.SendModMessageToServer(PanelWire.Run, data);
         }
 
+        public IClientModQueries Queries => _context.ClientQueries;
+
         public void RunConsole(string command) => _context.Console.Execute(command, logResult: false);
 
         public void Unlock() => RunConsole(QuietUnlock);
@@ -96,7 +98,8 @@ namespace Xui.Features.Panel
 
         private void OnFrame()
         {
-            if (_hotkey.PressedThisFrame()) _presenter.Toggle();
+            if (_hotkey.KeyPressedThisFrame()) _presenter.Toggle();
+            if (_hotkey.PadHeldLongEnough() && !_presenter.IsOpen) _presenter.Open();
             _presenter.Tick();
             _window.Step();
         }

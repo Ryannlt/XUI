@@ -79,10 +79,11 @@ namespace Xui.Features.Maps.View
             return control.transform;
         }
 
-        public void Dropdown(Transform control, PopupRequest request)
+        // The face takes the height of the row it sits in, so a dropdown among the chips stays chip height (Ryan, 2026-12-07).
+        public void Dropdown(Transform control, PopupRequest request, float height = Sizes.Control)
         {
             GameObject face = W.Node("Dropdown", control);
-            Widgets.Size(face, 0f, Sizes.Control).flexibleWidth = 1f;
+            Widgets.Size(face, 0f, height).flexibleWidth = 1f;
             PanelChoice shown = request.Choices.Find(c => c.Value == request.Current) ?? request.Choices.Find(c => c.Value.Length == 0);
             Color? swatch = request.Colors.TryGetValue(request.Current, out Color color) ? color : null;
             W.DropdownFace(face, () => Popup.Open((RectTransform)face.transform, request)).Show(shown?.Label ?? string.Empty, request.Current.Length == 0, swatch);

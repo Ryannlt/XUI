@@ -35,9 +35,12 @@ namespace Xui.Shared.Panel.View
         private const float StarRing = 4f;
         private const float StarTurn = 36f;
         private const float StarTop = 90f;
+        private const float RingWidth = 1f;
 
         private readonly List<Object> _made = new();
         private readonly Dictionary<(Corners, bool), Sprite> _boxes = new();
+        private Sprite _roundedRing;
+        private Sprite _pillRing;
         private Sprite _star;
         private Sprite _starOutline;
 
@@ -54,6 +57,9 @@ namespace Xui.Shared.Panel.View
 
         // A five-point star, filled or as a ring: the favorites' pin.
         public Sprite Star(bool filled) => filled ? (_star ??= MakeStar(false)) : (_starOutline ??= MakeStar(true));
+
+        // The pad selection's outline, two pixels wide, in the rounded box's or the pill's shape.
+        public Sprite Ring(bool pill) => pill ? (_pillRing ??= Make(PillRadius, RingWidth, Corners.All)) : (_roundedRing ??= Make(Corner, RingWidth, Corners.All));
 
         public Sprite Fill(Corners corners) => Box(corners, false);
 

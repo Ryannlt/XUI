@@ -60,6 +60,8 @@ namespace Xui.Shared.Panel.View
 
         public string Prefix { get; }
 
+        public Shapes Shapes => _shapes;
+
         // While true, new listeners belong to the window's frame, which lives until the panel is disposed, not to content rebuilt on every change.
         public bool BuildingFrame { get; set; }
 

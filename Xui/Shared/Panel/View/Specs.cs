@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Holdfast.Modding;
 using TMPro;
 using UnityEngine;
 using Xui.Shared.Panel.Protocol;
@@ -128,6 +129,9 @@ namespace Xui.Shared.Panel.View
     // What the window needs from its owner beyond the presenter: the local console, for the focus switch and the quiet unlock rc.
     public interface IPanelHost
     {
+        // Null where there is no game, as in the Unity preview; the pad then stays off.
+        IClientModQueries Queries { get; }
+
         void RunConsole(string command);
 
         void Unlock();

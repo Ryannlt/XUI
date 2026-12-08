@@ -27,6 +27,9 @@ namespace Xui.Features.Settings.Client
         private readonly FavoriteList _favorites;
         private readonly Dictionary<string, string> _staged = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase) { FavoritesPill };
+
+        // A filter opens every pill with a match; the ones folded under it are kept apart, and a new filter opens them all again.
+        private readonly HashSet<string> _foldedWhileFiltering = new(StringComparer.OrdinalIgnoreCase);
         private string _readData;
 
         public SettingsPresenter(PanelPresenter panel, SettingsIndex index, FavoriteList favorites)
@@ -94,7 +97,7 @@ namespace Xui.Features.Settings.Client
             return count;
         }
 
-        public bool IsOpen(string pill) => IsFiltering || _open.Contains(pill);
+        public bool IsOpen(string pill) => IsFiltering ? !_foldedWhileFiltering.Contains(pill) : _open.Contains(pill);
 
         public bool IsFavorite(SettingSpec setting) => _favorites.Has(setting.Name);
 
@@ -124,15 +127,22 @@ namespace Xui.Features.Settings.Client
             return SettingRules.IsChanged(setting, Data) ? SettingMark.Changed : SettingMark.None;
         }
 
-        public void SetSearch(string text) => Change(() => Search = text?.Trim() ?? string.Empty);
+        public void SetSearch(string text) => Filter(() => Search = text?.Trim() ?? string.Empty);
 
-        public void ToggleConfigOnly() => Change(() => ConfigOnly = !ConfigOnly);
+        public void ToggleConfigOnly() => Filter(() => ConfigOnly = !ConfigOnly);
 
-        public void ToggleChangedOnly() => Change(() => ChangedOnly = !ChangedOnly);
+        public void ToggleChangedOnly() => Filter(() => ChangedOnly = !ChangedOnly);
 
         public void TogglePill(string pill) => Change(() =>
         {
-            if (!_open.Remove(pill)) _open.Add(pill);
+            HashSet<string> set = IsFiltering ? _foldedWhileFiltering : _open;
+            if (!set.Remove(pill)) set.Add(pill);
+        });
+
+        private void Filter(Action change) => Change(() =>
+        {
+            change();
+            _foldedWhileFiltering.Clear();
         });
 
         public void ToggleFavorite(SettingSpec setting) => Change(() => _favorites.Toggle(setting.Name));

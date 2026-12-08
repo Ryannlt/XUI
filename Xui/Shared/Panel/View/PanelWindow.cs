@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Pad;
 using Xui.Shared.Panel.Protocol;
 using Object = UnityEngine.Object;
 
@@ -19,6 +20,7 @@ namespace Xui.Shared.Panel.View
         private const int TabPadding = 14;
         private const int PagePadding = 16;
         private const float Half = 0.5f;
+        private const int FramesAfterLetGo = 2;
 
         private readonly PanelPresenter _presenter;
         private readonly Widgets _w;
@@ -30,6 +32,9 @@ namespace Xui.Shared.Panel.View
         private readonly IPanelHost _host;
         private readonly WindowPlace _place;
         private readonly Dictionary<string, ILayoutView> _layouts = new();
+        private readonly PadParts _padParts = new();
+        private readonly PadNavigator _pad;
+        private int _framesLetGo = -1;
         private GameObject _root;
         private GameObject _window;
         private Transform _tabs;
@@ -51,6 +56,9 @@ namespace Xui.Shared.Panel.View
             _finder = controls.Players;
             _page = new PageView(_w, presenter, controls);
             _place = new WindowPlace(prefix);
+            _padParts.Popup = _popup;
+            _padParts.Widgets = _w;
+            _pad = new PadNavigator(new PadReader(host.Queries), presenter, _padParts);
             _presenter.Changed += Redraw;
             _presenter.ValueChanged += _page.RefreshStaged;
             _presenter.FocusChanged += _page.RefreshDetail;
@@ -68,6 +76,7 @@ namespace Xui.Shared.Panel.View
             _presenter.ValueChanged -= _page.RefreshStaged;
             _presenter.FocusChanged -= _page.RefreshDetail;
             _presenter.ConfirmEnded -= _page.ResetConfirms;
+            _pad.Dispose();
             _focus.Reset();
             _w.ReleaseAllListeners();
             if (_root != null) Object.Destroy(_root);
@@ -80,12 +89,19 @@ namespace Xui.Shared.Panel.View
         public void Step()
         {
             if (Font.TryFind() && _root != null) Redraw();
-            if (!_presenter.IsOpen) return;
+            if (!_presenter.IsOpen)
+            {
+                ReleaseAfterLetGo();
+                return;
+            }
+
+            _framesLetGo = -1;
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             _focus.Take();
             if (Input.GetKeyDown(KeyCode.Escape) && _popup.IsOpen) _popup.Close();
+            _pad.Step();
         }
 
         private void Redraw()
@@ -111,6 +127,19 @@ namespace Xui.Shared.Panel.View
         {
             _popup.Close();
             if (_window != null) _window.SetActive(false);
+            _pad.Release();
+            if (_pad.IsBackHeld()) _framesLetGo = 0;
+            else _focus.Release();
+        }
+
+        // The pad's back button is also the game's crouch, so a panel it closed keeps the player still until it has been let go for a couple of frames.
+        // Released in the same frame, the game read the button and crouched (Ryan, 2026-12-07).
+        private void ReleaseAfterLetGo()
+        {
+            if (_framesLetGo < 0) return;
+            _framesLetGo = _pad.IsBackHeld() ? 0 : _framesLetGo + 1;
+            if (_framesLetGo < FramesAfterLetGo) return;
+            _framesLetGo = -1;
             _focus.Release();
         }
 
@@ -260,6 +289,10 @@ namespace Xui.Shared.Panel.View
             GameObject overlay = _w.Node("Overlay", _window.transform);
             Widgets.Stretch((RectTransform)overlay.transform, 0f);
             _popup.Attach(overlay.transform);
+            GameObject padLayer = _w.Node("PadLayer", _window.transform);
+            _padParts.Window = rect;
+            _padParts.Layer = Widgets.Stretch((RectTransform)padLayer.transform, 0f);
+            _padParts.Overlay = overlay.transform;
         }
 
         private void BuildTabBar()
@@ -294,6 +327,9 @@ namespace Xui.Shared.Panel.View
             _w.Row(wire, Sizes.Group, new RectOffset((int)Sizes.Pad, (int)Sizes.Pad, 0, 0));
             _wire = _w.Text(wire.transform, string.Empty, TextStyle.Small.Colored(Palette.Faint));
             Widgets.Size(_wire.gameObject, 0f, Sizes.Wire).flexibleWidth = 1f;
+            GameObject hints = _w.Node("PadHints", wire.transform);
+            _w.Row(hints, Sizes.Gap).childAlignment = TextAnchor.MiddleRight;
+            _padParts.HintBar = (RectTransform)hints.transform;
             Draggable(wire);
         }
 
@@ -309,6 +345,7 @@ namespace Xui.Shared.Panel.View
             rect.anchoredPosition = new Vector2(-gap, -(Sizes.TabBar + gap));
             _w.Box(close, Palette.Rail, Palette.Line);
             _w.Hoverable(close, _presenter.Close);
+            _padParts.Close = close;
             Widgets.Stretch(_w.Text(close.transform, "X", TextStyle.BodyDim.Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);
         }
 
