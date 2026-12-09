@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Holdfast.Modding;
 using UnityEngine;
 using Xui.Features.Core;
+using Xui.Shared.Commands;
 using Xui.Shared.Game;
 using Xui.Shared.Players;
 
@@ -26,7 +27,6 @@ namespace Xui.Features.Players.Moves
         private readonly PlayerQueries _queries;
         private readonly PlayerRegistry _players;
         private readonly CoreAccess _access;
-        private readonly Replies _replies;
         private readonly Dictionary<int, Vector3> _returns = new();
 
         public PlayerMoves(ModContext context, CoreAccess access)
@@ -35,7 +35,6 @@ namespace Xui.Features.Players.Moves
             _queries = context.Queries;
             _players = context.Players;
             _access = access;
-            _replies = context.Replies;
             _players.IdFreed += id => _returns.Remove(id);
         }
 
@@ -49,38 +48,35 @@ namespace Xui.Features.Players.Moves
             if (moved >= 0 && _queries.TryGetPosition(moved, out Vector3 position)) _returns[moved] = position;
         }
 
-        public void ToRegiment(int actorId, string who)
+        public WordReply ToRegiment(int actorId, string who)
         {
             int id = IdOf(actorId, who);
-            if (!Allowed(actorId, ToRegimentWord, id)) return;
+            string refusal = RefusalOf(actorId, ToRegimentWord, id);
+            if (refusal.Length > 0) return WordReply.Refused(refusal);
+            if (!TryPlace(id, out Placed target)) return WordReply.Refused($"{NameOf(id)} isn't alive, so they can't be moved. Revive them first.");
+            if (!RegimentSpot.TryFind(target, Others(id), out Vector3 spot)) return WordReply.Refused($"Nobody alive on {NameOf(id)}'s side to send them to.");
 
-            if (!TryPlace(id, out Placed target)) Say(actorId, $"{NameOf(id)} isn't alive, so they can't be moved. Revive them first.");
-            else if (!RegimentSpot.TryFind(target, Others(id), out Vector3 spot)) Say(actorId, $"Nobody alive on {NameOf(id)}'s side to send them to.");
-            else Say(actorId, TryMove(id, spot + Beside) ? $"Sent {NameOf(id)} to their regiment." : $"The game didn't move {NameOf(id)}.");
+            return TryMove(id, spot + Beside) ? WordReply.Done($"Sent {NameOf(id)} to their regiment.") : WordReply.Refused($"The game didn't move {NameOf(id)}.");
         }
 
-        public void Return(int actorId, string who)
+        public WordReply Return(int actorId, string who)
         {
             int id = IdOf(actorId, who);
-            if (!Allowed(actorId, ReturnWord, id)) return;
+            string refusal = RefusalOf(actorId, ReturnWord, id);
+            if (refusal.Length > 0) return WordReply.Refused(refusal);
+            if (!_returns.TryGetValue(id, out Vector3 back)) return WordReply.Refused($"{NameOf(id)} hasn't been teleported by XUI, so there's nowhere to return them to.");
 
-            if (!_returns.TryGetValue(id, out Vector3 back)) Say(actorId, $"{NameOf(id)} hasn't been teleported by XUI, so there's nowhere to return them to.");
-            else Say(actorId, TryMove(id, back) ? $"Returned {NameOf(id)}." : $"{NameOf(id)} isn't alive, so they can't be moved.");
+            return TryMove(id, back) ? WordReply.Done($"Returned {NameOf(id)}.") : WordReply.Refused($"{NameOf(id)} isn't alive, so they can't be moved.");
         }
 
         private static int IdOf(int actorId, string who) => who == Me ? actorId : int.TryParse(who, out int parsed) ? parsed : -1;
 
-        private bool Allowed(int actorId, string word, int id)
+        private string RefusalOf(int actorId, string word, int id)
         {
-            if (_players.Find(id) == null)
-            {
-                Say(actorId, "Nobody on the server has that player id.");
-                return false;
-            }
+            if (_players.Find(id) == null) return "Nobody on the server has that player id.";
 
             RunVerdict verdict = _access.Check(actorId, $"admin {word} {id}");
-            if (!verdict.IsAllowed) Say(actorId, verdict.Refusal);
-            return verdict.IsAllowed;
+            return verdict.IsAllowed ? string.Empty : verdict.Refusal;
         }
 
         private bool TryMove(int id, Vector3 to)
@@ -112,7 +108,5 @@ namespace Xui.Features.Players.Moves
         }
 
         private string NameOf(int id) => _players.Find(id)?.Name ?? $"Player {id}";
-
-        private void Say(int actorId, string text) => _replies.Send(actorId, text);
     }
 }

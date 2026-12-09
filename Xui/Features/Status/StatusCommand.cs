@@ -26,10 +26,11 @@ namespace Xui.Features.Status
             return parameters.Length == 0;
         }
 
-        public void Execute(int playerId, string[] parameters)
+        public bool Execute(int playerId, string[] parameters)
         {
             RoundInfo round = _round.Current;
             _replies.Send(playerId, $"XUI: round {round.RoundId} on {round.MapName}, {_players.All.Count} players tracked.");
+            return true;
         }
     }
 }

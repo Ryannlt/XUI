@@ -37,17 +37,18 @@ namespace Xui.Features.Access
             return valid;
         }
 
-        public void Execute(int playerId, string[] parameters)
+        public bool Execute(int playerId, string[] parameters)
         {
             if (IsList(parameters))
             {
                 _replies.Send(playerId, Describe(_store.Book));
-                return;
+                return true;
             }
 
             string name = parameters[0];
             bool done = _store.TryEdit(EditFor(name, parameters[1].ToLowerInvariant(), parameters[NameAndVerb..]), out string error);
             _replies.Send(playerId, done ? $"Saved group {name}." : error);
+            return done;
         }
 
         private BookEdit EditFor(string name, string verb, string[] args) => verb switch

@@ -35,6 +35,7 @@ namespace Xui.Features.Access
             }
 
             _store = new AccessStore(context.Access.Rules, SettingsStore(context, context.Log.For("Access")), context.Log.For("Access"));
+            Listed = new ListedAdmins(_store, context);
             var grants = new GrantCatalog(context.CommandRules, CommandsCatalog.Covers(), modules);
             Pages = new GroupsPages(_store, grants, context);
             AddSuperadminWord(context, new GroupWord(_store, grants, context.Replies));
@@ -50,12 +51,18 @@ namespace Xui.Features.Access
         // Null on a client.
         public AccessStore Store => _store;
 
+        // Null on a client.
+        public ListedAdmins Listed { get; }
+
         // The XUI folder beside the server, or the server's PlayerPrefs once a write there fails.
         public static ISettingsStore SettingsStore(ModContext context, ModLog log) => new FallbackStore(() => CfgOrNone(context, log), context.Runtime.CreatePrefsStore(), log);
 
         public void Dispose()
         {
-            if (_store != null) _store.Saved -= OnSaved;
+            if (_store == null) return;
+
+            _store.Saved -= OnSaved;
+            Listed.Dispose();
         }
 
         // The [ServerOnly] part hands over file access from its own OnModLoaded, which may come after this mod's.

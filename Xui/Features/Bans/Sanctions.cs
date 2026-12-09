@@ -1,4 +1,5 @@
 using System;
+using Xui.Shared.Commands;
 using Xui.Shared.Game;
 
 namespace Xui.Features.Bans
@@ -33,7 +34,17 @@ namespace Xui.Features.Bans
         private BanBook Book => _store.Book;
 
         // The reply for the actor: what was done, or why not.
-        public string Give(int actorId, SanctionOrder order)
+        public WordReply Give(int actorId, SanctionOrder order)
+        {
+            string refusal = RefusalToGive(actorId, order);
+            if (refusal.Length > 0) return WordReply.Refused(refusal);
+            if (order.Kind != OrderKind.Kick) return WordReply.Done(Apply(actorId, order));
+
+            string kicked = Kick(actorId, order);
+            return kicked.Length > 0 ? WordReply.Done(kicked) : WordReply.Refused($"The game didn't kick {order.Target.Name}.");
+        }
+
+        private string RefusalToGive(int actorId, SanctionOrder order)
         {
             if (!_store.IsLoaded) return NotLoaded;
 
@@ -42,15 +53,13 @@ namespace Xui.Features.Bans
 
             Sanction old = order.Kind == OrderKind.Ban ? Book.ActiveBan(order.Target.BackendId, _clock.UtcNow) : null;
             if (old != null && _access.RefusalToLift(actorId, "unban", old).Length > 0) return $"{order.Target.Name} has a ban from {old.Issuer.Name} already, which only a higher rank can change.";
-            if (order.Kind == OrderKind.Kick && !order.IsOnline) return $"{order.Target.Name} isn't on the server, so there is nobody to kick.";
 
-            return Apply(actorId, order);
+            return order.Kind == OrderKind.Kick && !order.IsOnline ? $"{order.Target.Name} isn't on the server, so there is nobody to kick." : string.Empty;
         }
 
         private string Apply(int actorId, SanctionOrder order) => order.Kind switch
         {
             OrderKind.Warn => Warn(actorId, order),
-            OrderKind.Kick => Kick(actorId, order),
             OrderKind.Mute => Mute(actorId, order),
             _ => Ban(actorId, order),
         };
@@ -78,9 +87,11 @@ namespace Xui.Features.Bans
             return string.Empty;
         }
 
+        // Empty when the game refused the kick, so nothing is recorded that didn't happen.
         private string Kick(int actorId, SanctionOrder order)
         {
-            Run($"serverAdmin kick {order.OnlineId} {order.ReasonText}", actorId);
+            if (!Run($"serverAdmin kick {order.OnlineId} {order.ReasonText}", actorId)) return string.Empty;
+
             _recorder.Add(actorId, RecordEntry.Of("Kick", RecordCategory.Discipline, order.Target).WithDetail(order.ReasonText));
             return $"Kicked {order.Target.Name}.";
         }
@@ -103,11 +114,12 @@ namespace Xui.Features.Bans
             Book.Add(ban);
             bool gameKicks = ban.IsForever && Book.Rules.MirrorPermanent && !_gameList.IsKnown && order.IsOnline;
             if (gameKicks) ban.InGameList = Run($"serverAdmin ban {order.OnlineId} {ban.ReasonText}", actorId);
-            else if (order.IsOnline) Run($"serverAdmin kick {order.OnlineId} {BanMessages.Banned(ban, Book.Rules)}", actorId);
+            bool kickFailed = !gameKicks && order.IsOnline && !Run($"serverAdmin kick {order.OnlineId} {BanMessages.Banned(ban, Book.Rules)}", actorId);
             _store.SaveBans();
             _recorder.Add(actorId, RecordEntry.Of("Ban", RecordCategory.Discipline, order.Target).WithDetail($"{SanctionLength.Text(order.Length)}, {order.ReasonText}"));
             string mirror = ban.IsForever && Book.Rules.MirrorPermanent && !gameKicks ? Mirror(ban) : string.Empty;
-            return $"Banned {order.Target.Name} {SanctionLength.For(order.Length)}.{mirror}";
+            string later = kickFailed ? " The game didn't kick them, so XUI tries again at its next check." : string.Empty;
+            return $"Banned {order.Target.Name} {SanctionLength.For(order.Length)}.{mirror}{later}";
         }
 
         // Written once the file is read, so the reply can only say it is under way.

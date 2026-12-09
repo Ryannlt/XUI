@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Xui.Shared.Commands;
 
 namespace Xui.Features.Settings
 {
@@ -20,16 +21,16 @@ namespace Xui.Features.Settings
         // Raised after a change ran, so the tab can be sent again.
         public event Action Applied;
 
-        public string Set(int actorId, string[] words)
+        public WordReply Set(int actorId, string[] words)
         {
-            if (!SetLine.TryParse(words, out SetRequest request, out string error)) return error;
+            if (!SetLine.TryParse(words, out SetRequest request, out string error)) return WordReply.Refused(error);
 
             var changes = new List<(SettingSpec Setting, string Value)>();
             foreach (KeyValuePair<string, string> pair in request.Pairs)
             {
                 SettingSpec setting = _parts.Index.Find(pair.Key);
                 CheckedValue value = Check(actorId, setting, pair);
-                if (!value.IsValid) return value.Error;
+                if (!value.IsValid) return WordReply.Refused(value.Error);
 
                 changes.Add((setting, value.Value));
             }
@@ -45,7 +46,7 @@ namespace Xui.Features.Settings
             return value.IsValid ? value : new CheckedValue(string.Empty, $"{setting.Label}: {value.Error}");
         }
 
-        private string Run(int actorId, SettingKeep keep, List<(SettingSpec Setting, string Value)> changes)
+        private WordReply Run(int actorId, SettingKeep keep, List<(SettingSpec Setting, string Value)> changes)
         {
             var done = new List<string>();
             var failed = new List<string>();
@@ -59,7 +60,8 @@ namespace Xui.Features.Settings
                 Audit(actorId, keep, done);
                 Applied?.Invoke();
             }
-            return Reply(keep, done.Count, failed);
+            string reply = Reply(keep, done.Count, failed);
+            return done.Count > 0 ? WordReply.Done(reply) : WordReply.Refused(reply);
         }
 
         // ExecuteForCurrentRound is the only way to scope a set to one rotation, and it skips the server's admin-console-disallowed gate.

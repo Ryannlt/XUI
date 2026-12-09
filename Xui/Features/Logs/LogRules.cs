@@ -19,18 +19,20 @@ namespace Xui.Features.Logs
         public const string WritePrefix = "write";
         public const string FilePrefix = "file";
         public const string HostConfig = "hostconfig";
+        public const string KeepDays = "keepdays";
         private const string RuleWord = "rule ";
         private const string Header = "# The Logs tab's Setup. XUI rewrites this file; rc admin logs set <name> <value> changes a line.\n";
 
         // Each number's range and default, as Setup offers them; the defaults are AdminHelper's (melee window, chain, riders, compass) or Ryan's (ten rounds, an hour of damage, 2026-12-02).
+        // Day files are kept 30 days, and 0 keeps them all.
         private static readonly Dictionary<string, (int Min, int Max)> Ranges = new(StringComparer.OrdinalIgnoreCase)
         {
-            { RoundsKept, (1, 30) }, { DamageMinutes, (1, 120) }, { MeleeWindow, (1, 15) }, { MeleeChain, (1, 20) }, { Riders, (2, 8) }, { Compass, (5, 100) },
+            { RoundsKept, (1, 30) }, { DamageMinutes, (1, 120) }, { MeleeWindow, (1, 15) }, { MeleeChain, (1, 20) }, { Riders, (2, 8) }, { Compass, (5, 100) }, { KeepDays, (0, 365) },
         };
 
         private readonly Dictionary<string, int> _numbers = new(StringComparer.OrdinalIgnoreCase)
         {
-            { RoundsKept, 10 }, { DamageMinutes, 60 }, { MeleeWindow, 4 }, { MeleeChain, 5 }, { Riders, 3 }, { Compass, 20 },
+            { RoundsKept, 10 }, { DamageMinutes, 60 }, { MeleeWindow, 4 }, { MeleeChain, 5 }, { Riders, 3 }, { Compass, 20 }, { KeepDays, 30 },
         };
 
         private readonly Dictionary<string, bool> _switches = new(StringComparer.OrdinalIgnoreCase)

@@ -25,10 +25,12 @@ namespace Xui.Features.Access
 
         public bool Validate(string[] parameters, out string errorMessage) => _word.Validate(parameters, out errorMessage);
 
-        public void Execute(int playerId, string[] parameters)
+        public bool Execute(int playerId, string[] parameters)
         {
-            if (_gate.IsSuperadmin(playerId)) _word.Execute(playerId, parameters);
-            else _replies.Send(playerId, Refusal);
+            if (_gate.IsSuperadmin(playerId)) return _word.Execute(playerId, parameters);
+
+            _replies.Send(playerId, Refusal);
+            return false;
         }
     }
 }

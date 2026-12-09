@@ -152,6 +152,7 @@ namespace Xui.Shared.Panel.Protocol
             Put(json, "optional", o.Optional);
             Put(json, "free", o.Free);
             Put(json, "stepper", o.Stepper);
+            Put(json, "typed", o.Typed);
         }
 
         private static void WriteWhen(JsonWriter json, Dictionary<string, List<string>> when)
@@ -242,7 +243,7 @@ namespace Xui.Shared.Panel.Protocol
             HardMax = Num(json, "hardMax"), Step = Num(json, "step"), Values = ReadList(json, "values", ReadChoice),
             Setting = Str(json, "setting"), SettingValue = Str(json, "settingValue"), DefaultLabel = Str(json, "defaultLabel"),
             Placeholder = Str(json, "placeholder"), Positional = Flag(json, "positional"), Word = Flag(json, "word"),
-            Optional = Flag(json, "optional"), Free = Flag(json, "free"), HereValue = Str(json, "hereValue"), Stepper = Flag(json, "stepper"), When = ReadWhen(json),
+            Optional = Flag(json, "optional"), Free = Flag(json, "free"), HereValue = Str(json, "hereValue"), Stepper = Flag(json, "stepper"), Typed = Flag(json, "typed"), When = ReadWhen(json),
         };
 
         private static Dictionary<string, List<string>> ReadWhen(Dictionary<string, object> json)

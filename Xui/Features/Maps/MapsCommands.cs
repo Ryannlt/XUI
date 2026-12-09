@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Xui.Shared.Commands;
 using Xui.Shared.Game;
 using Xui.Shared.Logging;
 using Xui.Shared.Players;
@@ -36,48 +37,48 @@ namespace Xui.Features.Maps
 
         public event Action Changed;
 
-        public string Maps(int actorId, string[] words)
+        public WordReply Maps(int actorId, string[] words)
         {
             if (words.Length == 0) return List(actorId);
-            if (!string.Equals(words[0], QueueWord, StringComparison.OrdinalIgnoreCase) || words.Length <= NumberAt) return $"Usage: rc admin {Usage}";
+            if (!string.Equals(words[0], QueueWord, StringComparison.OrdinalIgnoreCase) || words.Length <= NumberAt) return WordReply.Refused($"Usage: rc admin {Usage}");
 
             return Queue(actorId, words);
         }
 
-        private string List(int actorId)
+        private WordReply List(int actorId)
         {
-            if (!_access.Of(actorId).Any) return "Your group can't change maps.";
-            if (_state.Status != ConfigStatus.Found) return "XUI hasn't found the server config, so it can't list the rotations.";
+            if (!_access.Of(actorId).Any) return WordReply.Refused("Your group can't change maps.");
+            if (_state.Status != ConfigStatus.Found) return WordReply.Refused("XUI hasn't found the server config, so it can't list the rotations.");
 
             var names = new List<string>();
             foreach (MapRotation rotation in _state.Config.Rotations) names.Add($"{rotation.Number} {MapsRules.TitleOf(rotation)}");
             string now = _state.Current > 0 ? $"Now {_state.Current}" : $"Now {_state.LoadedMap}, not a rotation";
             string next = _state.Rotation(_state.Next) is MapRotation upcoming ? $", next {upcoming.Number}{(_state.Queued != null ? " (queued)" : string.Empty)}" : string.Empty;
-            return $"{now}{next}. Rotations: {string.Join(", ", names)}.";
+            return WordReply.Done($"{now}{next}. Rotations: {string.Join(", ", names)}.");
         }
 
-        private string Queue(int actorId, string[] words)
+        private WordReply Queue(int actorId, string[] words)
         {
-            if (!_access.MayQueue(actorId)) return "Your group can't queue rotations.";
-            if (_state.Config.HasMapVoting) return "Map voting is on, so the players pick the next map. Queue is off.";
+            if (!_access.MayQueue(actorId)) return WordReply.Refused("Your group can't queue rotations.");
+            if (_state.Config.HasMapVoting) return WordReply.Refused("Map voting is on, so the players pick the next map. Queue is off.");
             if (string.Equals(words[NumberAt], ClearWord, StringComparison.OrdinalIgnoreCase)) return Clear(actorId);
 
-            if (!TryRead(words, out QueuedRotation queued, out string error)) return error;
+            if (!TryRead(words, out QueuedRotation queued, out string error)) return WordReply.Refused(error);
 
             _state.Queued = queued;
             Audit(actorId, $"queued rotation {queued.Number}{(queued.HasSides ? $", {queued.Attacking} vs {queued.Defending}" : string.Empty)}");
             Changed?.Invoke();
-            return $"Rotation {queued.Number}, {MapsRules.TitleOf(_state.Rotation(queued.Number))}, plays when this round ends.";
+            return WordReply.Done($"Rotation {queued.Number}, {MapsRules.TitleOf(_state.Rotation(queued.Number))}, plays when this round ends.");
         }
 
-        private string Clear(int actorId)
+        private WordReply Clear(int actorId)
         {
-            if (_state.Queued == null) return "Nothing is queued.";
+            if (_state.Queued == null) return WordReply.Refused("Nothing is queued.");
 
             _state.Queued = null;
             Audit(actorId, "cleared the queued rotation");
             Changed?.Invoke();
-            return $"Queue cleared. Rotation {_state.Next} plays next.";
+            return WordReply.Done($"Queue cleared. Rotation {_state.Next} plays next.");
         }
 
         private bool TryRead(string[] words, out QueuedRotation queued, out string error)
@@ -108,6 +109,5 @@ namespace Xui.Features.Maps
             _console.Execute(AdminLog + line.Replace(';', ','));
             _log.Info(line);
         }
-
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Xui.Features.Core;
 using Xui.Shared.Access;
@@ -17,6 +18,7 @@ namespace Xui.Features.Panel
     {
         private const char Separator = ';';
         private const string Done = "Done.";
+        private const float PlayersResendSeconds = 1f;
 
         private readonly CorePages _core;
         private readonly List<IPageSource> _sources = new();
@@ -27,6 +29,7 @@ namespace Xui.Features.Panel
         private readonly AccessGate _access;
         private readonly ModLog _log;
         private readonly HashSet<int> _viewers = new();
+        private bool _playersChanged;
 
         public PanelServer(CorePages core, CoreRunner runner, ModContext context)
         {
@@ -43,6 +46,7 @@ namespace Xui.Features.Panel
             _players.PlayerLeft += OnPlayersChanged;
             _players.IdFreed += OnIdFreed;
             _access.Rules.Changed += OnAccessChanged;
+            context.Routines.Start(ResendPlayers(), "Players resend");
         }
 
         public void Dispose()
@@ -110,11 +114,18 @@ namespace Xui.Features.Panel
             return result == HandleResult.Ran;
         }
 
-        private void OnPlayersChanged(IPlayer player)
+        private void OnPlayersChanged(IPlayer player) => _playersChanged = true;
+
+        // A round start spawns everyone at once, so the Players pages go out at most once a second.
+        private IEnumerator ResendPlayers()
         {
-            foreach (int viewer in new List<int>(_viewers))
+            while (true)
             {
-                foreach (PanelPage page in _core.PlayersTab.For(viewer)) Send(viewer, page);
+                yield return Routines.Wait(PlayersResendSeconds);
+                if (!_playersChanged) continue;
+
+                _playersChanged = false;
+                Resend(_core.PlayersTab);
             }
         }
 

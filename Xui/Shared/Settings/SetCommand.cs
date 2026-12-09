@@ -20,9 +20,12 @@ namespace Xui.Shared.Settings
                 && setting.ValidateSet(args, out errorMessage);
         }
 
-        public void Execute(int playerId, string[] parameters)
+        public bool Execute(int playerId, string[] parameters)
         {
-            if (_settings.TryFind(parameters, out ISetting setting, out string[] args)) setting.Set(playerId, args);
+            if (!_settings.TryFind(parameters, out ISetting setting, out string[] args)) return false;
+
+            setting.Set(playerId, args);
+            return true;
         }
     }
 }

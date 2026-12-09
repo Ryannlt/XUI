@@ -62,8 +62,9 @@ namespace Xui.Features.Logs.View
             Group(column, "XUI's day files, in XUI/logs");
             var writes = new List<Action<Transform>>();
             foreach (LogKind kind in LogRules.WrittenKinds) writes.Add(half => Switch(half, $"Write {Name(kind)}", LogRules.WritePrefix + kind.ToString().ToLowerInvariant()));
+            writes.Add(half => Count(half, new SetupRow("Keep day files", LogRules.KeepDays, "days")));
             Pairs(column, writes);
-            _kit.Note(column, "Chat and admin use skip XUI's file while the game's own chat or admin file is set below, so nothing is written twice.", TextStyle.SmallDim);
+            _kit.Note(column, "Chat and admin use skip XUI's file while the game's own chat or admin file is set below, so nothing is written twice. Day files older than Keep day files are deleted at each map load, and 0 keeps them all.", TextStyle.SmallDim);
         }
 
         private void Marks(Transform column)

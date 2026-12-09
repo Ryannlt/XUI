@@ -120,7 +120,7 @@ namespace Xui.Features.Logs
             Add("logfiles <output|chat|admin|players|scoreboard|yyyy-MM-dd> [page]", commands.LogFiles);
         }
 
-        private void Add(string usage, Func<int, string[], string> run) => _context.AdminWords.Add(new HandlerWord(usage, run, _context.Replies));
+        private void Add(string usage, Func<int, string[], WordReply> run) => _context.AdminWords.Add(new HandlerWord(usage, run, _context.Replies));
 
         // The [ServerOnly] part hands over file access from its own OnModLoaded, which may come after this mod's.
         private IEnumerator LoadNextFrame()
@@ -132,13 +132,14 @@ namespace Xui.Features.Logs
             _context.Routines.Start(FindFilesOnce(), "Logs files");
         }
 
-        // Once the rules are read: fill empty game log paths, then bring in the regiment chat the game wrote before this load.
+        // Once the rules are read: fill empty game log paths and delete old day files, then bring in the regiment chat the game wrote before this load.
         private IEnumerator FindFilesOnce()
         {
             for (int i = 0; i < DefaultsTries && !_parts.Store.IsLoaded; i++) yield return Routines.Wait(DefaultsWaitSeconds);
             if (!_parts.Store.IsLoaded) yield break;
 
             _parts.Paths.FillEmpty();
+            new DayFileSweep(_context.Runtime, _parts.Days, _context.Log.For("Logs")).Run(_context.Clock.UtcNow, _parts.Rules().Number(LogRules.KeepDays));
             yield return Routines.Wait(DefaultsWaitSeconds);
             ReadRegimentChat();
         }

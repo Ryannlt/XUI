@@ -52,8 +52,7 @@ namespace Xui.Shared.Commands
             if (!command.Validate(parameters, out string errorMessage)) return Refuse(playerId, command, errorMessage);
             if (!_admins.IsAdmin(playerId) && !(command is ISelfCheckedCommand self && self.ChecksAccess(parameters))) return Refuse(playerId, command, AdminsOnly);
 
-            command.Execute(playerId, parameters);
-            return HandleResult.Ran;
+            return command.Execute(playerId, parameters) ? HandleResult.Ran : HandleResult.Refused;
         }
 
         // An empty message means the command turned out not to be this mod's, as with another mod's rc get key.

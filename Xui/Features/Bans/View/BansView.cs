@@ -30,7 +30,6 @@ namespace Xui.Features.Bans.View
         private readonly BansSide _side;
         private readonly BansRulesView _rules;
         private ScrollRect _scroll;
-        private float _kept;
         private BansMode _keptMode;
 
         public BansView(BansCells cells, BansPresenter presenter)

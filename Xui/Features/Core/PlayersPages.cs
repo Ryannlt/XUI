@@ -9,7 +9,7 @@ namespace Xui.Features.Core
 {
     // The Players tab: one page drawn by the client's RosterView from RosterData, built per viewer so each row carries only what that viewer may run on that player.
     // No row carries a position, so a group member learns nothing about where the enemy is.
-    public sealed class PlayersPages
+    public sealed class PlayersPages : IPageSource
     {
         private const string Tab = "Players";
         private const string Icon = "P";
@@ -63,9 +63,18 @@ namespace Xui.Features.Core
             };
             for (int i = 0; i < _actions.Count; i++)
             {
-                if (_access.Check(viewerId, _actions[i].For(player.PlayerId, SampleText)).IsAllowed) row.Allowed.Add(i);
+                if (Offers(_actions[i], player, viewerId)) row.Allowed.Add(i);
             }
             return row;
+        }
+
+        // Warn, Kick and Ban open the Bans form, which refuses yourself.
+        private bool Offers(RosterAction action, IPlayer player, int viewerId)
+        {
+            RosterTargets targets = player.IsBot ? RosterTargets.Bots : RosterTargets.Humans;
+            if (action.Targets != RosterTargets.Everyone && action.Targets != targets) return false;
+            if (action.Form.Length > 0 && player.PlayerId == viewerId) return false;
+            return _access.Check(viewerId, action.For(player.PlayerId, SampleText)).IsAllowed;
         }
 
         private static string Mark(PlayerPlatform platform) => platform switch

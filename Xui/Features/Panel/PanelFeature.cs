@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Xui.Features.Combat;
 using Xui.Features.Core;
 using Xui.Features.Modules;
 using Xui.Features.Players;
@@ -28,9 +29,10 @@ namespace Xui.Features.Panel
                 _modules = new ModuleRegistry(context.Networking, context.Routines, context.Log.For("Modules"));
                 var access = new CoreAccess(context.CommandRules, context.Access, context.Players);
                 Access = access;
-                Runner = new CoreRunner(context.Console, access, context.Log.For("Run"));
-                _server = new PanelServer(new CorePages(context.Players, context.Access, access), Runner, context);
+                Runner = new CoreRunner(access, context);
+                _server = new PanelServer(new CorePages(context, access), Runner, context);
                 AddMoves(context, access, Runner);
+                AddCombat(context, access);
                 context.AdminWords.Add(new MenuWord(_server));
             }
             else
@@ -47,8 +49,14 @@ namespace Xui.Features.Panel
         {
             var moves = new PlayerMoves(context, access);
             runner.Running += moves.NoteTeleport;
-            context.AdminWords.Add(new MoveWord(PlayerMoves.ToRegimentWord, moves.ToRegiment));
-            context.AdminWords.Add(new MoveWord(PlayerMoves.ReturnWord, moves.Return));
+            context.AdminWords.Add(new MoveWord(PlayerMoves.ToRegimentWord, moves.ToRegiment, context.Replies));
+            context.AdminWords.Add(new MoveWord(PlayerMoves.ReturnWord, moves.Return, context.Replies));
+        }
+
+        private static void AddCombat(ModContext context, CoreAccess access)
+        {
+            var strikes = new Strikes(context, access);
+            foreach (string word in new[] { CombatOrders.StrikeWord, CombatOrders.ExplodeWord, CombatOrders.HitWord }) context.AdminWords.Add(new CombatWord(word, strikes.Run, context.Replies));
         }
 
         // Null on a client.

@@ -31,22 +31,21 @@ namespace Xui.Features.Access
             return valid;
         }
 
-        public void Execute(int playerId, string[] parameters)
+        public bool Execute(int playerId, string[] parameters)
         {
+            bool done;
+            string reply;
             if (IsVerb(parameters, "file"))
             {
                 string path = string.Join(" ", parameters, 1, parameters.Length - 1);
-                _replies.Send(playerId, _list.TrySetPath(path, out string error) ? $"The admins file is {path}." : error);
-                return;
+                done = _list.TrySetPath(path, out string error);
+                reply = done ? $"The admins file is {path}." : error;
             }
+            else if (_players.Find(int.Parse(parameters[1])) is Player player) done = _list.TryAdd(playerId, player, out reply);
+            else (done, reply) = (false, $"Nobody on the server has player id {parameters[1]}.");
 
-            int targetId = int.Parse(parameters[1]);
-            if (_players.Find(targetId) is not Player player) _replies.Send(playerId, $"Nobody on the server has player id {targetId}.");
-            else
-            {
-                _list.TryAdd(playerId, player, out string reply);
-                _replies.Send(playerId, reply);
-            }
+            _replies.Send(playerId, reply);
+            return done;
         }
 
         private static bool IsVerb(string[] parameters, string verb) => parameters.Length > 0 && parameters[0].Equals(verb, StringComparison.OrdinalIgnoreCase);

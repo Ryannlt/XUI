@@ -56,6 +56,7 @@ namespace Xui.Features.Bans
             if (playerId >= 0) Follow(playerId);
         }
 
+        // A player who joins before bans.cfg is read is caught by the next check instead.
         private void OnJoined(Player player)
         {
             _applied.Remove(player.PlayerId);
@@ -70,10 +71,14 @@ namespace Xui.Features.Bans
         private IEnumerator KickLater(Player player)
         {
             yield return Routines.Wait(KickDelaySeconds);
-            if (_players.Find(player.PlayerId) is not Player still || still.BackendId != player.BackendId) yield break;
+            if (_players.Find(player.PlayerId) is Player still && still.BackendId == player.BackendId) KickIfBanned(still);
+        }
 
+        private bool KickIfBanned(Player player)
+        {
             Sanction ban = _store.Book.ActiveBan(player.BackendId, _clock.UtcNow);
             if (ban != null) Run($"serverAdmin kick {player.PlayerId} {BanMessages.Banned(ban, _store.Book.Rules)}");
+            return ban != null;
         }
 
         private IEnumerator CheckEvery()
@@ -85,11 +90,12 @@ namespace Xui.Features.Bans
             }
         }
 
+        // Also kicks anyone a ban missed: a join before bans.cfg was read, or a kick the game refused for the admin who gave the ban.
         private void FollowEveryone()
         {
-            foreach (IPlayer player in _players.All)
+            foreach (IPlayer player in new List<IPlayer>(_players.All))
             {
-                if (player is Player) Follow(player.PlayerId);
+                if (player is Player human && !KickIfBanned(human)) Follow(human.PlayerId);
             }
         }
 

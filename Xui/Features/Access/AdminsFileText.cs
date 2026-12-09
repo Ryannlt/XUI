@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Xui.Features.Access
 {
@@ -7,16 +8,18 @@ namespace Xui.Features.Access
     {
         private const char Comment = '#';
 
-        public static bool Lists(string text, ulong steamId)
+        public static bool Lists(string text, ulong steamId) => SteamIds(text).Contains(steamId);
+
+        public static List<ulong> SteamIds(string text)
         {
-            string id = steamId.ToString();
+            var ids = new List<ulong>();
             foreach (string raw in (text ?? string.Empty).Split('\n'))
             {
                 int comment = raw.IndexOf(Comment);
                 string line = (comment < 0 ? raw : raw.Substring(0, comment)).Trim();
-                if (line == id) return true;
+                if (ulong.TryParse(line, out ulong id)) ids.Add(id);
             }
-            return false;
+            return ids;
         }
 
         // Keeps the file's own line ending, and never joins the new line onto a last line that has none.

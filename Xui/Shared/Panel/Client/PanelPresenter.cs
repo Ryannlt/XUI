@@ -38,6 +38,7 @@ namespace Xui.Shared.Panel.Client
 
         // The Favorites pill's group number, kept apart from the page's own groups.
         public const int FavoritesGroup = -2;
+        public const int NoGroup = -1;
         private const string CommandSeparator = ";";
 
         private readonly IPanelChannel _channel;
@@ -131,8 +132,8 @@ namespace Xui.Shared.Panel.Client
             return tab?.PageAt(PageIndex(tab));
         }
 
-        // Favorites start open once something is pinned, else the first group.
-        public int OpenGroup() => _groupOf.TryGetValue(PageKey(), out int group) ? group : HasFavorites(CurrentPage()) && Favorites.Count > 0 ? FavoritesGroup : 0;
+        // Every group starts folded (Ryan, 2026-12-09), except the only group of a page that has one.
+        public int OpenGroup() => _groupOf.TryGetValue(PageKey(), out int group) ? group : CurrentPage()?.Groups.Count == 1 ? 0 : NoGroup;
 
         // Pins for one tab's top-level entries, by label; null where no tab has them.
         public IFavorites Favorites { get; private set; }
@@ -199,7 +200,7 @@ namespace Xui.Shared.Panel.Client
 
         public void ToggleGroup(int group)
         {
-            _groupOf[PageKey()] = OpenGroup() == group ? -1 : group;
+            _groupOf[PageKey()] = OpenGroup() == group ? NoGroup : group;
             PickedKey = string.Empty;
             Raise();
         }

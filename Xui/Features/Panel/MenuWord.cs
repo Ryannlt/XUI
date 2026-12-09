@@ -25,6 +25,10 @@ namespace Xui.Features.Panel
             return valid;
         }
 
-        public void Execute(int playerId, string[] parameters) => _server.SendPages(playerId);
+        public bool Execute(int playerId, string[] parameters)
+        {
+            _server.SendPages(playerId);
+            return true;
+        }
     }
 }

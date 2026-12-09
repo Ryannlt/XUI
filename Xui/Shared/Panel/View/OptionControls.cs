@@ -59,17 +59,20 @@ namespace Xui.Shared.Panel.View
             }
         }
 
+        // A number with no max is typed, for values a slider can't cover such as coordinates, ids and ports.
         private void Number(OptionContext ctx)
         {
             NumberRange range = RangeOf(ctx.Option);
-            if (range.IsWhole && range.Max - range.Min <= SmallCountSpan) Stepper(ctx, NumberBox(ctx, range), (now, step) => range.Text(Parse(now, Parse(ctx.Option.SettingValue, range.Min)) + step * range.Step));
+            if (ctx.Option.Max == null) NumberBox(ctx, range);
+            else if (ctx.Option.Typed) SliderWithBox(ctx, range);
+            else if (range.IsWhole && range.Max - range.Min <= SmallCountSpan) Stepper(ctx, NumberBox(ctx, range), (now, step) => range.Text(Parse(now, Parse(ctx.Option.SettingValue, range.Min)) + step * range.Step));
             else SliderFor(ctx, range);
         }
 
         private TMP_InputField NumberBox(OptionContext ctx, NumberRange range)
         {
             string hint = ctx.Option.SettingValue.Length > 0 ? ctx.Option.SettingValue : ctx.Option.DefaultLabel;
-            TMP_InputField box = CenteredBox(ctx, hint, text => _presenter.SetValue(ctx.Entry, ctx.Option, Clamp(text, range)));
+            TMP_InputField box = CenteredBox(ctx, hint, text => _presenter.SetValue(ctx.Entry, ctx.Option, Typed(text, ctx.Option, range)));
             box.contentType = TMP_InputField.ContentType.DecimalNumber;
             return box;
         }
@@ -112,6 +115,25 @@ namespace Xui.Shared.Panel.View
             Button minus = _w.Step(ctx.Control, "-", () => Nudge(-1));
             minus.transform.SetSiblingIndex(box.transform.GetSiblingIndex());
             _w.Step(ctx.Control, "+", () => Nudge(1));
+        }
+
+        private void SliderWithBox(OptionContext ctx, NumberRange range)
+        {
+            float start = (float)Parse(_presenter.ValueOf(ctx.Entry, ctx.Option), Parse(ctx.Option.SettingValue, range.Min));
+            TMP_InputField box = null;
+            Slider slider = _w.PlainSlider(ctx.Control, new SliderSpec(range, start, null, slid =>
+            {
+                box?.SetTextWithoutNotify(range.Text(slid));
+                _presenter.SetValue(ctx.Entry, ctx.Option, range.Text(slid));
+            }));
+            string hint = ctx.Option.SettingValue.Length > 0 ? ctx.Option.SettingValue : ctx.Option.DefaultLabel;
+            box = CenteredBox(ctx, hint, text =>
+            {
+                string value = Typed(text, ctx.Option, range);
+                _presenter.SetValue(ctx.Entry, ctx.Option, value);
+                if (value.Length > 0) slider.SetValueWithoutNotify((float)Parse(value, range.Min));
+            });
+            box.contentType = TMP_InputField.ContentType.DecimalNumber;
         }
 
         // Left alone, the bubble names the value the rc would use anyway: "12 default".
@@ -247,6 +269,13 @@ namespace Xui.Shared.Panel.View
             double min = option.Min ?? 0, max = option.Max ?? min + Whole;
             double step = option.Step is > 0 ? option.Step.Value : max - min <= DecimalSpan ? Tenth : Whole;
             return new NumberRange(min, max, option.HardMax ?? max, step);
+        }
+
+        // An emptied box falls back to the option's default, so a positional number never drops out and shifts the next one into its place.
+        private static string Typed(string text, PanelOption option, NumberRange range)
+        {
+            string value = Clamp(text, range);
+            return value.Length == 0 ? option.Value : value;
         }
 
         private static string Clamp(string text, NumberRange range)

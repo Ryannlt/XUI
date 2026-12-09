@@ -155,6 +155,7 @@ namespace Xui.Features.Maps
             { "ArmyDeathmatch", new(new[] { "British", "French", "Prussian", "Russian", "Italian", "Austrian", "Allied", "Central", "ARBritish", "ARAmerican" }, new string[] {  }) },
             { "ArmySiege", new(new[] { "British", "French", "Prussian", "Russian", "Italian", "Austrian", "Allied", "Central", "ARBritish", "ARAmerican" }, new string[] {  }) },
             { "CoastalSiege", new(new[] { "British", "French" }, new string[] { "Privateer", "Spanish" }) },
+            { "Custom", new(new[] { "British", "French", "Prussian", "Russian", "Italian", "Austrian", "Allied", "Central", "ARBritish", "ARAmerican" }, new string[] {  }) },
             { "Invasion", new(new[] { "British", "French", "Prussian", "Russian", "Italian", "Austrian", "Allied", "Central", "ARBritish", "ARAmerican" }, new string[] {  }) },
             { "MeleeArena", new(new[] { "British", "French", "Prussian", "Russian", "Italian", "Austrian", "Allied", "Central", "ARBritish", "ARAmerican" }, new string[] {  }) },
             { "NavalAssault", new(new[] { "British", "French", "Privateer", "Spanish" }, new string[] {  }) },

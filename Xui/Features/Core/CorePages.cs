@@ -17,14 +17,16 @@ namespace Xui.Features.Core
         private readonly AccessGate _gate;
         private readonly CoreAccess _access;
         private readonly PanelPage _commands;
+        private readonly RoundChoices _choices;
         private readonly Dictionary<string, EntryCover> _covers = new();
 
-        public CorePages(PlayerRegistry players, AccessGate gate, CoreAccess access)
+        public CorePages(ModContext context, CoreAccess access)
         {
-            _players = players;
-            _gate = gate;
+            _players = context.Players;
+            _gate = context.Access;
             _access = access;
-            PlayersTab = new PlayersPages(players, access);
+            _choices = new RoundChoices(context.Round, context.Players);
+            PlayersTab = new PlayersPages(context.Players, access);
             PanelCodec.TryRead(CommandsCatalog.PageJson, out _commands);
             foreach (EntryCover cover in CommandsCatalog.Covers()) _covers[Key(cover.Category, cover.Label)] = cover;
         }
@@ -34,6 +36,7 @@ namespace Xui.Features.Core
         // A list, not an iterator: a yield in an IEnumerable method fails the build's code security scan.
         public List<PanelPage> For(int playerId)
         {
+            _choices.Apply(_commands);
             var pages = new List<PanelPage> { _gate.IsAdmin(playerId) ? AllCommands() : CommandsFor(playerId) };
             pages.AddRange(PlayersTab.For(playerId));
             return pages;

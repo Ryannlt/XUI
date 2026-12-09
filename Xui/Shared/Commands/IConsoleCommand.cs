@@ -6,6 +6,7 @@ namespace Xui.Shared.Commands
 
         bool Validate(string[] parameters, out string errorMessage);
 
-        void Execute(int playerId, string[] parameters);
+        // False when the command answered with a refusal, so a panel run shows it as refused; rc ignores it.
+        bool Execute(int playerId, string[] parameters);
     }
 }

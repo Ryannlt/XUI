@@ -15,6 +15,9 @@ namespace Xui.Shared.Storage
 
         // Makes the folder if it is missing; done gets an empty text once the folder takes files, else what went wrong.
         void MakeFolder(string folder, Action<string> done);
+
+        // done gets an empty text once the file is gone, else what went wrong.
+        void Delete(string path, Action<string> done);
     }
 
     // Common code can't name a [ServerOnly] type, so the server part fills this in from its own OnModLoaded, as the HBox docs prescribe.

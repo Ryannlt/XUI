@@ -1,4 +1,5 @@
 using System;
+using Xui.Features.Access;
 using Xui.Features.Core;
 using Xui.Shared.Access;
 using Xui.Shared.Players;
@@ -17,12 +18,14 @@ namespace Xui.Features.Bans
         private readonly CoreAccess _core;
         private readonly AccessGate _gate;
         private readonly PlayerRegistry _players;
+        private readonly ListedAdmins _listed;
 
-        public BanAccess(CoreAccess core, AccessGate gate, PlayerRegistry players)
+        public BanAccess(CoreAccess core, ModContext context, ListedAdmins listed)
         {
             _core = core;
-            _gate = gate;
-            _players = players;
+            _gate = context.Access;
+            _players = context.Players;
+            _listed = listed;
         }
 
         public bool IsSuperadmin(int actorId) => _gate.IsSuperadmin(actorId);
@@ -43,8 +46,11 @@ namespace Xui.Features.Bans
             return IsBelow(actorId, order) ? string.Empty : $"{order.Target.Name} is at or above your rank, so you can't act on them.";
         }
 
-        private bool IsBelow(int actorId, SanctionOrder order) =>
-            order.IsOnline ? _gate.MayTarget(actorId, order.OnlineId) : _gate.Rules.MayTarget(_gate.SubjectOf(actorId), new AccessSubject(false, order.Target.BackendId));
+        private bool IsBelow(int actorId, SanctionOrder order) => order.IsOnline ? _gate.MayTarget(actorId, order.OnlineId) : MayTargetOffline(actorId, order.Target);
+
+        // Someone not on the server is ranked by their group, or as a superadmin when the admin list names them.
+        public bool MayTargetOffline(int actorId, SanctionTarget target) =>
+            _gate.Rules.MayTarget(_gate.SubjectOf(actorId), new AccessSubject(_listed.Lists(target.BackendId, target.SteamId), target.BackendId));
 
         // Warn and kick take no options, so the grant alone decides; ban and mute go by MayGiveLength.
         public bool MayGive(int actorId, string word) => _core.Check(actorId, $"admin {word} {Me} {SampleReason}").IsAllowed;

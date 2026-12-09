@@ -27,17 +27,17 @@ namespace Xui.Features.Bans
         private string _gameListPath;
         private bool _dirty;
 
-        public BansFeature(ModContext context, AccessStore access)
+        public BansFeature(ModContext context, AccessFeature access)
         {
             _context = context;
-            _access = access;
+            _access = access.Store;
             if (!context.IsServer)
             {
                 _presenter = ClientView(context);
                 return;
             }
 
-            _parts = Parts(context);
+            _parts = Parts(context, access.Listed);
             _enforcer = new BanEnforcer(_parts);
             _pages = new BansPages(_parts);
             context.Panel.AddPages(_pages);
@@ -70,13 +70,13 @@ namespace Xui.Features.Bans
             return presenter;
         }
 
-        private static BansParts Parts(ModContext context)
+        private static BansParts Parts(ModContext context, ListedAdmins listed)
         {
             ModLog log = context.Log.For("Bans");
             var store = new BanStore(AccessFeature.SettingsStore(context, log), log);
             var parts = new BansParts
             {
-                Context = context, Store = store, Rights = new BanAccess(context.Panel.Access, context.Access, context.Players),
+                Context = context, Store = store, Rights = new BanAccess(context.Panel.Access, context, listed),
                 GameList = new GameBanList(context, () => store.Book.Rules.GameList, log), Recent = new RecentPlayers(context.Players, context.Clock),
             };
             parts.Recorder = new Recorder(parts);
@@ -101,7 +101,7 @@ namespace Xui.Features.Bans
             Add("record <id|ags>", commands.Record);
         }
 
-        private void Add(string usage, Func<int, string[], string> run) => _context.AdminWords.Add(new HandlerWord(usage, run, _context.Replies));
+        private void Add(string usage, Func<int, string[], WordReply> run) => _context.AdminWords.Add(new HandlerWord(usage, run, _context.Replies));
 
         private void Subscribe()
         {

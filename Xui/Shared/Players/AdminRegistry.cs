@@ -22,9 +22,12 @@ namespace Xui.Shared.Players
 
         public void Dispose() => _players.IdFreed -= OnIdFreed;
 
+        // A player found on the admin list, at their join or once the panel adds them.
+        public event Action<int> Listed;
+
         public void OnPlayerJoined(int playerId, bool isServerAdmin)
         {
-            if (isServerAdmin) Grant(_listed, playerId, "on the admin list");
+            if (isServerAdmin) List(playerId, "on the admin list");
         }
 
         // A non-admin's rc command never reaches the server, so any rc command is proof, as is a login.
@@ -32,12 +35,18 @@ namespace Xui.Shared.Players
         public void OnAdminProof(int playerId) => Grant(_loggedIn, playerId, "logged in with rc");
 
         // Written into the server's admins file from the panel, which the game itself only reads at the next join.
-        public void OnAddedToList(int playerId) => Grant(_listed, playerId, "added to the admin list");
+        public void OnAddedToList(int playerId) => List(playerId, "added to the admin list");
 
         // Either kind: may run any rc and sees what admins see.
         public bool IsAdmin(int playerId) => _listed.Contains(playerId) || _loggedIn.Contains(playerId);
 
         public bool IsSuperadmin(int playerId) => _listed.Contains(playerId);
+
+        private void List(int playerId, string why)
+        {
+            Grant(_listed, playerId, why);
+            Listed?.Invoke(playerId);
+        }
 
         private void Grant(HashSet<int> set, int playerId, string why)
         {

@@ -250,8 +250,16 @@ namespace Xui.Shared.Panel.View
         private void DrawWire()
         {
             _wire.text = _presenter.WireText;
-            _wire.color = _presenter.Wire == WireState.Refused ? Palette.Accent : _presenter.Wire == WireState.Idle ? Palette.Faint : Palette.Ok;
+            _wire.color = WireColor(_presenter.Wire);
         }
+
+        private static Color WireColor(WireState state) => state switch
+        {
+            WireState.Ok => Palette.Ok,
+            WireState.Refused => Palette.Accent,
+            WireState.Sent => Palette.Dim,
+            _ => Palette.Faint,
+        };
 
         private void EnsureBuilt()
         {

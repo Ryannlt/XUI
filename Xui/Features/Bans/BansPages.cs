@@ -139,8 +139,7 @@ namespace Xui.Features.Bans
             }
             foreach (SanctionTarget left in _recent.Left())
             {
-                bool above = !_gate.Rules.MayTarget(_gate.SubjectOf(viewerId), new AccessSubject(false, left.BackendId));
-                players.Add(new FormPlayer { BackendId = left.BackendId, Name = left.Name, Above = above });
+                players.Add(new FormPlayer { BackendId = left.BackendId, Name = left.Name, Above = !_access.MayTargetOffline(viewerId, left) });
             }
         }
 

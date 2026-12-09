@@ -111,7 +111,7 @@ namespace Xui.Features.Maps
             foreach (string missing in read.Config.MissingImports) _log.Warning($"The config imports {missing}, which XUI couldn't read, so the list may be short.");
             foreach (MapRotation rotation in read.Config.Rotations)
             {
-                if (MapNames.Resolve(rotation.Map).Length == 0) _log.Warning($"Rotation {rotation.Number} names a map the game doesn't know: {rotation.Map}.");
+                if (MapNames.Resolve(rotation.Map).Length == 0) _log.Warning($"Rotation {rotation.Number} names a map this server can't load: {rotation.Map}.");
             }
         }
 

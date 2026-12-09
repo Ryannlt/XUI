@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Xui.Shared.Commands;
 using Xui.Shared.Game;
 using Xui.Shared.Players;
 
@@ -37,63 +38,63 @@ namespace Xui.Features.Bans
             _clock = parts.Context.Clock;
         }
 
-        public string Warn(int actorId, string[] words) => Give(actorId, words, OrderKind.Warn);
+        public WordReply Warn(int actorId, string[] words) => Give(actorId, words, OrderKind.Warn);
 
-        public string Kick(int actorId, string[] words) => Give(actorId, words, OrderKind.Kick);
+        public WordReply Kick(int actorId, string[] words) => Give(actorId, words, OrderKind.Kick);
 
-        public string Ban(int actorId, string[] words) => Give(actorId, words, OrderKind.Ban);
+        public WordReply Ban(int actorId, string[] words) => Give(actorId, words, OrderKind.Ban);
 
-        public string Mute(int actorId, string[] words) => Give(actorId, words, OrderKind.Mute);
+        public WordReply Mute(int actorId, string[] words) => Give(actorId, words, OrderKind.Mute);
 
-        public string Unban(int actorId, string[] words) => _lifts.Unban(actorId, words[0]);
+        public WordReply Unban(int actorId, string[] words) => _lifts.Unban(actorId, words[0]);
 
-        public string Unmute(int actorId, string[] words)
+        public WordReply Unmute(int actorId, string[] words)
         {
             MuteScope scope = MuteScope.Both;
-            if (words.Length > OptionWord && !BanText.TryScope(words[OptionWord], out scope)) return "Give chat, voice or both.";
+            if (words.Length > OptionWord && !BanText.TryScope(words[OptionWord], out scope)) return WordReply.Refused("Give chat, voice or both.");
 
             return _lifts.Unmute(actorId, words[0], scope);
         }
 
-        public string Unwarn(int actorId, string[] words) =>
-            words.Length > OptionWord && int.TryParse(words[OptionWord], out int number) ? _lifts.Unwarn(actorId, words[0], number) : "Give which warning, 1 for the oldest.";
+        public WordReply Unwarn(int actorId, string[] words) =>
+            words.Length > OptionWord && int.TryParse(words[OptionWord], out int number) ? _lifts.Unwarn(actorId, words[0], number) : WordReply.Refused("Give which warning, 1 for the oldest.");
 
         // rc admin bans lists what is in force; rc admin bans set <rule> <value> changes a rule, superadmins only.
-        public string Bans(int actorId, string[] words)
+        public WordReply Bans(int actorId, string[] words)
         {
             if (words.Length > 0 && string.Equals(words[0], "set", StringComparison.OrdinalIgnoreCase)) return SetRule(actorId, words);
-            if (!_access.MayView(actorId)) return "Your group can't see the bans.";
+            if (!_access.MayView(actorId)) return WordReply.Refused("Your group can't see the bans.");
 
-            return BansText();
+            return WordReply.Done(BansText());
         }
 
-        public string Record(int actorId, string[] words)
+        public WordReply Record(int actorId, string[] words)
         {
-            if (!_access.MaySeeRecord(actorId)) return "Your group can't see the record.";
+            if (!_access.MaySeeRecord(actorId)) return WordReply.Refused("Your group can't see the record.");
             var order = new SanctionOrder();
             string error = Resolve(words[0], order);
-            if (error.Length > 0) return error;
+            if (error.Length > 0) return WordReply.Refused(error);
 
             SanctionTarget target = order.Target;
             List<RecordEntry> entries = _store.Record.Of(target.BackendId);
-            if (entries.Count == 0) return $"Nothing on record for {target.Name}.";
+            if (entries.Count == 0) return WordReply.Done($"Nothing on record for {target.Name}.");
 
             var text = new StringBuilder($"{target.Name}, last {Math.Min(RecordLines, entries.Count)} of {entries.Count}:");
             for (int i = Math.Max(0, entries.Count - RecordLines); i < entries.Count; i++) text.Append('\n').Append(Line(entries[i]));
-            return text.ToString();
+            return WordReply.Done(text.ToString());
         }
 
-        private string Give(int actorId, string[] words, OrderKind kind)
+        private WordReply Give(int actorId, string[] words, OrderKind kind)
         {
             var order = new SanctionOrder { Kind = kind };
             string error = Resolve(words[0], order);
-            if (error.Length > 0) return error;
+            if (error.Length > 0) return WordReply.Refused(error);
 
             int first = FirstReasonWord(kind);
-            if (words.Length <= first) return "Give a reason. The player sees it.";
+            if (words.Length <= first) return WordReply.Refused("Give a reason. The player sees it.");
 
             order.Reason = string.Join(" ", words, first, words.Length - first);
-            return TryOptions(order, words, out error) ? _sanctions.Give(actorId, order) : error;
+            return TryOptions(order, words, out error) ? _sanctions.Give(actorId, order) : WordReply.Refused(error);
         }
 
         // The reason comes after the target and the kind's options.
@@ -143,18 +144,18 @@ namespace Xui.Features.Bans
             return seen == null ? null : new SanctionTarget { BackendId = seen.TargetId, Name = seen.TargetName };
         }
 
-        private string SetRule(int actorId, string[] words)
+        private WordReply SetRule(int actorId, string[] words)
         {
-            if (!_access.IsSuperadmin(actorId)) return "Only superadmins change the ban rules.";
-            if (words.Length <= RuleNameWord) return $"Usage: rc admin bans set <{string.Join("|", RuleLines.Names)}> <value>";
-            if (!_store.IsLoaded) return Sanctions.NotLoaded;
+            if (!_access.IsSuperadmin(actorId)) return WordReply.Refused("Only superadmins change the ban rules.");
+            if (words.Length <= RuleNameWord) return WordReply.Refused($"Usage: rc admin bans set <{string.Join("|", RuleLines.Names)}> <value>");
+            if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
 
             string value = words.Length > RuleValueWord ? string.Join(" ", words, RuleValueWord, words.Length - RuleValueWord) : string.Empty;
             string error = RuleLines.Set(_store.Book.Rules, words[RuleNameWord], value);
-            if (error.Length > 0) return error;
+            if (error.Length > 0) return WordReply.Refused(error);
 
             _store.SaveBans();
-            return $"Rule {words[RuleNameWord]} set.";
+            return WordReply.Done($"Rule {words[RuleNameWord]} set.");
         }
 
         private string BansText()

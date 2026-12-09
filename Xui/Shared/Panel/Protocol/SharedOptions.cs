@@ -39,7 +39,7 @@ namespace Xui.Shared.Panel.Protocol
             Value = value, Min = definition.Min, Max = definition.Max, HardMax = definition.HardMax, Step = definition.Step,
             Values = new List<PanelChoice>(definition.Values), Setting = definition.Setting, SettingValue = definition.SettingValue,
             DefaultLabel = definition.DefaultLabel, Placeholder = definition.Placeholder, Positional = definition.Positional,
-            Word = definition.Word, Optional = definition.Optional, Free = definition.Free, Stepper = definition.Stepper,
+            Word = definition.Word, Optional = definition.Optional, Free = definition.Free, Stepper = definition.Stepper, Typed = definition.Typed,
             When = new Dictionary<string, List<string>>(definition.When), HereValue = definition.HereValue,
         };
 

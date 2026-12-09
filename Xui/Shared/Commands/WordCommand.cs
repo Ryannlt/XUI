@@ -28,6 +28,6 @@ namespace Xui.Shared.Commands
         public bool ChecksAccess(string[] parameters) =>
             parameters.Length > 0 && _words.TryGetValue(parameters[0], out IConsoleCommand word) && word is ISelfCheckedCommand self && self.ChecksAccess(parameters[1..]);
 
-        public void Execute(int playerId, string[] parameters) => _words[parameters[0]].Execute(playerId, parameters[1..]);
+        public bool Execute(int playerId, string[] parameters) => _words[parameters[0]].Execute(playerId, parameters[1..]);
     }
 }

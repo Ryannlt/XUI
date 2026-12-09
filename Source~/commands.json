@@ -5,23 +5,89 @@
  "empty": "No commands you may run on this server.",
  "categories": [
   "Players",
+  "Weapons",
   "Teleport",
+  "Fun",
   "Chat",
-  "Bans",
-  "Logs",
   "Round",
-  "Maps",
   "World",
   "Bots",
-  "Bot control",
   "Ships",
-  "Vehicles",
+  "Horses",
   "Server",
+  "Bans",
+  "Logs",
+  "Maps",
   "Other"
  ],
  "skip": {
   "carbonPlayers teleportToPlayer": "Declared, but the game doesn't handle it.",
-  "carbonPlayers meleeAttack": "Declared, but the game doesn't handle it."
+  "carbonPlayers meleeAttack": "Declared, but the game doesn't handle it.",
+  "bypassNetworkLOD": "A network debugging switch for one player.",
+  "dynamicSpawnSections add": "Does nothing in this build.",
+  "forceproxyupdaterate": "Does nothing in this build.",
+  "colviz loadAndGather": "A developer tool, switched off in this build.",
+  "colviz filterAndOrder": "A developer tool, switched off in this build.",
+  "cls": "Clears the server's window; nothing changes in the panel.",
+  "help": "The panel describes every command itself.",
+  "serverAdmin adminLog": "Writes a line into the game's admin log; XUI's Logs tab keeps its own.",
+  "objectlist": "Lists object ids and positions for the bot and damage commands XUI dropped.",
+  "centerScreenRankNotification": "Plays a fake rank-up banner with made-up values.",
+  "spawnXpBar set": "Fakes the spawn menu's XP bar with made-up values.",
+  "spawnXpBar clear": "Fakes the spawn menu's XP bar with made-up values.",
+  "carbonPlayers devMode": "Low level bot control for AI development.",
+  "carbonPlayers forceInputAxis": "Low level bot control for AI development.",
+  "carbonPlayers forceInputRotation": "Low level bot control for AI development.",
+  "carbonPlayers autoWeaponSwitchToggle": "Low level bot control for AI development.",
+  "carbonPlayers setRunning": "Low level bot control for AI development.",
+  "carbonPlayers inputAxis": "Low level bot control for AI development.",
+  "carbonPlayers inputRotation": "Low level bot control for AI development.",
+  "carbonPlayers pitch": "Low level bot control for AI development.",
+  "carbonPlayers yaw": "Low level bot control for AI development.",
+  "carbonPlayers combinedInput": "Low level bot control for AI development.",
+  "carbonPlayers pickupWeapon": "Low level bot control for AI development.",
+  "carbonPlayers dropWeapon": "Low level bot control for AI development.",
+  "carbonPlayers dropAllWeapons": "Low level bot control for AI development.",
+  "carbonPlayers equipCarryableItem": "Low level bot control for AI development.",
+  "carbonPlayers startHealing": "Low level bot control for AI development.",
+  "carbonPlayers stopHealing": "Low level bot control for AI development.",
+  "carbonPlayers instrumentPlay": "Low level bot control for AI development.",
+  "carbonPlayers instrumentStop": "Low level bot control for AI development.",
+  "carbonPlayers interactableObject": "Low level bot control for AI development.",
+  "carbonPlayers interactableObjectUpdateCannon": "Low level bot control for AI development.",
+  "carbonPlayers interactableObjectUpdateMG": "Low level bot control for AI development.",
+  "carbonPlayers interactableObjectUpdateMovingCannon": "Low level bot control for AI development.",
+  "carbonPlayers interactableObjectUpdateMovingLadder": "Low level bot control for AI development.",
+  "carbonPlayers interactableObjectUpdateMovingRocket": "Low level bot control for AI development.",
+  "carbonPlayers mountVehicle": "Low level bot control for AI development.",
+  "carbonPlayers dismountVehicle": "Low level bot control for AI development.",
+  "carbonPlayers highCommandOrder": "Low level bot control for AI development.",
+  "carbonPlayers sapperChangeMode": "Low level bot control for AI development.",
+  "carbonPlayers sapperBuildItem": "Low level bot control for AI development.",
+  "vehiclesManager forceInputAxis": "Input forcing for horse AI development.",
+  "vehiclesManager forceCappedSpeed": "Input forcing for horse AI development.",
+  "vehiclesManager forceRandomInputAxis": "Input forcing for horse AI development.",
+  "vehiclesManager inputAxis": "Input forcing for horse AI development.",
+  "vehiclesManager cappedSpeed": "Input forcing for horse AI development.",
+  "vehiclesManager forcedRandomInputAxisIntervalX": "Input forcing for horse AI development.",
+  "vehiclesManager forcedRandomInputAxisIntervalY": "Input forcing for horse AI development.",
+  "vehiclesManager jumpAction": "Input forcing for horse AI development.",
+  "vehiclesManager rearAction": "Input forcing for horse AI development.",
+  "collision setPlayer": "64 layer hex masks per player, meant for mods.",
+  "collision clearPlayer": "Only undoes collision setPlayer, which XUI dropped.",
+  "combat damage": "Horses, objects and ship parts need an id read from a console list first; Damage player stays.",
+  "combat damagevehicle": "Needs a horse id read from a console list first.",
+  "combat damageobject": "Needs an object id read from a console list first.",
+  "combat damageship": "Needs a ship part id read from a console list first.",
+  "combat help": "Declared, but the game doesn't handle it.",
+  "modRules status": "Prints the rules the loaded mods set, a mod author tool.",
+  "forceLoudVoiceChat <playerId|all>": "The game's list names the arguments as words; Loudhailer voice covers the command.",
+  "forceLoudVoiceChat [true|false]": "The game's list names the arguments as words; Loudhailer voice covers the command.",
+  "combat launch": "The game refuses it for anyone not logged in with rc; XUI's own strike, explode and hit replace it.",
+  "combat explode": "The game refuses it for anyone not logged in with rc; XUI's own strike, explode and hit replace it.",
+  "combat damageplayer": "The game refuses it for anyone not logged in with rc; XUI's own strike, explode and hit replace it.",
+  "vehiclesDespawn": "Needs a horse id nobody can see in game.",
+  "vehiclesManager listVehicles": "Only lists ids for Remove horses, which XUI dropped."
  },
  "labels": {
   "ChampsdAmbre": "Champs d'Ambre",
@@ -767,6 +833,131 @@
    "1w",
    "30d",
    "perm"
+  ],
+  "Ammo": [
+   "CannonBall",
+   "ChainShot",
+   "Lantern",
+   "RocketCarcass",
+   "CaseRockets",
+   "RocketShell",
+   "SmallRocketShell",
+   "Frontlines_MillsGrenadeMKII",
+   "Frontlines_Stielhandgranate_1916",
+   "Frontlines_Frontlines_No37_MKI",
+   "Frontlines_HandNebelBombe",
+   "MachineGunAmmo",
+   "HowitzerHEShell",
+   "HowitzerSmokeShell",
+   "HeavyMortarHEShell",
+   "HeavyMortarSmokeShell",
+   "FestiveRocket",
+   "TurretHEShell",
+   "ShrapnelShot",
+   "SmallCannonBall",
+   "MortarCannonBall",
+   "Frontlines_3InchDeckGunShell",
+   "Frontlines_CoastGunHEShell",
+   "Grenade_Grenadier",
+   "Satchel_Carpenter",
+   "Ship_24Pounder_Cannonball",
+   "Ship_18Pounder_Cannonball",
+   "Ship_9Pounder_Cannonball",
+   "Ship_4Pounder_Cannonball",
+   "Ship_Carronade_Cannonball",
+   "Ship_Swivel_Cannonball",
+   "Ship_RocketLauncher_Rocket",
+   "FestiveRocket_AREV"
+  ],
+  "Explosions": [
+   "Small",
+   "Medium",
+   "Large",
+   "Cannon_Impact",
+   "Case_Rocket_Impact",
+   "Shell_Rocket_Impact",
+   "Small_Shell_Rocket_Impact",
+   "Lantern_Impact",
+   "Explosive_Barrel",
+   "Festive_Rocket",
+   "Mortar_Impact",
+   "Howitzer_Impact",
+   "Shrapnel_Impact",
+   "Small_Cannonball_Impact",
+   "Slow_Shrapnel_Impact",
+   "Frontlines_Grenade_Impact",
+   "Frontlines_Howitzer_Impact",
+   "Frontlines_Mortar_Impact",
+   "Frontlines_Smoke_Grenade",
+   "Frontlines_TNT",
+   "Frontlines_Howitzer_Smoke",
+   "Frontlines_Mortar_Smoke",
+   "Frontlines_Ship_Turret_Impact",
+   "Christmas_Confetti_Explosion",
+   "Frontlines_3Inch_Gun_Impact",
+   "Frontlines_Coast_Gun_Impact",
+   "Loaded_Cannon_Destruction",
+   "Grenade_Grenadier",
+   "Satchel_Carpenter",
+   "Festive_Rocket_AREV",
+   "Ship_24Pounder_Cannonball_Impact",
+   "Ship_18Pounder_Cannonball_Impact",
+   "Ship_9Pounder_Cannonball_Impact",
+   "Ship_Carronade_Cannonball_Impact"
+  ],
+  "DamageTypes": [
+   "Firearm",
+   "Melee",
+   "Kick",
+   "Explosion",
+   "ProjectileHit",
+   "ProjectileSplash",
+   "Fall",
+   "Drowning",
+   "Environment",
+   "Trample"
+  ],
+  "RoundEndReasons": [
+   "NotEnoughPlayers",
+   "FactionShipsEliminated",
+   "FactionLostAllCrewReinforcements",
+   "FactionHasMoreRemainingCrewReinforcements",
+   "FactionTroopsEliminated",
+   "FactionHasMoreSurvivingTroops",
+   "FactionLostAllSpawnPoints",
+   "FactionLostMajorSpawnPoints",
+   "FactionHasMoreShips",
+   "FactionHasMoreKills",
+   "FactionCapturedAllCapturePoints",
+   "FactionReachedMaxTickets",
+   "FactionHasMoreTickets",
+   "FactionHasMoreRounds",
+   "FactionHasTouchedGameObjectiveObject",
+   "FactionHasCapturedGameObjectiveObject"
+  ],
+  "Launchers": [
+   "BroadsideCannon",
+   "CarronadeCannon",
+   "SwivelCannon",
+   "CoastalCannon",
+   "Cannon24Pounder",
+   "MortarCannon",
+   "FieldHowitzer",
+   "Cannon4Pounder",
+   "FieldCannon9Pounder",
+   "Cannon4PounderWheelCarriage",
+   "Carronade_RotatingCannonCarriage",
+   "RocketArtillery",
+   "BroadsideCannon_Small",
+   "FestiveRocketFireworkBox",
+   "Frontlines_MachineGun_Allied",
+   "Frontlines_MachineGun_Central",
+   "Frontlines_Howitzer",
+   "Frontlines_HeavyMortar",
+   "Frontlines_HeavyHowitzer",
+   "Frontlines_ShipTurret",
+   "Frontlines_3InchDeckGun",
+   "Frontlines_CoastGun"
   ]
  },
  "entries": [
@@ -878,12 +1069,14 @@
     {
      "name": "amount",
      "label": "Damage",
-     "description": "Health to take, out of 100.",
+     "description": "Health to take. A negative amount heals.",
      "type": "number",
-     "min": 0,
-     "max": 100,
+     "min": -200,
+     "value": 10,
+     "hardMax": 100000,
      "step": 1,
-     "value": 10
+     "max": 500,
+     "typed": true
     },
     {
      "name": "reason",
@@ -931,8 +1124,8 @@
    "safeOutput": true,
    "label": "Set health",
    "meta": "serverAdmin",
-   "help": "Sets a player's health.",
-   "template": "serverAdmin setHealth {player} {health}",
+   "help": "Sets a player's health, with a reason they see.",
+   "template": "serverAdmin setHealth {player} {health} {reason}",
    "run": "Set",
    "options": [
     {
@@ -944,12 +1137,21 @@
     {
      "name": "health",
      "label": "Health",
-     "description": "The new health, out of 100.",
+     "description": "The new health. It may go above 100.",
      "type": "number",
      "min": 1,
-     "max": 100,
+     "value": 100,
+     "hardMax": 100000,
      "step": 1,
-     "value": 100
+     "max": 500,
+     "typed": true
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player. Optional.",
+     "type": "text",
+     "placeholder": "Optional"
     }
    ]
   },
@@ -1071,30 +1273,7 @@
   {
    "category": "Players",
    "covers": [
-    "bypassNetworkLOD"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Full network updates",
-   "meta": "bypassNetworkLOD",
-   "help": "Toggles whether a spawned player gets every other player's updates at full rate, whatever the distance. Admins only: it can never be given to a group.",
-   "template": "bypassNetworkLOD {player}",
-   "run": "Toggle",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Whose updates to toggle.",
-     "type": "player"
-    }
-   ]
-  },
-  {
-   "category": "Players",
-   "covers": [
     "collision global",
-    "collision setPlayer",
-    "collision clearPlayer",
     "collision status",
     "collision"
    ],
@@ -1102,8 +1281,8 @@
    "safeOutput": true,
    "label": "Player collisions",
    "meta": "collision",
-   "help": "Turns collisions between players on or off for everyone, or sets which of 64 layers one player is in and collides with.",
-   "template": "collision {action} {state} {player} {memberOf} {collidesWith}",
+   "help": "Turns collisions between players on or off for everyone. Show lists the current settings.",
+   "template": "collision {action} {state}",
    "run": "Apply",
    "options": [
     {
@@ -1116,16 +1295,6 @@
        "value": "global",
        "label": "Everyone",
        "description": "Turns player collisions on or off for everyone."
-      },
-      {
-       "value": "setPlayer",
-       "label": "Set one player",
-       "description": "Puts one player in layers and picks the layers they collide with."
-      },
-      {
-       "value": "clearPlayer",
-       "label": "Clear one player",
-       "description": "Puts one player back to the normal collisions."
       },
       {
        "value": "status",
@@ -1154,42 +1323,6 @@
      "when": {
       "action": [
        "global"
-      ]
-     }
-    },
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The player to change.",
-     "type": "player",
-     "when": {
-      "action": [
-       "setPlayer",
-       "clearPlayer"
-      ]
-     }
-    },
-    {
-     "name": "memberOf",
-     "label": "In layers",
-     "description": "Layers the player is in: hex digits (0x optional), all or none.",
-     "type": "text",
-     "placeholder": "all",
-     "when": {
-      "action": [
-       "setPlayer"
-      ]
-     }
-    },
-    {
-     "name": "collidesWith",
-     "label": "Collides with",
-     "description": "Layers the player collides with: hex digits, all or none.",
-     "type": "text",
-     "placeholder": "none",
-     "when": {
-      "action": [
-       "setPlayer"
       ]
      }
     }
@@ -1228,6 +1361,2642 @@
       }
      ],
      "value": "connected"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "category": "Players",
+   "covers": [
+    "carbonPlayers grantScore"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Grant score",
+   "meta": "carbonPlayers",
+   "help": "Gives a player or bot score, with a reason.",
+   "template": "carbonPlayers grantScore {player} {score} {reason}",
+   "run": "Grant",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who gets the score.",
+     "type": "player"
+    },
+    {
+     "name": "score",
+     "label": "Score",
+     "description": "Points to give.",
+     "type": "number",
+     "min": -1000,
+     "hardMax": 100000,
+     "value": 10,
+     "step": 1,
+     "max": 1000,
+     "typed": true
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown with the score. Optional.",
+     "type": "text",
+     "placeholder": "Optional"
+    }
+   ]
+  },
+  {
+   "category": "Players",
+   "covers": [
+    "serverAdmin despawn"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Despawn",
+   "meta": "serverAdmin",
+   "help": "Takes a player off the field and back to the spawn menu, with no death.",
+   "template": "serverAdmin despawn {player}",
+   "run": "Despawn",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to despawn.",
+     "type": "player"
+    }
+   ]
+  },
+  {
+   "category": "Players",
+   "covers": [
+    "spawnAt"
+   ],
+   "delegable": false,
+   "safeOutput": false,
+   "label": "Spawn at",
+   "meta": "spawnAt",
+   "help": "Spawns a player, or everyone, on a player or on you. A living player is respawned there. A player who never spawned needs a class and a faction. Admins only, since it shows where a player is.",
+   "template": "spawnAt {whoGroup} {who} {atGroup} {at} {loadout} {class} {faction}",
+   "run": "Spawn",
+   "options": [
+    {
+     "name": "who",
+     "label": "Who",
+     "description": "Who to spawn.",
+     "type": "target",
+     "groups": [
+      "me",
+      "all"
+     ]
+    },
+    {
+     "name": "at",
+     "label": "Where",
+     "description": "On a player, or on you.",
+     "type": "target",
+     "groups": [
+      "me"
+     ]
+    },
+    {
+     "name": "loadout",
+     "label": "Class",
+     "description": "Their last class and faction, or ones you pick.",
+     "type": "set",
+     "values": [
+      {
+       "value": "",
+       "label": "Their last"
+      },
+      {
+       "value": "0",
+       "label": "Pick"
+      }
+     ],
+     "value": ""
+    },
+    {
+     "name": "class",
+     "label": "Class",
+     "description": "The class to spawn as.",
+     "type": "set",
+     "values": "@list Classes",
+     "value": "ArmyLineInfantry",
+     "when": {
+      "loadout": [
+       "0"
+      ]
+     }
+    },
+    {
+     "name": "faction",
+     "label": "Faction",
+     "description": "The faction to spawn as.",
+     "type": "set",
+     "values": "@list Factions",
+     "value": "British",
+     "when": {
+      "loadout": [
+       "0"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "category": "Players",
+   "covers": [
+    "forceLoudVoiceChat"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Loudhailer voice",
+   "meta": "forceLoudVoiceChat",
+   "help": "Gives a player's voice the loudhailer's sound and range, as if they carried one, or takes it away.",
+   "template": "forceLoudVoiceChat {whoGroup} {who} {state}",
+   "run": "Apply",
+   "options": [
+    {
+     "name": "who",
+     "label": "Who",
+     "description": "Whose voice.",
+     "type": "target",
+     "groups": [
+      "all"
+     ]
+    },
+    {
+     "name": "state",
+     "label": "Loudhailer",
+     "description": "On or off.",
+     "type": "set",
+     "values": [
+      {
+       "value": "true",
+       "label": "On"
+      },
+      {
+       "value": "false",
+       "label": "Off"
+      }
+     ],
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "category": "Weapons",
+   "covers": [
+    "serverAdmin giveWeapon"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Give weapon",
+   "meta": "serverAdmin",
+   "help": "Gives a player a weapon.",
+   "template": "serverAdmin giveWeapon {player} {weapon}",
+   "run": "Give",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who gets it.",
+     "type": "player"
+    },
+    {
+     "name": "kind",
+     "label": "Kind",
+     "description": "Narrows the weapon list.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Muskets"
+      },
+      {
+       "value": "Rifles"
+      },
+      {
+       "value": "Carbines"
+      },
+      {
+       "value": "Pistols"
+      },
+      {
+       "value": "Blunderbusses"
+      },
+      {
+       "value": "WW1 guns"
+      },
+      {
+       "value": "Swords"
+      },
+      {
+       "value": "Axes"
+      },
+      {
+       "value": "Knives"
+      },
+      {
+       "value": "Pikes and spontoons"
+      },
+      {
+       "value": "WW1 melee"
+      },
+      {
+       "value": "Thrown"
+      },
+      {
+       "value": "Tools"
+      }
+     ],
+     "value": "Muskets"
+    },
+    {
+     "name": "weapon",
+     "label": "Weapon",
+     "description": "The weapon. Skins are left out.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Sword_1796_Epee",
+       "label": "1796 Epee",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1805_Epee",
+       "label": "1805 Epee",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Sabre_Officier_Infanterie",
+       "label": "Sabre Officier Infanterie",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "DeconstructingHammer",
+       "label": "DeconstructingHammer",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "ConstructingHammer",
+       "label": "ConstructingHammer",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "DiggingSpade",
+       "label": "DiggingSpade",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Charleville_Musket_IXXIII_Standard_Year",
+       "label": "Charleville Musket IXXIII Standard Year",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Land_Pattern_Musket_Brown_Bess",
+       "label": "Land Pattern Musket Brown Bess",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Elliot_Carbine",
+       "label": "Elliot Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Charleville_Cavalry_Carbine_IXXIII",
+       "label": "Charleville Cavalry Carbine IXXIII",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Baker_Rifle_Pattern_1800",
+       "label": "Baker Rifle Pattern 1800",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_French_Pistol_XIII",
+       "label": "French Pistol XIII",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Land_Pattern_Pistol",
+       "label": "Land Pattern Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_French_Blunderbuss",
+       "label": "French Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_Variation1",
+       "label": "Variation1",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_British_2Handed_Axe",
+       "label": "British 2Handed Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe1H_Carpenter_Adze",
+       "label": "Carpenter Adze",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe1H_Carpenter_Axe",
+       "label": "Carpenter Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Sword_An_XI_Light_Sabre",
+       "label": "An XI Light Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1715_Pattern_Sabre",
+       "label": "1715 Pattern Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Baker_Rifle_Bayonet",
+       "label": "Baker Rifle Bayonet",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Sabre_Briquet",
+       "label": "Sabre Briquet",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_British_Hanger",
+       "label": "British Hanger",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_French_Hanger",
+       "label": "French Hanger",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1804_Pattern_Naval_Cutlass",
+       "label": "1804 Pattern Naval Cutlass",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Year_IX_Boarding_Sabre",
+       "label": "Year IX Boarding Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Knife_British_Dagger",
+       "label": "British Dagger",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_French_Dagger",
+       "label": "French Dagger",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_British_Knife",
+       "label": "British Knife",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_French_Knife",
+       "label": "French Knife",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_British_Boarding_Pike",
+       "label": "British Boarding Pike",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_French_Boarding_Pike",
+       "label": "French Boarding Pike",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Pattern_1803_Flank_Officer_Sabre",
+       "label": "Pattern 1803 Flank Officer Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1796_Pattern_Light_Sabre",
+       "label": "1796 Pattern Light Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Epee_Sword",
+       "label": "Russian Epee Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Hussar_Sword",
+       "label": "Russian Hussar Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Cuirassier_Sword",
+       "label": "Russian Cuirassier Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Rifle_Sword",
+       "label": "Russian Rifle Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Russian_1809_Pistol",
+       "label": "Russian 1809 Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Russian_Musket_Pattern_1808",
+       "label": "Russian Musket Pattern 1808",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Russian_Rifle_Pattern_1806",
+       "label": "Russian Rifle Pattern 1806",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Russian_Cuirassier_Carbine",
+       "label": "Russian Cuirassier Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Claymore",
+       "label": "Claymore",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_LeeEnfield_MKIII",
+       "label": "LeeEnfield MKIII",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_Gewehr_98",
+       "label": "Mauser Gewehr 98",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1903_Springfield",
+       "label": "M1903 Springfield",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Lebel_Model_1886",
+       "label": "Lebel Model 1886",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Webley_Revolver_MKIV",
+       "label": "Webley Revolver MKIV",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Modele_1892_Revolver",
+       "label": "Modele 1892 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1917_Revolver",
+       "label": "M1917 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_C78_Revolver",
+       "label": "Mauser C78 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Pattern_1897_Officer_Sword",
+       "label": "Pattern 1897 Officer Sword",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1882_Sabre_d_officier",
+       "label": "M1882 Sabre d officier",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Model_1902_Army_Officers_Sword",
+       "label": "Model 1902 Army Officers Sword",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1889_infantrie_saebel",
+       "label": "M1889 infantrie saebel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_British_Trench_Club",
+       "label": "British Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_French_Trench_Club",
+       "label": "French Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_German_Trench_Club",
+       "label": "German Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_P1907_Trench_Knife",
+       "label": "P1907 Trench Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1916_Vengeur_Knife",
+       "label": "M1916 Vengeur Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_1918_Trench_Knife",
+       "label": "1918 Trench Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_German_Boker_Knife",
+       "label": "German Boker Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Allied_Shovel",
+       "label": "Allied Shovel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_CentralPower_Shovel",
+       "label": "CentralPower Shovel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_MillsGrenade_MKII",
+       "label": "MillsGrenade MKII",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Stielhandgranate_1916",
+       "label": "Stielhandgranate 1916",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_No37_MKI",
+       "label": "No37 MKI",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_HandNebelBombe",
+       "label": "HandNebelBombe",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_TNT",
+       "label": "TNT",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Russian_Spontoon",
+       "label": "Russian Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Prussian_Spontoon",
+       "label": "Prussian Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_French_Spontoon",
+       "label": "French Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_British_Spontoon",
+       "label": "British Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Scimitar",
+       "label": "Scimitar",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Napoleons_Sword",
+       "label": "Napoleons Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Yatagan_Sword",
+       "label": "Yatagan Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Frying_Pan",
+       "label": "Frying Pan",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_Sapper_2Handed_Axe",
+       "label": "Sapper 2Handed Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Halberd",
+       "label": "Halberd",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Spanish_Escopeta_Musket",
+       "label": "Spanish Escopeta Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Ottoman_Tufenk_Musket",
+       "label": "Ottoman Tufenk Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Boutet_Musket",
+       "label": "Boutet Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Sporting_Rifle",
+       "label": "Sporting Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Sporting_Carbine",
+       "label": "Sporting Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Le_Page_Pistol",
+       "label": "Le Page Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_Nock_Gun_Blunderbuss",
+       "label": "Nock Gun Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Iroquois_Musket",
+       "label": "Iroquois Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1897_Trench_Gun",
+       "label": "M1897 Trench Gun",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Whiskey_Bottle",
+       "label": "Whiskey Bottle",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Rum_Bottle",
+       "label": "Rum Bottle",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Nelson",
+       "label": "Nelson",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Nelson",
+       "label": "Nelson",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Peg_Leg",
+       "label": "Peg Leg",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Barbary",
+       "label": "Barbary",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Battle_Axe",
+       "label": "Battle Axe",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_War_Hammer",
+       "label": "War Hammer",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Grenade_Grenadier",
+       "label": "Grenadier",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Satchel_Carpenter",
+       "label": "Carpenter",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Tomahawk",
+       "label": "Tomahawk",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_American_Officer_Sword",
+       "label": "American Officer Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_British_Officer_Sword",
+       "label": "British Officer Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Dragoon_Sword",
+       "label": "Dragoon Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Long_Rifle",
+       "label": "Long Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_The_Log",
+       "label": "The Log",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Pitchfork",
+       "label": "Pitchfork",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      }
+     ],
+     "value": "Sword_1796_Epee"
+    }
+   ]
+  },
+  {
+   "category": "Weapons",
+   "covers": [
+    "serverAdmin takeWeapon"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Take weapon",
+   "meta": "serverAdmin",
+   "help": "Takes one weapon from a player. Pick one they carry.",
+   "template": "serverAdmin takeWeapon {player} {weapon}",
+   "run": "Take",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who loses it.",
+     "type": "player"
+    },
+    {
+     "name": "kind",
+     "label": "Kind",
+     "description": "Narrows the weapon list.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Muskets"
+      },
+      {
+       "value": "Rifles"
+      },
+      {
+       "value": "Carbines"
+      },
+      {
+       "value": "Pistols"
+      },
+      {
+       "value": "Blunderbusses"
+      },
+      {
+       "value": "WW1 guns"
+      },
+      {
+       "value": "Swords"
+      },
+      {
+       "value": "Axes"
+      },
+      {
+       "value": "Knives"
+      },
+      {
+       "value": "Pikes and spontoons"
+      },
+      {
+       "value": "WW1 melee"
+      },
+      {
+       "value": "Thrown"
+      },
+      {
+       "value": "Tools"
+      }
+     ],
+     "value": "Muskets"
+    },
+    {
+     "name": "weapon",
+     "label": "Weapon",
+     "description": "The weapon. Skins are left out.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Sword_1796_Epee",
+       "label": "1796 Epee",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1805_Epee",
+       "label": "1805 Epee",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Sabre_Officier_Infanterie",
+       "label": "Sabre Officier Infanterie",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "DeconstructingHammer",
+       "label": "DeconstructingHammer",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "ConstructingHammer",
+       "label": "ConstructingHammer",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "DiggingSpade",
+       "label": "DiggingSpade",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Charleville_Musket_IXXIII_Standard_Year",
+       "label": "Charleville Musket IXXIII Standard Year",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Land_Pattern_Musket_Brown_Bess",
+       "label": "Land Pattern Musket Brown Bess",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Elliot_Carbine",
+       "label": "Elliot Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Charleville_Cavalry_Carbine_IXXIII",
+       "label": "Charleville Cavalry Carbine IXXIII",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Baker_Rifle_Pattern_1800",
+       "label": "Baker Rifle Pattern 1800",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_French_Pistol_XIII",
+       "label": "French Pistol XIII",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Land_Pattern_Pistol",
+       "label": "Land Pattern Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_French_Blunderbuss",
+       "label": "French Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_Variation1",
+       "label": "Variation1",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_British_2Handed_Axe",
+       "label": "British 2Handed Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe1H_Carpenter_Adze",
+       "label": "Carpenter Adze",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe1H_Carpenter_Axe",
+       "label": "Carpenter Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Sword_An_XI_Light_Sabre",
+       "label": "An XI Light Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1715_Pattern_Sabre",
+       "label": "1715 Pattern Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Baker_Rifle_Bayonet",
+       "label": "Baker Rifle Bayonet",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Sabre_Briquet",
+       "label": "Sabre Briquet",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_British_Hanger",
+       "label": "British Hanger",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_French_Hanger",
+       "label": "French Hanger",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1804_Pattern_Naval_Cutlass",
+       "label": "1804 Pattern Naval Cutlass",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Year_IX_Boarding_Sabre",
+       "label": "Year IX Boarding Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Knife_British_Dagger",
+       "label": "British Dagger",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_French_Dagger",
+       "label": "French Dagger",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_British_Knife",
+       "label": "British Knife",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_French_Knife",
+       "label": "French Knife",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_British_Boarding_Pike",
+       "label": "British Boarding Pike",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_French_Boarding_Pike",
+       "label": "French Boarding Pike",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Pattern_1803_Flank_Officer_Sabre",
+       "label": "Pattern 1803 Flank Officer Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1796_Pattern_Light_Sabre",
+       "label": "1796 Pattern Light Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Epee_Sword",
+       "label": "Russian Epee Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Hussar_Sword",
+       "label": "Russian Hussar Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Cuirassier_Sword",
+       "label": "Russian Cuirassier Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Rifle_Sword",
+       "label": "Russian Rifle Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Russian_1809_Pistol",
+       "label": "Russian 1809 Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Russian_Musket_Pattern_1808",
+       "label": "Russian Musket Pattern 1808",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Russian_Rifle_Pattern_1806",
+       "label": "Russian Rifle Pattern 1806",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Russian_Cuirassier_Carbine",
+       "label": "Russian Cuirassier Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Claymore",
+       "label": "Claymore",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_LeeEnfield_MKIII",
+       "label": "LeeEnfield MKIII",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_Gewehr_98",
+       "label": "Mauser Gewehr 98",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1903_Springfield",
+       "label": "M1903 Springfield",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Lebel_Model_1886",
+       "label": "Lebel Model 1886",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Webley_Revolver_MKIV",
+       "label": "Webley Revolver MKIV",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Modele_1892_Revolver",
+       "label": "Modele 1892 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1917_Revolver",
+       "label": "M1917 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_C78_Revolver",
+       "label": "Mauser C78 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Pattern_1897_Officer_Sword",
+       "label": "Pattern 1897 Officer Sword",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1882_Sabre_d_officier",
+       "label": "M1882 Sabre d officier",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Model_1902_Army_Officers_Sword",
+       "label": "Model 1902 Army Officers Sword",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1889_infantrie_saebel",
+       "label": "M1889 infantrie saebel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_British_Trench_Club",
+       "label": "British Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_French_Trench_Club",
+       "label": "French Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_German_Trench_Club",
+       "label": "German Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_P1907_Trench_Knife",
+       "label": "P1907 Trench Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1916_Vengeur_Knife",
+       "label": "M1916 Vengeur Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_1918_Trench_Knife",
+       "label": "1918 Trench Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_German_Boker_Knife",
+       "label": "German Boker Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Allied_Shovel",
+       "label": "Allied Shovel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_CentralPower_Shovel",
+       "label": "CentralPower Shovel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_MillsGrenade_MKII",
+       "label": "MillsGrenade MKII",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Stielhandgranate_1916",
+       "label": "Stielhandgranate 1916",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_No37_MKI",
+       "label": "No37 MKI",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_HandNebelBombe",
+       "label": "HandNebelBombe",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_TNT",
+       "label": "TNT",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Russian_Spontoon",
+       "label": "Russian Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Prussian_Spontoon",
+       "label": "Prussian Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_French_Spontoon",
+       "label": "French Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_British_Spontoon",
+       "label": "British Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Scimitar",
+       "label": "Scimitar",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Napoleons_Sword",
+       "label": "Napoleons Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Yatagan_Sword",
+       "label": "Yatagan Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Frying_Pan",
+       "label": "Frying Pan",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_Sapper_2Handed_Axe",
+       "label": "Sapper 2Handed Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Halberd",
+       "label": "Halberd",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Spanish_Escopeta_Musket",
+       "label": "Spanish Escopeta Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Ottoman_Tufenk_Musket",
+       "label": "Ottoman Tufenk Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Boutet_Musket",
+       "label": "Boutet Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Sporting_Rifle",
+       "label": "Sporting Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Sporting_Carbine",
+       "label": "Sporting Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Le_Page_Pistol",
+       "label": "Le Page Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_Nock_Gun_Blunderbuss",
+       "label": "Nock Gun Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Iroquois_Musket",
+       "label": "Iroquois Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1897_Trench_Gun",
+       "label": "M1897 Trench Gun",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Whiskey_Bottle",
+       "label": "Whiskey Bottle",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Rum_Bottle",
+       "label": "Rum Bottle",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Nelson",
+       "label": "Nelson",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Nelson",
+       "label": "Nelson",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Peg_Leg",
+       "label": "Peg Leg",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Barbary",
+       "label": "Barbary",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Battle_Axe",
+       "label": "Battle Axe",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_War_Hammer",
+       "label": "War Hammer",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Grenade_Grenadier",
+       "label": "Grenadier",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Satchel_Carpenter",
+       "label": "Carpenter",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Tomahawk",
+       "label": "Tomahawk",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_American_Officer_Sword",
+       "label": "American Officer Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_British_Officer_Sword",
+       "label": "British Officer Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Dragoon_Sword",
+       "label": "Dragoon Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Long_Rifle",
+       "label": "Long Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_The_Log",
+       "label": "The Log",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Pitchfork",
+       "label": "Pitchfork",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      }
+     ],
+     "value": "Sword_1796_Epee"
+    }
+   ]
+  },
+  {
+   "category": "Weapons",
+   "covers": [
+    "serverAdmin takeAllWeapons"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Take all weapons",
+   "meta": "serverAdmin",
+   "help": "Takes every weapon a player carries.",
+   "template": "serverAdmin takeAllWeapons {player}",
+   "run": "Take",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who loses them.",
+     "type": "player"
+    }
+   ]
+  },
+  {
+   "category": "Weapons",
+   "covers": [
+    "serverAdmin setAmmo"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Set ammo",
+   "meta": "serverAdmin",
+   "help": "Sets a player's loaded and carried ammo for one of their firearms.",
+   "template": "serverAdmin setAmmo {player} {weapon} {loaded} {carried}",
+   "run": "Set",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Whose ammo.",
+     "type": "player"
+    },
+    {
+     "name": "kind",
+     "label": "Kind",
+     "description": "Narrows the weapon list.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Muskets"
+      },
+      {
+       "value": "Rifles"
+      },
+      {
+       "value": "Carbines"
+      },
+      {
+       "value": "Pistols"
+      },
+      {
+       "value": "Blunderbusses"
+      },
+      {
+       "value": "WW1 guns"
+      }
+     ],
+     "value": "Muskets"
+    },
+    {
+     "name": "weapon",
+     "label": "Weapon",
+     "description": "The weapon. Skins are left out.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Musket_Charleville_Musket_IXXIII_Standard_Year",
+       "label": "Charleville Musket IXXIII Standard Year",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Land_Pattern_Musket_Brown_Bess",
+       "label": "Land Pattern Musket Brown Bess",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Elliot_Carbine",
+       "label": "Elliot Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Charleville_Cavalry_Carbine_IXXIII",
+       "label": "Charleville Cavalry Carbine IXXIII",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Baker_Rifle_Pattern_1800",
+       "label": "Baker Rifle Pattern 1800",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_French_Pistol_XIII",
+       "label": "French Pistol XIII",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Land_Pattern_Pistol",
+       "label": "Land Pattern Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_French_Blunderbuss",
+       "label": "French Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Russian_1809_Pistol",
+       "label": "Russian 1809 Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Russian_Musket_Pattern_1808",
+       "label": "Russian Musket Pattern 1808",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Russian_Rifle_Pattern_1806",
+       "label": "Russian Rifle Pattern 1806",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Russian_Cuirassier_Carbine",
+       "label": "Russian Cuirassier Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_LeeEnfield_MKIII",
+       "label": "LeeEnfield MKIII",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_Gewehr_98",
+       "label": "Mauser Gewehr 98",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1903_Springfield",
+       "label": "M1903 Springfield",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Lebel_Model_1886",
+       "label": "Lebel Model 1886",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Webley_Revolver_MKIV",
+       "label": "Webley Revolver MKIV",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Modele_1892_Revolver",
+       "label": "Modele 1892 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1917_Revolver",
+       "label": "M1917 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_C78_Revolver",
+       "label": "Mauser C78 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Spanish_Escopeta_Musket",
+       "label": "Spanish Escopeta Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Ottoman_Tufenk_Musket",
+       "label": "Ottoman Tufenk Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Boutet_Musket",
+       "label": "Boutet Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Sporting_Rifle",
+       "label": "Sporting Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Sporting_Carbine",
+       "label": "Sporting Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Le_Page_Pistol",
+       "label": "Le Page Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_Nock_Gun_Blunderbuss",
+       "label": "Nock Gun Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Iroquois_Musket",
+       "label": "Iroquois Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1897_Trench_Gun",
+       "label": "M1897 Trench Gun",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Nelson",
+       "label": "Nelson",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Barbary",
+       "label": "Barbary",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Long_Rifle",
+       "label": "Long Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      }
+     ],
+     "value": "Musket_Charleville_Musket_IXXIII_Standard_Year"
+    },
+    {
+     "name": "loaded",
+     "label": "Loaded",
+     "description": "Rounds in the weapon.",
+     "type": "number",
+     "min": 0,
+     "max": 10,
+     "step": 1,
+     "hardMax": 1000,
+     "value": 1
+    },
+    {
+     "name": "carried",
+     "label": "Carried",
+     "description": "Rounds carried.",
+     "type": "number",
+     "min": 0,
+     "max": 100,
+     "step": 1,
+     "hardMax": 10000,
+     "value": 20,
+     "typed": true
+    }
+   ]
+  },
+  {
+   "category": "Weapons",
+   "covers": [
+    "serverAdmin refillAmmo"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Refill ammo",
+   "meta": "serverAdmin",
+   "help": "Refills a player's ammo.",
+   "template": "serverAdmin refillAmmo {player}",
+   "run": "Refill",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Whose ammo.",
+     "type": "player"
     }
    ]
   },
@@ -1321,7 +4090,7 @@
    "label": "Send to position",
    "meta": "teleport",
    "help": "Teleports a player, or a side, to map coordinates. Several players are scattered a little.",
-   "template": "teleport {whoGroup} {who} {position}",
+   "template": "teleport {whoGroup} {who} {x},{y},{z}",
    "run": "Send",
    "options": [
     {
@@ -1337,114 +4106,40 @@
      ]
     },
     {
-     "name": "position",
-     "label": "Position",
-     "description": "World coordinates as x,y,z with no spaces.",
-     "type": "text",
-     "placeholder": "x,y,z"
-    }
-   ]
-  },
-  {
-   "category": "Teleport",
-   "covers": [
-    "push"
-   ],
-   "delegable": true,
-   "safeOutput": false,
-   "label": "Push",
-   "meta": "push",
-   "help": "Launches a player, or a side, with a velocity or with a force and an angle (pushed backwards).",
-   "template": "push {whoGroup} {who} {velocity} {force} {angle} {seconds} {knockdown}",
-   "run": "Push",
-   "options": [
-    {
-     "name": "who",
-     "label": "Who",
-     "description": "Who to push.",
-     "type": "target",
-     "groups": [
-      "me",
-      "all",
-      "attackers",
-      "defenders"
-     ]
-    },
-    {
-     "name": "mode",
-     "label": "How",
-     "description": "A world velocity, or a force and a launch angle.",
-     "type": "set",
-     "values": [
-      {
-       "value": "velocity",
-       "label": "Velocity"
-      },
-      {
-       "value": "force",
-       "label": "Force and angle"
-      }
-     ],
-     "value": "force"
-    },
-    {
-     "name": "velocity",
-     "label": "Velocity",
-     "description": "World velocity as x,y,z with no spaces.",
-     "type": "text",
-     "placeholder": "0,10,0",
-     "when": {
-      "mode": [
-       "velocity"
-      ]
-     }
-    },
-    {
-     "name": "force",
-     "label": "Force",
-     "description": "How hard to push.",
+     "name": "x",
+     "label": "X",
+     "description": "East to west, in meters.",
      "type": "number",
-     "min": 0,
-     "max": 50,
+     "min": -2000,
+     "hardMax": 100000,
+     "value": 0,
      "step": 1,
-     "hardMax": 500,
-     "value": 10,
-     "when": {
-      "mode": [
-       "force"
-      ]
-     }
+     "max": 2000,
+     "typed": true
     },
     {
-     "name": "angle",
-     "label": "Angle",
-     "description": "Launch angle in degrees.",
+     "name": "y",
+     "label": "Height",
+     "description": "Height, in meters.",
      "type": "number",
      "min": 0,
-     "max": 90,
+     "hardMax": 100000,
+     "value": 50,
      "step": 1,
-     "value": 45,
-     "when": {
-      "mode": [
-       "force"
-      ]
-     }
+     "max": 300,
+     "typed": true
     },
     {
-     "name": "seconds",
-     "label": "Duration",
-     "description": "Seconds the push lasts. Empty uses the game's.",
+     "name": "z",
+     "label": "Z",
+     "description": "South to north, in meters.",
      "type": "number",
-     "min": 0,
-     "max": 5,
-     "step": 0.1,
-     "hardMax": 60
-    },
-    {
-     "name": "knockdown",
-     "label": "Knock down",
-     "description": "Knocks the player down.",
-     "type": "flag"
+     "min": -2000,
+     "hardMax": 100000,
+     "value": 0,
+     "step": 1,
+     "max": 2000,
+     "typed": true
     }
    ]
   },
@@ -1491,6 +4186,536 @@
      "type": "player"
     }
    ]
+  },
+  {
+   "category": "Fun",
+   "covers": [
+    "push"
+   ],
+   "delegable": true,
+   "safeOutput": false,
+   "label": "Push",
+   "meta": "push",
+   "help": "Launches a player, or a side, with a velocity or with a force and an angle (pushed backwards).",
+   "template": "push {whoGroup} {who} {vx},{vy},{vz} {force} {angle} {seconds} {knockdown}",
+   "run": "Push",
+   "options": [
+    {
+     "name": "who",
+     "label": "Who",
+     "description": "Who to push.",
+     "type": "target",
+     "groups": [
+      "me",
+      "all",
+      "attackers",
+      "defenders"
+     ]
+    },
+    {
+     "name": "mode",
+     "label": "How",
+     "description": "A world velocity, or a force and a launch angle.",
+     "type": "set",
+     "values": [
+      {
+       "value": "velocity",
+       "label": "Velocity"
+      },
+      {
+       "value": "force",
+       "label": "Force and angle"
+      }
+     ],
+     "value": "force"
+    },
+    {
+     "name": "vx",
+     "label": "Velocity X",
+     "description": "East to west, in meters a second.",
+     "type": "number",
+     "min": -50,
+     "hardMax": 500,
+     "value": 0,
+     "when": {
+      "mode": [
+       "velocity"
+      ]
+     },
+     "step": 1,
+     "max": 50,
+     "typed": true
+    },
+    {
+     "name": "vy",
+     "label": "Velocity up",
+     "description": "Upward, in meters a second.",
+     "type": "number",
+     "min": -50,
+     "hardMax": 500,
+     "value": 10,
+     "when": {
+      "mode": [
+       "velocity"
+      ]
+     },
+     "step": 1,
+     "max": 50,
+     "typed": true
+    },
+    {
+     "name": "vz",
+     "label": "Velocity Z",
+     "description": "South to north, in meters a second.",
+     "type": "number",
+     "min": -50,
+     "hardMax": 500,
+     "value": 0,
+     "when": {
+      "mode": [
+       "velocity"
+      ]
+     },
+     "step": 1,
+     "max": 50,
+     "typed": true
+    },
+    {
+     "name": "force",
+     "label": "Force",
+     "description": "How hard to push.",
+     "type": "number",
+     "min": 0,
+     "max": 50,
+     "step": 1,
+     "hardMax": 500,
+     "value": 10,
+     "when": {
+      "mode": [
+       "force"
+      ]
+     },
+     "typed": true
+    },
+    {
+     "name": "angle",
+     "label": "Angle",
+     "description": "Launch angle in degrees.",
+     "type": "number",
+     "min": 0,
+     "max": 90,
+     "step": 1,
+     "value": 45,
+     "when": {
+      "mode": [
+       "force"
+      ]
+     },
+     "typed": true
+    },
+    {
+     "name": "seconds",
+     "label": "Duration",
+     "description": "Seconds the push lasts. Empty uses the game's.",
+     "type": "number",
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "hardMax": 60,
+     "typed": true
+    },
+    {
+     "name": "knockdown",
+     "label": "Knock down",
+     "description": "Knocks the player down.",
+     "type": "flag"
+    }
+   ]
+  },
+  {
+   "category": "Fun",
+   "covers": [
+    "playSong"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Play song",
+   "meta": "playSong",
+   "help": "Plays a song where a player stands, on a random allowed instrument. It follows them until they die, despawn or drop the instrument; the game has no command to stop it.",
+   "template": "playSong {player} {song}",
+   "run": "Play",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Where the song plays.",
+     "type": "player"
+    },
+    {
+     "name": "song",
+     "label": "Song",
+     "description": "The song's number.",
+     "type": "number",
+     "min": 0,
+     "hardMax": 100000,
+     "value": 0,
+     "step": 1,
+     "max": 60,
+     "typed": true
+    }
+   ]
+  },
+  {
+   "category": "Fun",
+   "covers": [
+    "customsongs true",
+    "customsongs false",
+    "customsongs"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Custom songs",
+   "meta": "customsongs",
+   "help": "Allows or stops custom songs played with playSong. Status shows the state.",
+   "template": "customsongs {state}",
+   "run": "Apply",
+   "options": [
+    {
+     "name": "state",
+     "label": "State",
+     "description": "Allowed or not.",
+     "type": "set",
+     "values": [
+      {
+       "value": "true",
+       "label": "On"
+      },
+      {
+       "value": "false",
+       "label": "Off"
+      }
+     ],
+     "value": "true"
+    }
+   ],
+   "more": [
+    {
+     "label": "Status",
+     "text": "customsongs"
+    }
+   ]
+  },
+  {
+   "category": "Fun",
+   "covers": [
+    "admin strike"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Artillery strike",
+   "meta": "admin strike",
+   "help": "Fires real shells onto a player or you, from the sky, from just above, or from in front of you. They hurt every side and credit nobody.",
+   "template": "admin strike {ammo} {atGroup} {at} {count} {spread} {from} {launcher} {controlled}",
+   "run": "Fire",
+   "options": [
+    {
+     "name": "ammo",
+     "label": "Ammo",
+     "description": "What is fired.",
+     "type": "set",
+     "values": "@list Ammo",
+     "value": "HowitzerHEShell"
+    },
+    {
+     "name": "at",
+     "label": "Where",
+     "description": "Who or where it lands.",
+     "type": "target",
+     "groups": [
+      "me"
+     ]
+    },
+    {
+     "name": "count",
+     "label": "Shots",
+     "description": "How many, up to 200.",
+     "type": "number",
+     "min": 1,
+     "max": 50,
+     "step": 1,
+     "hardMax": 200,
+     "value": 1,
+     "typed": true
+    },
+    {
+     "name": "spread",
+     "label": "Spread",
+     "description": "Radius around the point, in meters.",
+     "type": "number",
+     "min": 0,
+     "max": 100,
+     "step": 1,
+     "hardMax": 500,
+     "value": 10,
+     "typed": true
+    },
+    {
+     "name": "from",
+     "label": "From",
+     "description": "Where the shots start.",
+     "type": "set",
+     "values": [
+      {
+       "value": "sky",
+       "label": "The sky",
+       "description": "Far overhead."
+      },
+      {
+       "value": "above",
+       "label": "Just above",
+       "description": "3 m over the target."
+      },
+      {
+       "value": "me",
+       "label": "In front of you"
+      }
+     ],
+     "value": "sky"
+    },
+    {
+     "name": "launcher",
+     "label": "Arc",
+     "description": "The artillery piece whose arc the shots fly.",
+     "type": "set",
+     "values": [
+      {
+       "value": "",
+       "label": "As the game fires it"
+      },
+      {
+       "value": "BroadsideCannon",
+       "label": "BroadsideCannon"
+      },
+      {
+       "value": "CarronadeCannon",
+       "label": "CarronadeCannon"
+      },
+      {
+       "value": "SwivelCannon",
+       "label": "SwivelCannon"
+      },
+      {
+       "value": "CoastalCannon",
+       "label": "CoastalCannon"
+      },
+      {
+       "value": "Cannon24Pounder",
+       "label": "Cannon24Pounder"
+      },
+      {
+       "value": "MortarCannon",
+       "label": "MortarCannon"
+      },
+      {
+       "value": "FieldHowitzer",
+       "label": "FieldHowitzer"
+      },
+      {
+       "value": "Cannon4Pounder",
+       "label": "Cannon4Pounder"
+      },
+      {
+       "value": "FieldCannon9Pounder",
+       "label": "FieldCannon9Pounder"
+      },
+      {
+       "value": "Cannon4PounderWheelCarriage",
+       "label": "Cannon4PounderWheelCarriage"
+      },
+      {
+       "value": "Carronade_RotatingCannonCarriage",
+       "label": "Carronade RotatingCannonCarriage"
+      },
+      {
+       "value": "RocketArtillery",
+       "label": "RocketArtillery"
+      },
+      {
+       "value": "BroadsideCannon_Small",
+       "label": "BroadsideCannon Small"
+      },
+      {
+       "value": "FestiveRocketFireworkBox",
+       "label": "FestiveRocketFireworkBox"
+      },
+      {
+       "value": "Frontlines_MachineGun_Allied",
+       "label": "Frontlines MachineGun Allied"
+      },
+      {
+       "value": "Frontlines_MachineGun_Central",
+       "label": "Frontlines MachineGun Central"
+      },
+      {
+       "value": "Frontlines_Howitzer",
+       "label": "Frontlines Howitzer"
+      },
+      {
+       "value": "Frontlines_HeavyMortar",
+       "label": "Frontlines HeavyMortar"
+      },
+      {
+       "value": "Frontlines_HeavyHowitzer",
+       "label": "Frontlines HeavyHowitzer"
+      },
+      {
+       "value": "Frontlines_ShipTurret",
+       "label": "Frontlines ShipTurret"
+      },
+      {
+       "value": "Frontlines_3InchDeckGun",
+       "label": "Frontlines 3InchDeckGun"
+      },
+      {
+       "value": "Frontlines_CoastGun",
+       "label": "Frontlines CoastGun"
+      }
+     ],
+     "value": ""
+    },
+    {
+     "name": "controlled",
+     "label": "Exact rockets",
+     "description": "Lands each rocket on its point.",
+     "type": "flag"
+    }
+   ],
+   "own": true
+  },
+  {
+   "category": "Fun",
+   "covers": [
+    "admin explode"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Explosion",
+   "meta": "admin explode",
+   "help": "Sets off explosions on a player or on you. They hurt every side and credit nobody.",
+   "template": "admin explode {explosion} {atGroup} {at} {count} {spread}",
+   "run": "Explode",
+   "options": [
+    {
+     "name": "explosion",
+     "label": "Explosion",
+     "description": "Which blast.",
+     "type": "set",
+     "values": "@list Explosions",
+     "value": "Medium"
+    },
+    {
+     "name": "at",
+     "label": "Where",
+     "description": "Who or where it goes off.",
+     "type": "target",
+     "groups": [
+      "me"
+     ]
+    },
+    {
+     "name": "count",
+     "label": "Blasts",
+     "description": "How many, up to 20.",
+     "type": "number",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "value": 1
+    },
+    {
+     "name": "spread",
+     "label": "Spread",
+     "description": "Radius around the point, in meters.",
+     "type": "number",
+     "min": 0,
+     "max": 100,
+     "step": 1,
+     "hardMax": 500,
+     "value": 10,
+     "typed": true
+    }
+   ],
+   "own": true
+  },
+  {
+   "category": "Fun",
+   "covers": [
+    "admin hit"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Damage player",
+   "meta": "admin hit",
+   "help": "Deals a player one hit of a damage type, so the kill feed shows it.",
+   "template": "admin hit {player} {type} {amount} {hit} {head}",
+   "run": "Hit",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who is hit.",
+     "type": "player"
+    },
+    {
+     "name": "type",
+     "label": "Damage",
+     "description": "The kind of hit.",
+     "type": "set",
+     "values": "@list DamageTypes",
+     "value": "Firearm"
+    },
+    {
+     "name": "hit",
+     "label": "How much",
+     "description": "An amount of health, or a kill.",
+     "type": "set",
+     "values": [
+      {
+       "value": "",
+       "label": "An amount"
+      },
+      {
+       "value": "kill",
+       "label": "Kill"
+      }
+     ],
+     "value": ""
+    },
+    {
+     "name": "amount",
+     "label": "Health",
+     "description": "Health to take, out of 100.",
+     "type": "number",
+     "min": 1,
+     "value": 25,
+     "when": {
+      "hit": [
+       ""
+      ]
+     },
+     "hardMax": 100000,
+     "step": 1,
+     "max": 200,
+     "typed": true
+    },
+    {
+     "name": "head",
+     "label": "Headshot",
+     "description": "Counts as a hit to the head.",
+     "type": "flag"
+    }
+   ],
+   "own": true
   },
   {
    "category": "Chat",
@@ -1543,7 +4768,7 @@
    ],
    "delegable": true,
    "safeOutput": true,
-   "label": "Say",
+   "label": "Admin say",
    "meta": "serverAdmin",
    "help": "Says a message in chat as you.",
    "template": "serverAdmin say {message}",
@@ -1636,7 +4861,8 @@
      "max": 120,
      "step": 1,
      "hardMax": 600,
-     "value": 30
+     "value": 30,
+     "typed": true
     },
     {
      "name": "question",
@@ -1662,361 +4888,6 @@
    ]
   },
   {
-   "category": "Chat",
-   "covers": [
-    "centerScreenRankNotification"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Rank notification",
-   "meta": "centerScreenRankNotification",
-   "help": "Plays the center screen rank up notification on one client or all of them, with values you give. XUI doesn't know its arguments yet: run it empty to see the game's usage line.",
-   "template": "centerScreenRankNotification {arguments}",
-   "run": "Play",
-   "options": [
-    {
-     "name": "arguments",
-     "label": "Arguments",
-     "description": "Everything after the command.",
-     "type": "text",
-     "placeholder": "Run empty for usage"
-    }
-   ]
-  },
-  {
-   "category": "Chat",
-   "covers": [
-    "spawnXpBar set",
-    "spawnXpBar clear"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Spawn menu XP bar",
-   "meta": "spawnXpBar",
-   "help": "Overrides or clears the experience bar on the spawn menu, for one client or all of them. XUI doesn't know the values yet: run it empty to see the game's usage line.",
-   "template": "spawnXpBar {action} {arguments}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "action",
-     "label": "What",
-     "description": "Override or clear.",
-     "type": "set",
-     "values": [
-      {
-       "value": "set",
-       "label": "Override"
-      },
-      {
-       "value": "clear",
-       "label": "Clear"
-      }
-     ],
-     "value": "set"
-    },
-    {
-     "name": "arguments",
-     "label": "Arguments",
-     "description": "Everything after the word.",
-     "type": "text",
-     "placeholder": "Run empty for usage"
-    }
-   ]
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin warn"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Warn",
-   "meta": "admin",
-   "help": "Warns a player with a reason they see. Enough warnings kick or ban them, as set in the Bans tab's Rules.",
-   "template": "admin warn {player} {reason}",
-   "run": "Warn",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Who to warn.",
-     "type": "player"
-    },
-    {
-     "name": "reason",
-     "label": "Reason",
-     "description": "Shown to the player and kept on their record.",
-     "type": "text",
-     "placeholder": "Teamkilling"
-    }
-   ]
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin kick"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Kick with reason",
-   "meta": "admin",
-   "help": "Removes a player with a reason they see, and keeps it on their record. They can rejoin.",
-   "template": "admin kick {player} {reason}",
-   "run": "Kick",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Who to kick.",
-     "type": "player"
-    },
-    {
-     "name": "reason",
-     "label": "Reason",
-     "description": "Shown to the player and kept on their record.",
-     "type": "text",
-     "placeholder": "Teamkilling"
-    }
-   ],
-   "confirm": true
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin mute"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Mute for a while",
-   "meta": "admin",
-   "help": "Mutes a player's chat, voice or both for a set time. XUI mutes them again each time they join until it ends.",
-   "template": "admin mute {player} {scope} {length} {reason}",
-   "run": "Mute",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Who to mute.",
-     "type": "player"
-    },
-    {
-     "name": "scope",
-     "label": "Mutes",
-     "description": "Text chat, voice chat or both.",
-     "type": "set",
-     "values": [
-      {
-       "value": "chat",
-       "label": "Chat"
-      },
-      {
-       "value": "voice",
-       "label": "Voice"
-      },
-      {
-       "value": "both",
-       "label": "Both"
-      }
-     ],
-     "value": "chat"
-    },
-    {
-     "name": "length",
-     "label": "Length",
-     "description": "How long the mute lasts. A group's restriction on Length caps how long it may give.",
-     "type": "set",
-     "values": "@list banLengths",
-     "value": "1d"
-    },
-    {
-     "name": "reason",
-     "label": "Reason",
-     "description": "Shown to the player and kept on their record.",
-     "type": "text",
-     "placeholder": "Teamkilling"
-    }
-   ]
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin ban"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Ban for a while",
-   "meta": "admin",
-   "help": "Bans a player for a set time or for good. XUI kicks them at each join until it ends; a permanent ban also goes in the game's ban list.",
-   "template": "admin ban {player} {length} {reason}",
-   "run": "Ban",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Who to ban.",
-     "type": "player"
-    },
-    {
-     "name": "length",
-     "label": "Length",
-     "description": "How long the ban lasts. A group's restriction on Length caps how long it may give.",
-     "type": "set",
-     "values": "@list banLengths",
-     "value": "1d"
-    },
-    {
-     "name": "reason",
-     "label": "Reason",
-     "description": "Shown to the player and kept on their record.",
-     "type": "text",
-     "placeholder": "Teamkilling"
-    }
-   ],
-   "confirm": true
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin unban"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Unban",
-   "meta": "admin",
-   "help": "Lifts a ban, also from the game's ban list. Only the one who gave it or a higher rank can.",
-   "template": "admin unban {id}",
-   "run": "Unban",
-   "options": [
-    {
-     "name": "id",
-     "label": "AGS id",
-     "description": "The banned player's AGS id, shown in the Bans tab.",
-     "type": "text",
-     "placeholder": "7A3F09C21E84B6D0"
-    }
-   ],
-   "confirm": true
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin unmute"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Unmute",
-   "meta": "admin",
-   "help": "Lifts a mute that XUI keeps.",
-   "template": "admin unmute {id} {scope}",
-   "run": "Unmute",
-   "options": [
-    {
-     "name": "id",
-     "label": "AGS id",
-     "description": "The muted player's AGS id, shown in the Bans tab.",
-     "type": "text",
-     "placeholder": "7A3F09C21E84B6D0"
-    },
-    {
-     "name": "scope",
-     "label": "Mutes",
-     "description": "Text chat, voice chat or both.",
-     "type": "set",
-     "values": [
-      {
-       "value": "chat",
-       "label": "Chat"
-      },
-      {
-       "value": "voice",
-       "label": "Voice"
-      },
-      {
-       "value": "both",
-       "label": "Both"
-      }
-     ],
-     "value": "chat"
-    }
-   ]
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin unwarn"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Remove warning",
-   "meta": "admin",
-   "help": "Takes back one warning, counted from the oldest.",
-   "template": "admin unwarn {id} {number}",
-   "run": "Remove",
-   "options": [
-    {
-     "name": "id",
-     "label": "AGS id",
-     "description": "The player's AGS id, shown in the Bans tab.",
-     "type": "text",
-     "placeholder": "7A3F09C21E84B6D0"
-    },
-    {
-     "name": "number",
-     "label": "Warning",
-     "description": "Which warning, 1 for the oldest.",
-     "type": "number",
-     "min": 1,
-     "max": 10,
-     "step": 1,
-     "value": 1
-    }
-   ]
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin bans"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "See bans",
-   "meta": "admin",
-   "help": "Lists the bans and mutes in force. A group needs this to see the Bans tab.",
-   "template": "admin bans",
-   "run": "List",
-   "options": []
-  },
-  {
-   "category": "Bans",
-   "covers": [
-    "admin record"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Player record",
-   "meta": "admin",
-   "help": "Shows what admins did to a player. A group needs this to see the Record in the Bans tab.",
-   "template": "admin record {player}",
-   "run": "Show",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Whose record.",
-     "type": "player"
-    }
-   ]
-  },
-  {
    "category": "Round",
    "covers": [
     "ac"
@@ -2038,42 +4909,14 @@
      "max": 300,
      "step": 1,
      "hardMax": 3600,
-     "value": 30
+     "value": 30,
+     "typed": true
     }
    ],
    "more": [
     {
      "label": "Cancel",
      "text": "ac -1"
-    }
-   ]
-  },
-  {
-   "category": "Round",
-   "covers": [
-    "restart status",
-    "restart now",
-    "restart cancel",
-    "restart"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Restart",
-   "meta": "restart",
-   "help": "Restarts the server. Status shows a pending restart; Cancel stops one.",
-   "actions": [
-    {
-     "label": "Status",
-     "text": "restart status"
-    },
-    {
-     "label": "Restart now",
-     "text": "restart now confirm",
-     "confirm": true
-    },
-    {
-     "label": "Cancel",
-     "text": "restart cancel"
     }
    ]
   },
@@ -2099,7 +4942,8 @@
      "max": 3600,
      "step": 1,
      "hardMax": 36000,
-     "value": 60
+     "value": 60,
+     "typed": true
     },
     {
      "name": "command",
@@ -2121,7 +4965,8 @@
    "meta": "scorelog",
    "help": "Lists every kill this round and each player's total.",
    "template": "scorelog",
-   "run": "Show"
+   "run": "Show",
+   "hidden": true
   },
   {
    "category": "Round",
@@ -2132,8 +4977,8 @@
    "safeOutput": true,
    "label": "Emplacement limit",
    "meta": "emplacementLimit",
-   "help": "Sets how many of one emplacement a side may have built at once.",
-   "template": "emplacementLimit {type} {side} {limit}",
+   "help": "Sets how many of one emplacement each player on a side may have built at once. 255 is the most the game takes.",
+   "template": "emplacementLimit {type} {side} {cap} {limit}",
    "run": "Set",
    "options": [
     {
@@ -2161,175 +5006,113 @@
      "value": "attacking"
     },
     {
-     "name": "limit",
+     "name": "cap",
      "label": "Limit",
+     "description": "A number, or the most the game takes.",
+     "type": "set",
+     "values": [
+      {
+       "value": "",
+       "label": "A number"
+      },
+      {
+       "value": "255",
+       "label": "No limit (255)"
+      }
+     ],
+     "value": ""
+    },
+    {
+     "name": "limit",
+     "label": "Each",
      "description": "How many at once.",
      "type": "number",
      "min": 0,
      "max": 50,
      "step": 1,
      "hardMax": 255,
-     "value": 10
+     "value": 10,
+     "when": {
+      "cap": [
+       ""
+      ]
+     },
+     "typed": true
     }
    ]
   },
   {
    "category": "Round",
    "covers": [
-    "dynamicSpawnSections add"
+    "set"
    ],
    "delegable": false,
    "safeOutput": true,
-   "label": "Dynamic spawn sections",
-   "meta": "dynamicSpawnSections",
-   "help": "Adds a dynamic spawn section. In this build it does nothing.",
-   "template": "dynamicSpawnSections add",
-   "run": "Add"
-  },
-  {
-   "category": "Maps",
-   "covers": [
-    "game"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Change map",
-   "meta": "game",
-   "help": "Loads a map now. The round's other settings come from the rotation you name. Both factions must be given for either to count.",
-   "template": "game {map} {rotation} {mode} {attacking} {defending}",
-   "run": "Load",
+   "label": "End round",
+   "meta": "set",
+   "help": "Ends the round now with a winning side, or a draw. Admins only, since it runs through set.",
+   "template": "set roundEndFactionWin {faction} {reason}",
+   "run": "End",
    "options": [
     {
-     "name": "map",
-     "label": "Map",
-     "description": "The map to load.",
+     "name": "faction",
+     "label": "Winner",
+     "description": "The winning faction, or a draw.",
      "type": "set",
-     "values": "@enum game",
-     "value": "FortImperial"
+     "values": [
+      {
+       "value": "None",
+       "label": "Draw"
+      },
+      {
+       "value": "British"
+      },
+      {
+       "value": "French"
+      },
+      {
+       "value": "Prussian"
+      },
+      {
+       "value": "Russian"
+      },
+      {
+       "value": "Italian"
+      },
+      {
+       "value": "Allied"
+      },
+      {
+       "value": "Central"
+      },
+      {
+       "value": "Austrian"
+      },
+      {
+       "value": "Privateer"
+      },
+      {
+       "value": "Spanish"
+      },
+      {
+       "value": "ARBritish"
+      },
+      {
+       "value": "ARAmerican"
+      }
+     ],
+     "value": "British"
     },
     {
-     "name": "rotation",
-     "label": "Rotation",
-     "description": "The map rotation, counted from 1, whose settings the round uses.",
-     "type": "number",
-     "min": 1,
-     "max": 20,
-     "step": 1,
-     "hardMax": 100,
-     "value": 1
-    },
-    {
-     "name": "mode",
-     "label": "Mode",
-     "description": "Game mode. Empty keeps the rotation's.",
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown on the end of round screen.",
      "type": "set",
-     "values": "@list Modes",
-     "defaultLabel": "the rotation's"
-    },
-    {
-     "name": "attacking",
-     "label": "Attackers",
-     "description": "Attacking faction. Empty keeps the rotation's.",
-     "type": "set",
-     "values": "@list Factions",
-     "defaultLabel": "the rotation's"
-    },
-    {
-     "name": "defending",
-     "label": "Defenders",
-     "description": "Defending faction. Empty keeps the rotation's.",
-     "type": "set",
-     "values": "@list Factions",
-     "defaultLabel": "the rotation's"
+     "values": "@list RoundEndReasons",
+     "value": "FactionTroopsEliminated"
     }
    ],
    "confirm": true
-  },
-  {
-   "category": "Maps",
-   "covers": [
-    "mapRotation"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Map rotation",
-   "meta": "mapRotation",
-   "help": "Switches to a map rotation from the server config, by its number counted from 1. Both factions must be given for either to count.",
-   "template": "mapRotation {index} {attacking} {defending}",
-   "run": "Switch",
-   "options": [
-    {
-     "name": "index",
-     "label": "Rotation",
-     "description": "The rotation's number in the server config, counted from 1.",
-     "type": "number",
-     "min": 1,
-     "max": 20,
-     "step": 1,
-     "hardMax": 100,
-     "value": 1
-    },
-    {
-     "name": "attacking",
-     "label": "Attackers",
-     "description": "Attacking faction. Empty keeps the rotation's.",
-     "type": "set",
-     "values": "@list Factions",
-     "defaultLabel": "the rotation's"
-    },
-    {
-     "name": "defending",
-     "label": "Defenders",
-     "description": "Defending faction. Empty keeps the rotation's.",
-     "type": "set",
-     "values": "@list Factions",
-     "defaultLabel": "the rotation's"
-    }
-   ],
-   "confirm": true
-  },
-  {
-   "category": "Maps",
-   "covers": [
-    "admin maps"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "own": true,
-   "label": "Queue next rotation",
-   "meta": "admin",
-   "help": "Plays this rotation when the round ends, instead of the next one. XUI changes the map near the end of the results screen. A group needs this to queue in the Maps tab.",
-   "template": "admin maps queue {index} {attacking} {defending}",
-   "run": "Queue",
-   "options": [
-    {
-     "name": "index",
-     "label": "Rotation",
-     "description": "The rotation's number in the server config, counted from 1.",
-     "type": "number",
-     "min": 1,
-     "max": 20,
-     "step": 1,
-     "hardMax": 100,
-     "value": 1
-    },
-    {
-     "name": "attacking",
-     "label": "Attackers",
-     "description": "Attacking faction. Empty keeps the rotation's.",
-     "type": "set",
-     "values": "@list Factions",
-     "defaultLabel": "the rotation's"
-    },
-    {
-     "name": "defending",
-     "label": "Defenders",
-     "description": "Defending faction. Empty keeps the rotation's.",
-     "type": "set",
-     "values": "@list Factions",
-     "defaultLabel": "the rotation's"
-    }
-   ]
   },
   {
    "category": "World",
@@ -2384,7 +5167,8 @@
      "min": 0,
      "max": 60,
      "step": 1,
-     "hardMax": 600
+     "hardMax": 600,
+     "typed": true
     }
    ]
   },
@@ -2428,91 +5212,6 @@
    ]
   },
   {
-   "category": "World",
-   "covers": [
-    "playSong"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Play song",
-   "meta": "playSong",
-   "help": "Plays a song where a player stands, on a random allowed instrument.",
-   "template": "playSong {player} {song}",
-   "run": "Play",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Where the song plays.",
-     "type": "player"
-    },
-    {
-     "name": "song",
-     "label": "Song",
-     "description": "The song's number.",
-     "type": "number",
-     "min": 0,
-     "max": 50,
-     "step": 1,
-     "hardMax": 1000,
-     "value": 0
-    }
-   ]
-  },
-  {
-   "category": "World",
-   "covers": [
-    "customsongs true",
-    "customsongs false",
-    "customsongs"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Custom songs",
-   "meta": "customsongs",
-   "help": "Allows or stops custom songs played with playSong. Status shows the state.",
-   "template": "customsongs {state}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "state",
-     "label": "State",
-     "description": "Allowed or not.",
-     "type": "set",
-     "values": [
-      {
-       "value": "true",
-       "label": "On"
-      },
-      {
-       "value": "false",
-       "label": "Off"
-      }
-     ],
-     "value": "true"
-    }
-   ],
-   "more": [
-    {
-     "label": "Status",
-     "text": "customsongs"
-    }
-   ]
-  },
-  {
-   "category": "World",
-   "covers": [
-    "objectlist"
-   ],
-   "delegable": false,
-   "safeOutput": false,
-   "label": "Object list",
-   "meta": "objectlist",
-   "help": "Lists every interactable object with its ship, id, type and position. Admins only: it shows where objects are.",
-   "template": "objectlist",
-   "run": "Show"
-  },
-  {
    "category": "Bots",
    "covers": [
     "carbonPlayers spawn"
@@ -2544,7 +5243,8 @@
      "min": 0,
      "max": 10,
      "step": 0.5,
-     "hardMax": 60
+     "hardMax": 60,
+     "typed": true
     }
    ]
   },
@@ -2587,19 +5287,24 @@
     {
      "name": "tag",
      "label": "Tag",
-     "description": "Regiment tag, one word. Needs a name. Optional.",
-     "type": "text",
-     "placeholder": "Optional"
+     "description": "A regiment tag of a player on the server. Needs a name.",
+     "type": "set",
+     "values": [
+      {
+       "value": "",
+       "label": "No tag"
+      }
+     ],
+     "value": ""
     },
     {
      "name": "uniform",
      "label": "Uniform",
-     "description": "Uniform id. Needs a tag. Empty is random.",
+     "description": "Uniform id for the faction and class: 1 is the plain one, -1 random. Needs a tag.",
      "type": "number",
      "min": -1,
-     "max": 50,
-     "step": 1,
-     "hardMax": 1000
+     "hardMax": 100000,
+     "step": 1
     }
    ]
   },
@@ -2667,7 +5372,8 @@
      "type": "number",
      "min": 0,
      "max": 1,
-     "step": 0.0025
+     "step": 0.0025,
+     "typed": true
     }
    ],
    "more": [
@@ -2742,71 +5448,6 @@
   {
    "category": "Bots",
    "covers": [
-    "carbonPlayers grantScore"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Grant score",
-   "meta": "carbonPlayers",
-   "help": "Gives a player or bot score, with a reason.",
-   "template": "carbonPlayers grantScore {player} {score} {reason}",
-   "run": "Grant",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Who gets the score.",
-     "type": "player"
-    },
-    {
-     "name": "score",
-     "label": "Score",
-     "description": "Points to give.",
-     "type": "number",
-     "min": -100,
-     "max": 100,
-     "step": 1,
-     "hardMax": 1000,
-     "value": 10
-    },
-    {
-     "name": "reason",
-     "label": "Reason",
-     "description": "Shown with the score. Optional.",
-     "type": "text",
-     "placeholder": "Optional"
-    }
-   ]
-  },
-  {
-   "category": "Bots",
-   "covers": [
-    "carbonPlayers devMode"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Dev mode",
-   "meta": "carbonPlayers",
-   "help": "Adds bots under direct control, with forced input on.",
-   "template": "carbonPlayers devMode {total}",
-   "run": "Start",
-   "options": [
-    {
-     "name": "total",
-     "label": "How many",
-     "description": "Bots to add.",
-     "type": "number",
-     "min": 1,
-     "max": 20,
-     "step": 1,
-     "hardMax": 100,
-     "value": 1
-    }
-   ]
-  },
-  {
-   "category": "Bots",
-   "covers": [
     "carbonPlayers mimicPlayer"
    ],
    "delegable": false,
@@ -2818,263 +5459,7 @@
    "run": "Toggle"
   },
   {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers forceInputAxis",
-    "carbonPlayers forceInputRotation",
-    "carbonPlayers autoWeaponSwitchToggle",
-    "carbonPlayers setRunning"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot switches",
-   "meta": "carbonPlayers",
-   "help": "Switches a control on or off for every bot or one bot.",
-   "template": "carbonPlayers {setting} {state} {bot}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "setting",
-     "label": "Setting",
-     "description": "Which control.",
-     "type": "set",
-     "values": [
-      {
-       "value": "forceInputAxis",
-       "label": "Forced movement",
-       "description": "On: the bot moves by the Move values, not its own."
-      },
-      {
-       "value": "forceInputRotation",
-       "label": "Forced turning",
-       "description": "On: the bot turns by the Turn value, not its own."
-      },
-      {
-       "value": "autoWeaponSwitchToggle",
-       "label": "Auto weapon switch",
-       "description": "On: the bot picks its weapon itself."
-      },
-      {
-       "value": "setRunning",
-       "label": "Running",
-       "description": "On: the bot runs."
-      }
-     ],
-     "value": "forceInputAxis"
-    },
-    {
-     "name": "state",
-     "label": "State",
-     "description": "On or off.",
-     "type": "set",
-     "values": [
-      {
-       "value": "true",
-       "label": "On"
-      },
-      {
-       "value": "false",
-       "label": "Off"
-      }
-     ],
-     "value": "true"
-    },
-    {
-     "name": "bot",
-     "label": "Bots",
-     "description": "Every bot, or one of them.",
-     "type": "bots"
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers inputAxis",
-    "carbonPlayers inputRotation",
-    "carbonPlayers pitch",
-    "carbonPlayers yaw"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot movement",
-   "meta": "carbonPlayers",
-   "help": "Moves, turns or aims bots. Moving and turning need Forced movement or Forced turning on.",
-   "template": "carbonPlayers {what} {x} {y} {value} {pitch} {yaw} {bot}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Which input.",
-     "type": "set",
-     "values": [
-      {
-       "value": "inputAxis",
-       "label": "Move",
-       "description": "Sideways and forward input, each from -1 to 1."
-      },
-      {
-       "value": "inputRotation",
-       "label": "Turn",
-       "description": "The heading to face, in degrees."
-      },
-      {
-       "value": "pitch",
-       "label": "Look up or down",
-       "description": "From -1.5 to 2."
-      },
-      {
-       "value": "yaw",
-       "label": "Look sideways",
-       "description": "From -90 to 90."
-      }
-     ],
-     "value": "inputAxis"
-    },
-    {
-     "name": "x",
-     "label": "Sideways",
-     "description": "-1 is left, 1 is right.",
-     "type": "number",
-     "min": -1,
-     "max": 1,
-     "step": 0.1,
-     "value": 0,
-     "when": {
-      "what": [
-       "inputAxis"
-      ]
-     }
-    },
-    {
-     "name": "y",
-     "label": "Forward",
-     "description": "-1 is back, 1 is forward.",
-     "type": "number",
-     "min": -1,
-     "max": 1,
-     "step": 0.1,
-     "value": 1,
-     "when": {
-      "what": [
-       "inputAxis"
-      ]
-     }
-    },
-    {
-     "name": "value",
-     "label": "Heading",
-     "description": "Degrees.",
-     "type": "number",
-     "min": 0,
-     "max": 360,
-     "step": 1,
-     "value": 0,
-     "when": {
-      "what": [
-       "inputRotation"
-      ]
-     }
-    },
-    {
-     "name": "pitch",
-     "label": "Pitch",
-     "description": "From -1.5 to 2.",
-     "type": "number",
-     "min": -1.5,
-     "max": 2,
-     "step": 0.1,
-     "value": 0,
-     "when": {
-      "what": [
-       "pitch"
-      ]
-     }
-    },
-    {
-     "name": "yaw",
-     "label": "Yaw",
-     "description": "From -90 to 90.",
-     "type": "number",
-     "min": -90,
-     "max": 90,
-     "step": 1,
-     "value": 0,
-     "when": {
-      "what": [
-       "yaw"
-      ]
-     }
-    },
-    {
-     "name": "bot",
-     "label": "Bots",
-     "description": "Every bot, or one of them.",
-     "type": "bots"
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers combinedInput"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Combined input",
-   "meta": "carbonPlayers",
-   "help": "Sets one bot's movement, heading and actions in one go.",
-   "template": "carbonPlayers combinedInput {player} {x} {y} {heading} {actions}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot it acts on.",
-     "type": "player"
-    },
-    {
-     "name": "x",
-     "label": "Sideways",
-     "description": "-1 is left, 1 is right.",
-     "type": "number",
-     "min": -1,
-     "max": 1,
-     "step": 0.1,
-     "value": 0
-    },
-    {
-     "name": "y",
-     "label": "Forward",
-     "description": "-1 is back, 1 is forward.",
-     "type": "number",
-     "min": -1,
-     "max": 1,
-     "step": 0.1,
-     "value": 1
-    },
-    {
-     "name": "heading",
-     "label": "Heading",
-     "description": "Degrees.",
-     "type": "number",
-     "min": 0,
-     "max": 360,
-     "step": 1,
-     "value": 0
-    },
-    {
-     "name": "actions",
-     "label": "Actions",
-     "description": "Player actions to start, separated by spaces. Optional.",
-     "type": "text",
-     "placeholder": "e.g. Jump"
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
+   "category": "Bots",
    "covers": [
     "carbonPlayers playerAction"
    ],
@@ -3082,17 +5467,678 @@
    "safeOutput": true,
    "label": "Bot action",
    "meta": "carbonPlayers",
-   "help": "Makes bots do one action. MeleeStrikeRandom strikes in a random direction.",
+   "help": "Makes bots do one action. Low level steps such as finishing a reload are left out.",
    "template": "carbonPlayers playerAction {action} {bot}",
    "run": "Do",
    "options": [
+    {
+     "name": "kind",
+     "label": "Kind",
+     "description": "Narrows the action list.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Firearm"
+      },
+      {
+       "value": "Melee"
+      },
+      {
+       "value": "Movement"
+      },
+      {
+       "value": "Gestures"
+      }
+     ],
+     "value": "Firearm"
+    },
     {
      "name": "action",
      "label": "Action",
      "description": "The action.",
      "type": "set",
-     "values": "@list Actions",
-     "value": "Jump"
+     "values": [
+      {
+       "value": "StartAimingFirearm",
+       "label": "Start Aiming Firearm",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "StopAimingFirearm",
+       "label": "Stop Aiming Firearm",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "FireFirearm",
+       "label": "Fire Firearm",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "FireDryFirearm",
+       "label": "Fire Dry Firearm",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "StartReloadFirearm",
+       "label": "Start Reload Firearm",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "StartBayonetAttach",
+       "label": "Start Bayonet Attach",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "StartBayonetDetach",
+       "label": "Start Bayonet Detach",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "SwitchWeapon",
+       "label": "Switch Weapon",
+       "when": {
+        "kind": [
+         "Firearm"
+        ]
+       }
+      },
+      {
+       "value": "EnableCombatStance",
+       "label": "Enable Combat Stance",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "DisableCombatStance",
+       "label": "Disable Combat Stance",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeStrikeRandom",
+       "label": "Random melee strike",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeStrikeHigh",
+       "label": "Melee Strike High",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeStrikeLow",
+       "label": "Melee Strike Low",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeStrikeLeft",
+       "label": "Melee Strike Left",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeStrikeRight",
+       "label": "Melee Strike Right",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeBlockHigh",
+       "label": "Melee Block High",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeBlockLow",
+       "label": "Melee Block Low",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeBlockLeft",
+       "label": "Melee Block Left",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "MeleeBlockRight",
+       "label": "Melee Block Right",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "StopMeleeBlock",
+       "label": "Stop Melee Block",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "ExecuteSecondaryAttack",
+       "label": "Execute Secondary Attack",
+       "when": {
+        "kind": [
+         "Melee"
+        ]
+       }
+      },
+      {
+       "value": "Jump",
+       "label": "Jump",
+       "when": {
+        "kind": [
+         "Movement"
+        ]
+       }
+      },
+      {
+       "value": "Run",
+       "label": "Run",
+       "when": {
+        "kind": [
+         "Movement"
+        ]
+       }
+      },
+      {
+       "value": "Crouch",
+       "label": "Crouch",
+       "when": {
+        "kind": [
+         "Movement"
+        ]
+       }
+      },
+      {
+       "value": "StartCrouching",
+       "label": "Start Crouching",
+       "when": {
+        "kind": [
+         "Movement"
+        ]
+       }
+      },
+      {
+       "value": "StopCrouching",
+       "label": "Stop Crouching",
+       "when": {
+        "kind": [
+         "Movement"
+        ]
+       }
+      },
+      {
+       "value": "PlayerAutoWalk",
+       "label": "Player Auto Walk",
+       "when": {
+        "kind": [
+         "Movement"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDanceGanGamStyle",
+       "label": "Dance Gan Gam Style",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDanceHipHop",
+       "label": "Dance Hip Hop",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDanceThriller",
+       "label": "Dance Thriller",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDanceBelly",
+       "label": "Dance Belly",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureMusketKick",
+       "label": "Musket Kick",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureMusketCrouch",
+       "label": "Musket Crouch",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureInstrumentBass",
+       "label": "Instrument Bass",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureInstrumentGuitar",
+       "label": "Instrument Guitar",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureInstrumentDrums",
+       "label": "Instrument Drums",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureSalute",
+       "label": "Salute",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGesturePointing",
+       "label": "Pointing",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureLookingHorizon",
+       "label": "Looking Horizon",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureMaleLayingDownPose",
+       "label": "Male Laying Down Pose",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureSaluteMusket",
+       "label": "Salute Musket",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGesturePresentArmsMusket",
+       "label": "Present Arms Musket",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGesturePray",
+       "label": "Pray",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureSurrender",
+       "label": "Surrender",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGesturePoint",
+       "label": "Point",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureWave",
+       "label": "Wave",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureSillyDance",
+       "label": "Silly Dance",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureSaluteSword",
+       "label": "Salute Sword",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureAttentionWave",
+       "label": "Attention Wave",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDancingTwerk",
+       "label": "Dancing Twerk",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDancingFunny",
+       "label": "Dancing Funny",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureSwingDancing",
+       "label": "Swing Dancing",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureNorthernSoulFloorCombo",
+       "label": "Northern Soul Floor Combo",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureBackFlip",
+       "label": "Back Flip",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGesturePanic",
+       "label": "Panic",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureSitDown",
+       "label": "Sit Down",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureCharge",
+       "label": "Charge",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureTauntAxe",
+       "label": "Taunt Axe",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureTauntAxe2",
+       "label": "Taunt Axe2",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureCheer",
+       "label": "Cheer",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureRPSPaper",
+       "label": "RPSPaper",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureRPSRock",
+       "label": "RPSRock",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureRPSScissors",
+       "label": "RPSScissors",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureWhistle",
+       "label": "Whistle",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGesturePreach",
+       "label": "Preach",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDrunk",
+       "label": "Drunk",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureJig",
+       "label": "Jig",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureLookout",
+       "label": "Lookout",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureDrinkTea",
+       "label": "Drink Tea",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "PlayerGestureRingBell",
+       "label": "Ring Bell",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      },
+      {
+       "value": "StopGestureAnimation",
+       "label": "Stop Gesture Animation",
+       "when": {
+        "kind": [
+         "Gestures"
+        ]
+       }
+      }
+     ],
+     "value": "FireFirearm"
     },
     {
      "name": "bot",
@@ -3103,7 +6149,7 @@
    ]
   },
   {
-   "category": "Bot control",
+   "category": "Bots",
    "covers": [
     "carbonPlayers switchWeapon",
     "carbonPlayers switchNextWeapon"
@@ -3117,12 +6163,1006 @@
    "run": "Switch",
    "options": [
     {
+     "name": "kind",
+     "label": "Kind",
+     "description": "Narrows the weapon list.",
+     "type": "set",
+     "values": [
+      {
+       "value": "Muskets"
+      },
+      {
+       "value": "Rifles"
+      },
+      {
+       "value": "Carbines"
+      },
+      {
+       "value": "Pistols"
+      },
+      {
+       "value": "Blunderbusses"
+      },
+      {
+       "value": "WW1 guns"
+      },
+      {
+       "value": "Swords"
+      },
+      {
+       "value": "Axes"
+      },
+      {
+       "value": "Knives"
+      },
+      {
+       "value": "Pikes and spontoons"
+      },
+      {
+       "value": "WW1 melee"
+      },
+      {
+       "value": "Thrown"
+      },
+      {
+       "value": "Tools"
+      }
+     ],
+     "value": "Muskets"
+    },
+    {
      "name": "weapon",
      "label": "Weapon",
-     "description": "The weapon.",
+     "description": "The weapon. Skins are left out.",
      "type": "set",
-     "values": "@list Weapons",
-     "value": "Unarmed"
+     "values": [
+      {
+       "value": "Sword_1796_Epee",
+       "label": "1796 Epee",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1805_Epee",
+       "label": "1805 Epee",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Sabre_Officier_Infanterie",
+       "label": "Sabre Officier Infanterie",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "DeconstructingHammer",
+       "label": "DeconstructingHammer",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "ConstructingHammer",
+       "label": "ConstructingHammer",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "DiggingSpade",
+       "label": "DiggingSpade",
+       "when": {
+        "kind": [
+         "Tools"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Charleville_Musket_IXXIII_Standard_Year",
+       "label": "Charleville Musket IXXIII Standard Year",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Land_Pattern_Musket_Brown_Bess",
+       "label": "Land Pattern Musket Brown Bess",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Elliot_Carbine",
+       "label": "Elliot Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Charleville_Cavalry_Carbine_IXXIII",
+       "label": "Charleville Cavalry Carbine IXXIII",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Baker_Rifle_Pattern_1800",
+       "label": "Baker Rifle Pattern 1800",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_French_Pistol_XIII",
+       "label": "French Pistol XIII",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Land_Pattern_Pistol",
+       "label": "Land Pattern Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_French_Blunderbuss",
+       "label": "French Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_Variation1",
+       "label": "Variation1",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_British_2Handed_Axe",
+       "label": "British 2Handed Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe1H_Carpenter_Adze",
+       "label": "Carpenter Adze",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Axe1H_Carpenter_Axe",
+       "label": "Carpenter Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Sword_An_XI_Light_Sabre",
+       "label": "An XI Light Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1715_Pattern_Sabre",
+       "label": "1715 Pattern Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Baker_Rifle_Bayonet",
+       "label": "Baker Rifle Bayonet",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Sabre_Briquet",
+       "label": "Sabre Briquet",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_British_Hanger",
+       "label": "British Hanger",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_French_Hanger",
+       "label": "French Hanger",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1804_Pattern_Naval_Cutlass",
+       "label": "1804 Pattern Naval Cutlass",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Year_IX_Boarding_Sabre",
+       "label": "Year IX Boarding Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Knife_British_Dagger",
+       "label": "British Dagger",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_French_Dagger",
+       "label": "French Dagger",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_British_Knife",
+       "label": "British Knife",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Knife_French_Knife",
+       "label": "French Knife",
+       "when": {
+        "kind": [
+         "Knives"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_British_Boarding_Pike",
+       "label": "British Boarding Pike",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_French_Boarding_Pike",
+       "label": "French Boarding Pike",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Pattern_1803_Flank_Officer_Sabre",
+       "label": "Pattern 1803 Flank Officer Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_1796_Pattern_Light_Sabre",
+       "label": "1796 Pattern Light Sabre",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Epee_Sword",
+       "label": "Russian Epee Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Hussar_Sword",
+       "label": "Russian Hussar Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Cuirassier_Sword",
+       "label": "Russian Cuirassier Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Russian_Rifle_Sword",
+       "label": "Russian Rifle Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Russian_1809_Pistol",
+       "label": "Russian 1809 Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Russian_Musket_Pattern_1808",
+       "label": "Russian Musket Pattern 1808",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Russian_Rifle_Pattern_1806",
+       "label": "Russian Rifle Pattern 1806",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Russian_Cuirassier_Carbine",
+       "label": "Russian Cuirassier Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Claymore",
+       "label": "Claymore",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_LeeEnfield_MKIII",
+       "label": "LeeEnfield MKIII",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_Gewehr_98",
+       "label": "Mauser Gewehr 98",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1903_Springfield",
+       "label": "M1903 Springfield",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Lebel_Model_1886",
+       "label": "Lebel Model 1886",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Webley_Revolver_MKIV",
+       "label": "Webley Revolver MKIV",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Modele_1892_Revolver",
+       "label": "Modele 1892 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1917_Revolver",
+       "label": "M1917 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Mauser_C78_Revolver",
+       "label": "Mauser C78 Revolver",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Pattern_1897_Officer_Sword",
+       "label": "Pattern 1897 Officer Sword",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1882_Sabre_d_officier",
+       "label": "M1882 Sabre d officier",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Model_1902_Army_Officers_Sword",
+       "label": "Model 1902 Army Officers Sword",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1889_infantrie_saebel",
+       "label": "M1889 infantrie saebel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_British_Trench_Club",
+       "label": "British Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_French_Trench_Club",
+       "label": "French Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_German_Trench_Club",
+       "label": "German Trench Club",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_P1907_Trench_Knife",
+       "label": "P1907 Trench Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1916_Vengeur_Knife",
+       "label": "M1916 Vengeur Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_1918_Trench_Knife",
+       "label": "1918 Trench Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_German_Boker_Knife",
+       "label": "German Boker Knife",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Allied_Shovel",
+       "label": "Allied Shovel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_CentralPower_Shovel",
+       "label": "CentralPower Shovel",
+       "when": {
+        "kind": [
+         "WW1 melee"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_MillsGrenade_MKII",
+       "label": "MillsGrenade MKII",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_Stielhandgranate_1916",
+       "label": "Stielhandgranate 1916",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_No37_MKI",
+       "label": "No37 MKI",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_HandNebelBombe",
+       "label": "HandNebelBombe",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_TNT",
+       "label": "TNT",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Russian_Spontoon",
+       "label": "Russian Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Prussian_Spontoon",
+       "label": "Prussian Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_French_Spontoon",
+       "label": "French Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_British_Spontoon",
+       "label": "British Spontoon",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Scimitar",
+       "label": "Scimitar",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Napoleons_Sword",
+       "label": "Napoleons Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Yatagan_Sword",
+       "label": "Yatagan Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Frying_Pan",
+       "label": "Frying Pan",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_Sapper_2Handed_Axe",
+       "label": "Sapper 2Handed Axe",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Halberd",
+       "label": "Halberd",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Spanish_Escopeta_Musket",
+       "label": "Spanish Escopeta Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Ottoman_Tufenk_Musket",
+       "label": "Ottoman Tufenk Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Boutet_Musket",
+       "label": "Boutet Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Sporting_Rifle",
+       "label": "Sporting Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Carbine_Sporting_Carbine",
+       "label": "Sporting Carbine",
+       "when": {
+        "kind": [
+         "Carbines"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Le_Page_Pistol",
+       "label": "Le Page Pistol",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Blunderbuss_Nock_Gun_Blunderbuss",
+       "label": "Nock Gun Blunderbuss",
+       "when": {
+        "kind": [
+         "Blunderbusses"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Iroquois_Musket",
+       "label": "Iroquois Musket",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Frontlines_M1897_Trench_Gun",
+       "label": "M1897 Trench Gun",
+       "when": {
+        "kind": [
+         "WW1 guns"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Whiskey_Bottle",
+       "label": "Whiskey Bottle",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Rum_Bottle",
+       "label": "Rum Bottle",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Nelson",
+       "label": "Nelson",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Pistol_Nelson",
+       "label": "Nelson",
+       "when": {
+        "kind": [
+         "Pistols"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Peg_Leg",
+       "label": "Peg Leg",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Musket_Barbary",
+       "label": "Barbary",
+       "when": {
+        "kind": [
+         "Muskets"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Battle_Axe",
+       "label": "Battle Axe",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_War_Hammer",
+       "label": "War Hammer",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Grenade_Grenadier",
+       "label": "Grenadier",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Satchel_Carpenter",
+       "label": "Carpenter",
+       "when": {
+        "kind": [
+         "Thrown"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Tomahawk",
+       "label": "Tomahawk",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_American_Officer_Sword",
+       "label": "American Officer Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_British_Officer_Sword",
+       "label": "British Officer Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Sword_Dragoon_Sword",
+       "label": "Dragoon Sword",
+       "when": {
+        "kind": [
+         "Swords"
+        ]
+       }
+      },
+      {
+       "value": "Rifle_Long_Rifle",
+       "label": "Long Rifle",
+       "when": {
+        "kind": [
+         "Rifles"
+        ]
+       }
+      },
+      {
+       "value": "Axe2H_The_Log",
+       "label": "The Log",
+       "when": {
+        "kind": [
+         "Axes"
+        ]
+       }
+      },
+      {
+       "value": "Spontoon_Pitchfork",
+       "label": "Pitchfork",
+       "when": {
+        "kind": [
+         "Pikes and spontoons"
+        ]
+       }
+      }
+     ],
+     "value": "Sword_1796_Epee"
     },
     {
      "name": "bot",
@@ -3139,65 +7179,7 @@
    ]
   },
   {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers pickupWeapon",
-    "carbonPlayers dropWeapon",
-    "carbonPlayers dropAllWeapons"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot weapons",
-   "meta": "carbonPlayers",
-   "help": "Gives a bot a weapon, or makes it drop one or all.",
-   "template": "carbonPlayers {what} {player} {weapon}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Pick up or drop.",
-     "type": "set",
-     "values": [
-      {
-       "value": "pickupWeapon",
-       "label": "Pick up"
-      },
-      {
-       "value": "dropWeapon",
-       "label": "Drop"
-      },
-      {
-       "value": "dropAllWeapons",
-       "label": "Drop all"
-      }
-     ],
-     "value": "pickupWeapon"
-    },
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot it acts on.",
-     "type": "player"
-    },
-    {
-     "name": "weapon",
-     "label": "Weapon",
-     "description": "The weapon.",
-     "type": "set",
-     "values": "@list Weapons",
-     "value": "Unarmed",
-     "when": {
-      "what": [
-       "pickupWeapon",
-       "dropWeapon"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
+   "category": "Bots",
    "covers": [
     "carbonPlayers voicePhrase",
     "carbonPlayers randomVoicePhrase"
@@ -3249,491 +7231,59 @@
    ]
   },
   {
-   "category": "Bot control",
+   "category": "Bots",
    "covers": [
-    "carbonPlayers equipCarryableItem"
+    "carbonPlayers spawnRoster"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Spawn full roster",
+   "meta": "carbonPlayers",
+   "help": "Adds bots that fill each side's class slots as the map's class limits allow. The same seed gives the same picks.",
+   "template": "carbonPlayers spawnRoster {total} {seed}",
+   "run": "Spawn",
+   "options": [
+    {
+     "name": "total",
+     "label": "Bots",
+     "description": "How many bots in all.",
+     "type": "number",
+     "min": 1,
+     "max": 100,
+     "step": 1,
+     "hardMax": 250,
+     "value": 20,
+     "typed": true
+    },
+    {
+     "name": "seed",
+     "label": "Seed",
+     "description": "Empty picks at random.",
+     "type": "number",
+     "min": 0,
+     "hardMax": 1000000,
+     "step": 1
+    }
+   ]
+  },
+  {
+   "category": "Bots",
+   "covers": [
+    "carbonPlayers reload"
    ],
    "delegable": false,
    "safeOutput": true,
-   "label": "Bot carry item",
+   "label": "Reload",
    "meta": "carbonPlayers",
-   "help": "Makes bots carry an item.",
-   "template": "carbonPlayers equipCarryableItem {item} {bot}",
-   "run": "Equip",
+   "help": "Reloads the equipped firearm of every bot or one.",
+   "template": "carbonPlayers reload {bot}",
+   "run": "Reload",
    "options": [
-    {
-     "name": "item",
-     "label": "Item",
-     "description": "What to carry.",
-     "type": "set",
-     "values": "@list Carryables",
-     "value": "Lantern"
-    },
     {
      "name": "bot",
      "label": "Bots",
      "description": "Every bot, or one of them.",
      "type": "bots"
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers startHealing",
-    "carbonPlayers stopHealing"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot healing",
-   "meta": "carbonPlayers",
-   "help": "Makes a bot heal someone, or stop.",
-   "template": "carbonPlayers {what} {player} {healed} {mode}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Start or stop.",
-     "type": "set",
-     "values": [
-      {
-       "value": "startHealing",
-       "label": "Start"
-      },
-      {
-       "value": "stopHealing",
-       "label": "Stop"
-      }
-     ],
-     "value": "startHealing"
-    },
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot that heals.",
-     "type": "player"
-    },
-    {
-     "name": "healed",
-     "label": "Healed",
-     "description": "Who is healed.",
-     "type": "player",
-     "when": {
-      "what": [
-       "startHealing"
-      ]
-     }
-    },
-    {
-     "name": "mode",
-     "label": "Mode",
-     "description": "How the bot heals.",
-     "type": "set",
-     "values": "@list Healing",
-     "value": "OthersHealing",
-     "when": {
-      "what": [
-       "startHealing"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers instrumentPlay",
-    "carbonPlayers instrumentStop"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot instrument",
-   "meta": "carbonPlayers",
-   "help": "Makes a bot play a song, or stop.",
-   "template": "carbonPlayers {what} {player} {instrument} {song}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Play or stop.",
-     "type": "set",
-     "values": [
-      {
-       "value": "instrumentPlay",
-       "label": "Play"
-      },
-      {
-       "value": "instrumentStop",
-       "label": "Stop"
-      }
-     ],
-     "value": "instrumentPlay"
-    },
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot it acts on.",
-     "type": "player"
-    },
-    {
-     "name": "instrument",
-     "label": "Instrument",
-     "description": "Which instrument.",
-     "type": "set",
-     "values": "@list Instruments",
-     "value": "Fife",
-     "when": {
-      "what": [
-       "instrumentPlay"
-      ]
-     }
-    },
-    {
-     "name": "song",
-     "label": "Song",
-     "description": "The song's number.",
-     "type": "number",
-     "min": 0,
-     "max": 50,
-     "step": 1,
-     "hardMax": 1000,
-     "value": 0,
-     "when": {
-      "what": [
-       "instrumentPlay"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers interactableObject",
-    "carbonPlayers interactableObjectUpdateCannon",
-    "carbonPlayers interactableObjectUpdateMG",
-    "carbonPlayers interactableObjectUpdateMovingCannon",
-    "carbonPlayers interactableObjectUpdateMovingLadder",
-    "carbonPlayers interactableObjectUpdateMovingRocket"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot uses object",
-   "meta": "carbonPlayers",
-   "help": "Makes a bot use or aim an interactable object. Object list gives the ids. Vectors are x,y,z with no spaces.",
-   "template": "carbonPlayers {what} {player} {object} {ship} {arguments}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Use the object, or aim one in use.",
-     "type": "set",
-     "values": [
-      {
-       "value": "interactableObject",
-       "label": "Use",
-       "description": "Then: activation type, next transition index."
-      },
-      {
-       "value": "interactableObjectUpdateCannon",
-       "label": "Aim cannon",
-       "description": "Then: x aim, y aim."
-      },
-      {
-       "value": "interactableObjectUpdateMG",
-       "label": "Aim machine gun",
-       "description": "Then: x aim, y aim."
-      },
-      {
-       "value": "interactableObjectUpdateMovingCannon",
-       "label": "Aim moving cannon",
-       "description": "Then: x aim, y aim, x move, vector, vector."
-      },
-      {
-       "value": "interactableObjectUpdateMovingLadder",
-       "label": "Move ladder",
-       "description": "Then: vector, x move."
-      },
-      {
-       "value": "interactableObjectUpdateMovingRocket",
-       "label": "Aim moving rocket",
-       "description": "Then: x aim, y aim, vector, x move."
-      }
-     ],
-     "value": "interactableObject"
-    },
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot it acts on.",
-     "type": "player"
-    },
-    {
-     "name": "object",
-     "label": "Object",
-     "description": "The object's id from the object list.",
-     "type": "number",
-     "min": 0,
-     "max": 500,
-     "step": 1,
-     "hardMax": 100000,
-     "value": 0
-    },
-    {
-     "name": "ship",
-     "label": "Ship",
-     "description": "The ship's id, 0 for the map.",
-     "type": "number",
-     "min": 0,
-     "max": 50,
-     "step": 1,
-     "hardMax": 1000,
-     "value": 0
-    },
-    {
-     "name": "arguments",
-     "label": "Values",
-     "description": "The rest, separated by spaces, as the What row describes.",
-     "type": "text",
-     "placeholder": "Values"
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers mountVehicle",
-    "carbonPlayers dismountVehicle"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot horse",
-   "meta": "carbonPlayers",
-   "help": "Puts a bot on a horse, or takes it off.",
-   "template": "carbonPlayers {what} {player} {vehicle} {seat}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Mount or dismount.",
-     "type": "set",
-     "values": [
-      {
-       "value": "mountVehicle",
-       "label": "Mount"
-      },
-      {
-       "value": "dismountVehicle",
-       "label": "Dismount"
-      }
-     ],
-     "value": "mountVehicle"
-    },
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot it acts on.",
-     "type": "player"
-    },
-    {
-     "name": "vehicle",
-     "label": "Horse",
-     "description": "The horse's id from List horses.",
-     "type": "number",
-     "min": 0,
-     "max": 200,
-     "step": 1,
-     "hardMax": 10000,
-     "value": 0,
-     "when": {
-      "what": [
-       "mountVehicle"
-      ]
-     }
-    },
-    {
-     "name": "seat",
-     "label": "Mount point",
-     "description": "Mount trigger id. Empty is the first.",
-     "type": "number",
-     "min": 0,
-     "max": 10,
-     "step": 1,
-     "when": {
-      "what": [
-       "mountVehicle"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers highCommandOrder"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot order",
-   "meta": "carbonPlayers",
-   "help": "Makes a bot give an officer, sergeant or captain order.",
-   "template": "carbonPlayers highCommandOrder {player} {order} {position} {rotation}",
-   "run": "Order",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot it acts on.",
-     "type": "player"
-    },
-    {
-     "name": "order",
-     "label": "Order",
-     "description": "Which order.",
-     "type": "set",
-     "values": "@list Orders",
-     "value": "OfficerCharge"
-    },
-    {
-     "name": "position",
-     "label": "Position",
-     "description": "Where the order points, as x,y,z.",
-     "type": "text",
-     "placeholder": "x,y,z"
-    },
-    {
-     "name": "rotation",
-     "label": "Rotation",
-     "description": "Degrees.",
-     "type": "number",
-     "min": 0,
-     "max": 360,
-     "step": 1,
-     "value": 0
-    }
-   ]
-  },
-  {
-   "category": "Bot control",
-   "covers": [
-    "carbonPlayers sapperChangeMode",
-    "carbonPlayers sapperBuildItem"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Bot sapper",
-   "meta": "carbonPlayers",
-   "help": "Switches a sapper bot's tool mode, or makes it build an emplacement.",
-   "template": "carbonPlayers {what} {player} {mode} {type} {position} {rotation} {parent} {socket}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Change mode or build.",
-     "type": "set",
-     "values": [
-      {
-       "value": "sapperChangeMode",
-       "label": "Change mode"
-      },
-      {
-       "value": "sapperBuildItem",
-       "label": "Build"
-      }
-     ],
-     "value": "sapperChangeMode"
-    },
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "The bot it acts on.",
-     "type": "player"
-    },
-    {
-     "name": "mode",
-     "label": "Mode",
-     "description": "The tool mode.",
-     "type": "set",
-     "values": "@list SapperModes",
-     "value": "HammerConstructMode",
-     "when": {
-      "what": [
-       "sapperChangeMode"
-      ]
-     }
-    },
-    {
-     "name": "type",
-     "label": "Emplacement",
-     "description": "What to build.",
-     "type": "set",
-     "values": "@enum emplacementLimit",
-     "value": "Palisade",
-     "when": {
-      "what": [
-       "sapperBuildItem"
-      ]
-     }
-    },
-    {
-     "name": "position",
-     "label": "Position",
-     "description": "Where, as x,y,z.",
-     "type": "text",
-     "placeholder": "x,y,z",
-     "when": {
-      "what": [
-       "sapperBuildItem"
-      ]
-     }
-    },
-    {
-     "name": "rotation",
-     "label": "Rotation",
-     "description": "Rotation as x,y,z degrees.",
-     "type": "text",
-     "placeholder": "0,0,0",
-     "when": {
-      "what": [
-       "sapperBuildItem"
-      ]
-     }
-    },
-    {
-     "name": "parent",
-     "label": "Parent",
-     "description": "Parent object id.",
-     "type": "number",
-     "min": 0,
-     "max": 500,
-     "step": 1,
-     "hardMax": 100000,
-     "value": 0,
-     "when": {
-      "what": [
-       "sapperBuildItem"
-      ]
-     }
-    },
-    {
-     "name": "socket",
-     "label": "Socket",
-     "description": "Socket id.",
-     "type": "number",
-     "min": 0,
-     "max": 255,
-     "step": 1,
-     "value": 0,
-     "when": {
-      "what": [
-       "sapperBuildItem"
-      ]
-     }
     }
    ]
   },
@@ -3794,7 +7344,8 @@
      "min": 0,
      "max": 255,
      "step": 1,
-     "value": 255
+     "value": 255,
+     "typed": true
     },
     {
      "name": "name",
@@ -3816,15 +7367,40 @@
    "label": "Remove ships",
    "meta": "removeShips",
    "help": "Removes one ship by its id, or all of them.",
-   "template": "removeShips {ship}",
+   "template": "removeShips {scope} {ship}",
    "run": "Remove",
    "options": [
     {
+     "name": "scope",
+     "label": "Ships",
+     "description": "Every ship, or one by its id.",
+     "type": "set",
+     "values": [
+      {
+       "value": "all",
+       "label": "Every ship"
+      },
+      {
+       "value": "",
+       "label": "One ship"
+      }
+     ],
+     "value": "all"
+    },
+    {
      "name": "ship",
-     "label": "Ship",
-     "description": "The ship's id from the ship list, or all.",
-     "type": "text",
-     "placeholder": "all"
+     "label": "Ship id",
+     "description": "The ship's id from Ship list.",
+     "type": "number",
+     "min": 0,
+     "hardMax": 100000,
+     "value": 1,
+     "when": {
+      "scope": [
+       ""
+      ]
+     },
+     "step": 1
     }
    ],
    "confirm": true
@@ -3840,15 +7416,40 @@
    "label": "Bring ships",
    "meta": "teleportShips",
    "help": "Teleports one ship, or all of them in rows, to where you stand.",
-   "template": "teleportShips {ship} {spacing} {perRow}",
+   "template": "teleportShips {scope} {ship} {spacing} {perRow}",
    "run": "Bring",
    "options": [
     {
+     "name": "scope",
+     "label": "Ships",
+     "description": "Every ship, or one by its id.",
+     "type": "set",
+     "values": [
+      {
+       "value": "all",
+       "label": "Every ship"
+      },
+      {
+       "value": "",
+       "label": "One ship"
+      }
+     ],
+     "value": "all"
+    },
+    {
      "name": "ship",
-     "label": "Ship",
-     "description": "The ship's id from the ship list, or all.",
-     "type": "text",
-     "placeholder": "all"
+     "label": "Ship id",
+     "description": "The ship's id from Ship list.",
+     "type": "number",
+     "min": 0,
+     "hardMax": 100000,
+     "value": 1,
+     "when": {
+      "scope": [
+       ""
+      ]
+     },
+     "step": 1
     },
     {
      "name": "spacing",
@@ -3858,7 +7459,8 @@
      "min": 10,
      "max": 200,
      "step": 5,
-     "hardMax": 1000
+     "hardMax": 1000,
+     "typed": true
     },
     {
      "name": "perRow",
@@ -3919,7 +7521,7 @@
    "run": "Show"
   },
   {
-   "category": "Vehicles",
+   "category": "Horses",
    "covers": [
     "vehiclesSpawn"
    ],
@@ -3961,8 +7563,8 @@
        "label": "Hussar"
       },
       {
-       "value": "Dragoon",
-       "label": "Dragoon"
+       "value": "CuirassierDragoon",
+       "label": "Cuirassier or dragoon"
       }
      ],
      "defaultLabel": "random"
@@ -3970,259 +7572,31 @@
    ]
   },
   {
-   "category": "Vehicles",
+   "category": "Server",
    "covers": [
-    "vehiclesDespawn"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Remove horses",
-   "meta": "vehiclesDespawn",
-   "help": "Removes one horse by its id, or every horse.",
-   "template": "vehiclesDespawn {vehicle}",
-   "run": "Remove",
-   "options": [
-    {
-     "name": "vehicle",
-     "label": "Horse",
-     "description": "The horse's id from List horses. Empty removes every horse.",
-     "type": "text",
-     "placeholder": "All"
-    }
-   ],
-   "confirm": true
-  },
-  {
-   "category": "Vehicles",
-   "covers": [
-    "vehiclesManager listVehicles"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "List horses",
-   "meta": "vehiclesManager",
-   "help": "Lists every horse with its id and first rider.",
-   "template": "vehiclesManager listVehicles",
-   "run": "Show"
-  },
-  {
-   "category": "Vehicles",
-   "covers": [
-    "vehiclesManager forceInputAxis",
-    "vehiclesManager forceCappedSpeed",
-    "vehiclesManager forceRandomInputAxis"
+    "restart status",
+    "restart now",
+    "restart cancel",
+    "restart"
    ],
    "delegable": false,
    "safeOutput": true,
-   "label": "Horse switches",
-   "meta": "vehiclesManager",
-   "help": "Switches a control on or off for every horse or one.",
-   "template": "vehiclesManager {setting} {state} {vehicle}",
-   "run": "Apply",
-   "options": [
+   "label": "Restart",
+   "meta": "restart",
+   "help": "Restarts the server. Status shows a pending restart; Cancel stops one.",
+   "actions": [
     {
-     "name": "setting",
-     "label": "Setting",
-     "description": "Which control.",
-     "type": "set",
-     "values": [
-      {
-       "value": "forceInputAxis",
-       "label": "Forced movement",
-       "description": "On: the horse moves by the Horse movement values."
-      },
-      {
-       "value": "forceCappedSpeed",
-       "label": "Speed cap",
-       "description": "On: the horse keeps to the capped speed."
-      },
-      {
-       "value": "forceRandomInputAxis",
-       "label": "Random movement",
-       "description": "On: the horse moves at random."
-      }
-     ],
-     "value": "forceInputAxis"
+     "label": "Status",
+     "text": "restart status"
     },
     {
-     "name": "state",
-     "label": "State",
-     "description": "On or off.",
-     "type": "set",
-     "values": [
-      {
-       "value": "true",
-       "label": "On"
-      },
-      {
-       "value": "false",
-       "label": "Off"
-      }
-     ],
-     "value": "true"
+     "label": "Restart now",
+     "text": "restart now confirm",
+     "confirm": true
     },
     {
-     "name": "vehicle",
-     "label": "Horse",
-     "description": "A horse's id. Empty is every horse.",
-     "type": "text",
-     "placeholder": "All"
-    }
-   ]
-  },
-  {
-   "category": "Vehicles",
-   "covers": [
-    "vehiclesManager inputAxis",
-    "vehiclesManager cappedSpeed",
-    "vehiclesManager forcedRandomInputAxisIntervalX",
-    "vehiclesManager forcedRandomInputAxisIntervalY"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Horse movement",
-   "meta": "vehiclesManager",
-   "help": "Sets horse movement values.",
-   "template": "vehiclesManager {what} {x} {y} {speed} {seconds} {vehicle}",
-   "run": "Apply",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Which value.",
-     "type": "set",
-     "values": [
-      {
-       "value": "inputAxis",
-       "label": "Move",
-       "description": "Sideways and forward input, each from -1 to 1."
-      },
-      {
-       "value": "cappedSpeed",
-       "label": "Capped speed",
-       "description": "The speed cap, 0 to 255."
-      },
-      {
-       "value": "forcedRandomInputAxisIntervalX",
-       "label": "Random sideways interval",
-       "description": "Seconds between random sideways changes."
-      },
-      {
-       "value": "forcedRandomInputAxisIntervalY",
-       "label": "Random forward interval",
-       "description": "Seconds between random forward changes."
-      }
-     ],
-     "value": "inputAxis"
-    },
-    {
-     "name": "x",
-     "label": "Sideways",
-     "description": "-1 is left, 1 is right.",
-     "type": "number",
-     "min": -1,
-     "max": 1,
-     "step": 0.1,
-     "value": 0,
-     "when": {
-      "what": [
-       "inputAxis"
-      ]
-     }
-    },
-    {
-     "name": "y",
-     "label": "Forward",
-     "description": "-1 is back, 1 is forward.",
-     "type": "number",
-     "min": -1,
-     "max": 1,
-     "step": 0.1,
-     "value": 1,
-     "when": {
-      "what": [
-       "inputAxis"
-      ]
-     }
-    },
-    {
-     "name": "speed",
-     "label": "Speed",
-     "description": "0 to 255.",
-     "type": "number",
-     "min": 0,
-     "max": 255,
-     "step": 1,
-     "value": 100,
-     "when": {
-      "what": [
-       "cappedSpeed"
-      ]
-     }
-    },
-    {
-     "name": "seconds",
-     "label": "Seconds",
-     "description": "Seconds between changes.",
-     "type": "number",
-     "min": 0,
-     "max": 10,
-     "step": 0.5,
-     "hardMax": 60,
-     "value": 2,
-     "when": {
-      "what": [
-       "forcedRandomInputAxisIntervalX",
-       "forcedRandomInputAxisIntervalY"
-      ]
-     }
-    },
-    {
-     "name": "vehicle",
-     "label": "Horse",
-     "description": "A horse's id. Empty is every horse.",
-     "type": "text",
-     "placeholder": "All"
-    }
-   ]
-  },
-  {
-   "category": "Vehicles",
-   "covers": [
-    "vehiclesManager jumpAction",
-    "vehiclesManager rearAction"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Horse actions",
-   "meta": "vehiclesManager",
-   "help": "Makes horses jump or rear.",
-   "template": "vehiclesManager {what} {vehicle}",
-   "run": "Do",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Which action.",
-     "type": "set",
-     "values": [
-      {
-       "value": "jumpAction",
-       "label": "Jump"
-      },
-      {
-       "value": "rearAction",
-       "label": "Rear"
-      }
-     ],
-     "value": "jumpAction"
-    },
-    {
-     "name": "vehicle",
-     "label": "Horse",
-     "description": "A horse's id. Empty is every horse.",
-     "type": "text",
-     "placeholder": "All"
+     "label": "Cancel",
+     "text": "restart cancel"
     }
    ]
   },
@@ -4252,7 +7626,8 @@
      "label": "List all",
      "text": "get"
     }
-   ]
+   ],
+   "hidden": true
   },
   {
    "category": "Server",
@@ -4287,7 +7662,8 @@
      "label": "Describe all",
      "text": "set"
     }
-   ]
+   ],
+   "hidden": true
   },
   {
    "category": "Server",
@@ -4308,7 +7684,7 @@
    "safeOutput": true,
    "label": "Reload files",
    "meta": "fileReloader",
-   "help": "Reloads one of the server's files without a restart. All reloads every list but not the server config.",
+   "help": "Reloads one of the server's files without a restart. All reloads every list but not the server config. A missing optional file, such as the VIP or mute lists, makes the game report a failure though the rest reload.",
    "template": "fileReloader {file}",
    "run": "Reload",
    "options": [
@@ -4335,8 +7711,8 @@
    "safeOutput": true,
    "label": "Cheat blocker",
    "meta": "hcb",
-   "help": "Shows or changes a Holdfast Cheat Blocker setting. An empty value shows the current one.",
-   "template": "hcb {setting} {value}",
+   "help": "Shows or changes a Holdfast Cheat Blocker setting. Show current, or an empty number, shows the value now.",
+   "template": "hcb {setting} {state} {seconds} {packets}",
    "run": "Apply",
    "options": [
     {
@@ -4374,115 +7750,64 @@
      "value": "enabled"
     },
     {
-     "name": "value",
+     "name": "state",
      "label": "Value",
-     "description": "The new value. Empty shows the current one.",
-     "type": "text",
-     "placeholder": "Show current"
-    }
-   ]
-  },
-  {
-   "category": "Server",
-   "covers": [
-    "serverAdmin adminLog"
-   ],
-   "delegable": false,
-   "safeOutput": false,
-   "label": "Admin log",
-   "meta": "serverAdmin",
-   "help": "Shows the admin log. XUI doesn't know its arguments yet: run it empty first.",
-   "template": "serverAdmin adminLog {arguments}",
-   "run": "Show",
-   "options": [
-    {
-     "name": "arguments",
-     "label": "Arguments",
-     "description": "Everything after the word. Optional.",
-     "type": "text",
-     "placeholder": "Optional"
-    }
-   ]
-  },
-  {
-   "category": "Server",
-   "covers": [
-    "help"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Help",
-   "meta": "help",
-   "help": "Lists every command, or one command and its words.",
-   "template": "help {command}",
-   "run": "Show",
-   "options": [
-    {
-     "name": "command",
-     "label": "Command",
-     "description": "Which command. Empty lists them all.",
-     "type": "set",
-     "values": "@commands",
-     "defaultLabel": "all of them"
-    }
-   ]
-  },
-  {
-   "category": "Server",
-   "covers": [
-    "cls"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Clear console",
-   "meta": "cls",
-   "help": "Clears the server console window. It has no effect on the panel.",
-   "template": "cls",
-   "run": "Clear"
-  },
-  {
-   "category": "Server",
-   "covers": [
-    "forceproxyupdaterate"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Proxy update rate",
-   "meta": "forceproxyupdaterate",
-   "help": "Overrode the network send rate. The game no longer uses it.",
-   "template": "forceproxyupdaterate",
-   "run": "Run"
-  },
-  {
-   "category": "Server",
-   "covers": [
-    "colviz loadAndGather",
-    "colviz filterAndOrder"
-   ],
-   "delegable": false,
-   "safeOutput": true,
-   "label": "Collections visualizer",
-   "meta": "colviz",
-   "help": "A developer tool that is switched off in this build.",
-   "template": "colviz {what}",
-   "run": "Run",
-   "options": [
-    {
-     "name": "what",
-     "label": "What",
-     "description": "Which step.",
+     "description": "On, off, or show the current value.",
      "type": "set",
      "values": [
       {
-       "value": "loadAndGather",
-       "label": "Load and gather"
+       "value": "",
+       "label": "Show current"
       },
       {
-       "value": "filterAndOrder",
-       "label": "Filter and order"
+       "value": "true",
+       "label": "On"
+      },
+      {
+       "value": "false",
+       "label": "Off"
       }
      ],
-     "value": "loadAndGather"
+     "value": "",
+     "when": {
+      "setting": [
+       "enabled",
+       "kickCheatingPlayers",
+       "banCheatingPlayers"
+      ]
+     }
+    },
+    {
+     "name": "seconds",
+     "label": "Seconds",
+     "description": "Seconds between checks. Empty shows the current value.",
+     "type": "number",
+     "min": 1,
+     "max": 120,
+     "step": 1,
+     "hardMax": 3600,
+     "when": {
+      "setting": [
+       "cheatCheckIntervalSeconds"
+      ]
+     },
+     "typed": true
+    },
+    {
+     "name": "packets",
+     "label": "Packets",
+     "description": "Packets a player may send a minute. Empty shows the current value.",
+     "type": "number",
+     "min": 100,
+     "max": 10000,
+     "step": 100,
+     "hardMax": 100000,
+     "when": {
+      "setting": [
+       "maxAllowedPacketsPerMinute"
+      ]
+     },
+     "typed": true
     }
    ]
   },
@@ -4519,9 +7844,9 @@
      "description": "The other server's port.",
      "type": "number",
      "min": 1,
-     "max": 65535,
-     "step": 1,
-     "value": 20100
+     "value": 20100,
+     "hardMax": 65535,
+     "step": 1
     },
     {
      "name": "serverPassword",
@@ -4552,7 +7877,7 @@
    ]
   },
   {
-   "category": "Other",
+   "category": "Server",
    "covers": [
     "*"
    ],
@@ -4574,6 +7899,308 @@
    ]
   },
   {
+   "category": "Bans",
+   "covers": [
+    "admin warn"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Warn",
+   "meta": "admin",
+   "help": "Warns a player with a reason they see. Enough warnings kick or ban them, as set in the Bans tab's Rules.",
+   "template": "admin warn {player} {reason}",
+   "run": "Warn",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to warn.",
+     "type": "player"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin kick"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Kick with reason",
+   "meta": "admin",
+   "help": "Removes a player with a reason they see, and keeps it on their record. They can rejoin.",
+   "template": "admin kick {player} {reason}",
+   "run": "Kick",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to kick.",
+     "type": "player"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ],
+   "confirm": true,
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin mute"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Mute for a while",
+   "meta": "admin",
+   "help": "Mutes a player's chat, voice or both for a set time. XUI mutes them again each time they join until it ends.",
+   "template": "admin mute {player} {scope} {length} {reason}",
+   "run": "Mute",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to mute.",
+     "type": "player"
+    },
+    {
+     "name": "scope",
+     "label": "Mutes",
+     "description": "Text chat, voice chat or both.",
+     "type": "set",
+     "values": [
+      {
+       "value": "chat",
+       "label": "Chat"
+      },
+      {
+       "value": "voice",
+       "label": "Voice"
+      },
+      {
+       "value": "both",
+       "label": "Both"
+      }
+     ],
+     "value": "chat"
+    },
+    {
+     "name": "length",
+     "label": "Length",
+     "description": "How long the mute lasts. A group's restriction on Length caps how long it may give.",
+     "type": "set",
+     "values": "@list banLengths",
+     "value": "1d"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin ban"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Ban for a while",
+   "meta": "admin",
+   "help": "Bans a player for a set time or for good. XUI kicks them at each join until it ends; a permanent ban also goes in the game's ban list.",
+   "template": "admin ban {player} {length} {reason}",
+   "run": "Ban",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Who to ban.",
+     "type": "player"
+    },
+    {
+     "name": "length",
+     "label": "Length",
+     "description": "How long the ban lasts. A group's restriction on Length caps how long it may give.",
+     "type": "set",
+     "values": "@list banLengths",
+     "value": "1d"
+    },
+    {
+     "name": "reason",
+     "label": "Reason",
+     "description": "Shown to the player and kept on their record.",
+     "type": "text",
+     "placeholder": "Teamkilling"
+    }
+   ],
+   "confirm": true,
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin unban"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Unban",
+   "meta": "admin",
+   "help": "Lifts a ban, also from the game's ban list. Only the one who gave it or a higher rank can.",
+   "template": "admin unban {id}",
+   "run": "Unban",
+   "options": [
+    {
+     "name": "id",
+     "label": "AGS id",
+     "description": "The banned player's AGS id, shown in the Bans tab.",
+     "type": "text",
+     "placeholder": "7A3F09C21E84B6D0"
+    }
+   ],
+   "confirm": true,
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin unmute"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Unmute",
+   "meta": "admin",
+   "help": "Lifts a mute that XUI keeps.",
+   "template": "admin unmute {id} {scope}",
+   "run": "Unmute",
+   "options": [
+    {
+     "name": "id",
+     "label": "AGS id",
+     "description": "The muted player's AGS id, shown in the Bans tab.",
+     "type": "text",
+     "placeholder": "7A3F09C21E84B6D0"
+    },
+    {
+     "name": "scope",
+     "label": "Mutes",
+     "description": "Text chat, voice chat or both.",
+     "type": "set",
+     "values": [
+      {
+       "value": "chat",
+       "label": "Chat"
+      },
+      {
+       "value": "voice",
+       "label": "Voice"
+      },
+      {
+       "value": "both",
+       "label": "Both"
+      }
+     ],
+     "value": "chat"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin unwarn"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Remove warning",
+   "meta": "admin",
+   "help": "Takes back one warning, counted from the oldest.",
+   "template": "admin unwarn {id} {number}",
+   "run": "Remove",
+   "options": [
+    {
+     "name": "id",
+     "label": "AGS id",
+     "description": "The player's AGS id, shown in the Bans tab.",
+     "type": "text",
+     "placeholder": "7A3F09C21E84B6D0"
+    },
+    {
+     "name": "number",
+     "label": "Warning",
+     "description": "Which warning, 1 for the oldest.",
+     "type": "number",
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "value": 1
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin bans"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "See bans",
+   "meta": "admin",
+   "help": "Lists the bans and mutes in force. A group needs this to see the Bans tab.",
+   "template": "admin bans",
+   "run": "List",
+   "options": [],
+   "hidden": true
+  },
+  {
+   "category": "Bans",
+   "covers": [
+    "admin record"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Player record",
+   "meta": "admin",
+   "help": "Shows what admins did to a player. A group needs this to see the Record in the Bans tab.",
+   "template": "admin record {player}",
+   "run": "Show",
+   "options": [
+    {
+     "name": "player",
+     "label": "Player",
+     "description": "Whose record.",
+     "type": "player"
+    }
+   ],
+   "hidden": true
+  },
+  {
    "category": "Logs",
    "covers": [
     "admin logs"
@@ -4586,7 +8213,8 @@
    "help": "Lists this round's last kills. A group needs this to see the Logs tab: kills, damage, joins, admin use and rounds.",
    "template": "admin logs",
    "run": "List",
-   "options": []
+   "options": [],
+   "hidden": true
   },
   {
    "category": "Logs",
@@ -4601,7 +8229,8 @@
    "help": "Lists this round's last chat lines, both sides' team chat included. A group needs this to see Chat in the Logs tab.",
    "template": "admin chatlog",
    "run": "List",
-   "options": []
+   "options": [],
+   "hidden": true
   },
   {
    "category": "Logs",
@@ -4654,9 +8283,159 @@
      "min": 1,
      "max": 999,
      "step": 1,
-     "value": 1
+     "value": 1,
+     "typed": true
     }
-   ]
+   ],
+   "hidden": true
+  },
+  {
+   "category": "Maps",
+   "covers": [
+    "game"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Change map",
+   "meta": "game",
+   "help": "Loads a map now. The round's other settings come from the rotation you name. Both factions must be given for either to count.",
+   "template": "game {map} {rotation} {mode} {attacking} {defending}",
+   "run": "Load",
+   "options": [
+    {
+     "name": "map",
+     "label": "Map",
+     "description": "The map to load.",
+     "type": "set",
+     "values": "@enum game",
+     "value": "FortImperial"
+    },
+    {
+     "name": "rotation",
+     "label": "Rotation",
+     "description": "The map rotation, counted from 1, whose settings the round uses.",
+     "type": "number",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "hardMax": 100,
+     "value": 1
+    },
+    {
+     "name": "mode",
+     "label": "Mode",
+     "description": "Game mode. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Modes",
+     "defaultLabel": "the rotation's"
+    },
+    {
+     "name": "attacking",
+     "label": "Attackers",
+     "description": "Attacking faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    },
+    {
+     "name": "defending",
+     "label": "Defenders",
+     "description": "Defending faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    }
+   ],
+   "confirm": true,
+   "hidden": true
+  },
+  {
+   "category": "Maps",
+   "covers": [
+    "mapRotation"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "label": "Map rotation",
+   "meta": "mapRotation",
+   "help": "Switches to a map rotation from the server config, by its number counted from 1. Both factions must be given for either to count.",
+   "template": "mapRotation {index} {attacking} {defending}",
+   "run": "Switch",
+   "options": [
+    {
+     "name": "index",
+     "label": "Rotation",
+     "description": "The rotation's number in the server config, counted from 1.",
+     "type": "number",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "hardMax": 100,
+     "value": 1
+    },
+    {
+     "name": "attacking",
+     "label": "Attackers",
+     "description": "Attacking faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    },
+    {
+     "name": "defending",
+     "label": "Defenders",
+     "description": "Defending faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    }
+   ],
+   "confirm": true,
+   "hidden": true
+  },
+  {
+   "category": "Maps",
+   "covers": [
+    "admin maps"
+   ],
+   "delegable": true,
+   "safeOutput": true,
+   "own": true,
+   "label": "Queue next rotation",
+   "meta": "admin",
+   "help": "Plays this rotation when the round ends, instead of the next one. XUI changes the map near the end of the results screen. A group needs this to queue in the Maps tab.",
+   "template": "admin maps queue {index} {attacking} {defending}",
+   "run": "Queue",
+   "options": [
+    {
+     "name": "index",
+     "label": "Rotation",
+     "description": "The rotation's number in the server config, counted from 1.",
+     "type": "number",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "hardMax": 100,
+     "value": 1
+    },
+    {
+     "name": "attacking",
+     "label": "Attackers",
+     "description": "Attacking faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    },
+    {
+     "name": "defending",
+     "label": "Defenders",
+     "description": "Defending faction. Empty keeps the rotation's.",
+     "type": "set",
+     "values": "@list Factions",
+     "defaultLabel": "the rotation's"
+    }
+   ],
+   "hidden": true
   }
  ]
 }

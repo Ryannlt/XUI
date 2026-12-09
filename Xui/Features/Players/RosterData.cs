@@ -15,6 +15,13 @@ namespace Xui.Features.Players
         public List<RosterPlayer> Players { get; set; } = new();
     }
 
+    public enum RosterTargets
+    {
+        Everyone,
+        Humans,
+        Bots,
+    }
+
     // One button of a picked player's dropdown: {id} becomes the player's id, and {text} asks for a message first.
     public sealed class RosterAction
     {
@@ -37,6 +44,9 @@ namespace Xui.Features.Players
 
         // warn, kick or ban: opens the Bans tab's form for the player instead of running; the template is what the server checks.
         public string Form { get; set; } = string.Empty;
+
+        // Who it is offered on; the server reads it and the client never sees it.
+        public RosterTargets Targets { get; set; } = RosterTargets.Everyone;
 
         public bool NeedsText => Template.Contains(TextSlot);
 

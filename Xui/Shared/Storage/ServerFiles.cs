@@ -15,6 +15,7 @@ namespace Xui.Shared.Storage
         private const string FolderNote = "readme.txt";
         private const string FolderNoteText = "XUI keeps its server data in this folder: groups, members and server settings, one cfg each. Edit them by hand while the server is down, or with the panel and rc admin while it runs.\n";
         private const string SmallPlayerFile = "app.info";
+        private const string NoSuchFile = ".none";
 
         public ServerFiles()
         {
@@ -64,6 +65,14 @@ namespace Xui.Shared.Storage
 
             var request = new UnityWebRequest(new Uri($"{DataFolder}/{SmallPlayerFile}").AbsoluteUri, UnityWebRequest.kHttpVerbGET, new DownloadHandlerFile(note), null);
             Send(request, _ => Write(note, FolderNoteText, out string error) ? string.Empty : error, done);
+        }
+
+        // Neither System.IO nor a file:// DELETE is open to a mod, so the file is opened for a download from a file that isn't there, and the failed download removes it.
+        public void Delete(string path, Action<string> done)
+        {
+            var target = new DownloadHandlerFile(path) { removeFileOnAbort = true };
+            var request = new UnityWebRequest(new Uri(path + NoSuchFile).AbsoluteUri, UnityWebRequest.kHttpVerbGET, target, null);
+            Send(request, _ => string.Empty, _ => Read(path, text => done(text == null ? string.Empty : $"{path} is still there.")));
         }
 
         private static void Send(UnityWebRequest request, Func<UnityWebRequest, string> result, Action<string> done)

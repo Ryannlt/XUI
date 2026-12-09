@@ -22,14 +22,25 @@ namespace Xui.Features.Maps
     {
         private static readonly string[] FrontlinesFactions = { "Allied", "Central" };
 
+        // Only modes some map supports: HBox's Custom mode has faction rules for mod maps but no map of the game's own.
         public static IEnumerable<string> Modes
         {
             get
             {
                 var modes = new List<string>(Factions.Keys);
+                modes.RemoveAll(mode => !IsSupportedAnywhere(mode));
                 modes.Sort(StringComparer.Ordinal);
                 return modes;
             }
+        }
+
+        private static bool IsSupportedAnywhere(string mode)
+        {
+            foreach (string map in Supported.Keys)
+            {
+                if (Supports(map, mode)) return true;
+            }
+            return false;
         }
 
         // Empty for a map the game can't load; a ModMap is never checked by the game, so it is empty too.

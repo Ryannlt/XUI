@@ -97,7 +97,7 @@ member <AGS id> moderator # Hal
 
 | Type | Control | Fields |
 | --- | --- | --- |
-| `number` | Box plus slider, or a stepper for whole counts spanning 20 or less | `min`, `max`, `hardMax`, `step` |
+| `number` | Box plus slider, or a stepper for whole counts spanning 20 or less; with no `max`, a typed box kept between `min` and `hardMax`; with `typed: true`, a slider from `min` to `max` and a box beside it up to `hardMax` | `min`, `max`, `hardMax`, `step`, `typed` |
 | `set` | Dropdown | `values`: `value`, `label`, `description` |
 | `arena`, `arenas` | Dropdown, or one toggle per arena | the page's `arenas` |
 | `player` | Find a player field: matches drop down as you type | the page's `players`, found by name, `tag` or id |

@@ -42,7 +42,7 @@ namespace Xui.Features.Settings
         public void EndLoading() => IsLoading = false;
 
         // Every console command the server runs: a set line during the load window is the config's, any later one makes that value stale.
-    // get can't read the per-side settings, so a later set line for one is taken as their value.
+        // get can't read the per-side settings, so a later set line for one is taken as their value.
         public void Hear(string input)
         {
             if (!ConsoleText.TryReadSet(input, out string name, out string value)) return;

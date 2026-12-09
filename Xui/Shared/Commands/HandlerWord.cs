@@ -9,11 +9,11 @@ namespace Xui.Shared.Commands
     {
         private readonly int _minWords;
         private readonly string _usage;
-        private readonly Func<int, string[], string> _run;
+        private readonly Func<int, string[], WordReply> _run;
         private readonly Replies _replies;
 
         // usage is the word then its options, as "ban <id|ags> <length> <reason>".
-        public HandlerWord(string usage, Func<int, string[], string> run, Replies replies)
+        public HandlerWord(string usage, Func<int, string[], WordReply> run, Replies replies)
         {
             int space = usage.IndexOf(' ');
             Name = space < 0 ? usage : usage.Substring(0, space);
@@ -34,7 +34,12 @@ namespace Xui.Shared.Commands
             return valid;
         }
 
-        public void Execute(int playerId, string[] parameters) => _replies.Send(playerId, _run(playerId, parameters));
+        public bool Execute(int playerId, string[] parameters)
+        {
+            WordReply reply = _run(playerId, parameters);
+            _replies.Send(playerId, reply.Text);
+            return reply.Ran;
+        }
 
         // Words in <angle brackets> are required, up to the first [optional] part; a reason of several words counts once.
         private static int CountRequired(string usage)

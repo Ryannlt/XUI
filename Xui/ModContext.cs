@@ -44,6 +44,7 @@ namespace Xui
             Routines = new Routines(Log, Clock);
             Queries = new PlayerQueries(handles.ServerQueries);
             PlayerControl = handles.Player;
+            Combat = handles.Combat;
             Round = new RoundTracker();
             Feed = new GameFeed();
             Players = new PlayerRegistry(Round, Queries, Log);
@@ -96,6 +97,9 @@ namespace Xui
         // The game's player handle for moves the console can't make; null in unit tests.
         public IModPlayer PlayerControl { get; }
 
+        // Null on a client.
+        public IModCombat Combat { get; }
+
         public RoundTracker Round { get; }
 
         // Callbacks only the logs read: kills with their reason, hurts, chat, melee, rc use, round ends.
@@ -144,7 +148,7 @@ namespace Xui
             var access = new AccessFeature(this, Panel.Modules);
             _features.Add(access);
             if (IsServer) Panel.AddPages(access.Pages);
-            _features.Add(new BansFeature(this, access.Store));
+            _features.Add(new BansFeature(this, access));
             var logs = new LogsFeature(this, access.Store);
             _features.Add(logs);
             _features.Add(new SettingsFeature(this));

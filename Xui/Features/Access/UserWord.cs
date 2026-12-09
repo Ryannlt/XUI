@@ -44,34 +44,40 @@ namespace Xui.Features.Access
             return valid;
         }
 
-        public void Execute(int playerId, string[] parameters)
+        public bool Execute(int playerId, string[] parameters)
         {
             string verb = parameters[0].ToLowerInvariant();
             string[] args = parameters[1..];
-            if (verb == "list") _replies.Send(playerId, Describe(_store.Book));
-            else if (verb == "add") Add(playerId, int.Parse(args[0]), args[1]);
-            else if (verb == "set") Save(playerId, new AccessMember(args[0], args[1], NameOf(args[0])));
-            else Remove(playerId, args[0]);
+            WordReply reply = verb switch
+            {
+                "list" => WordReply.Done(Describe(_store.Book)),
+                "add" => Add(int.Parse(args[0]), args[1]),
+                "set" => Save(new AccessMember(args[0], args[1], NameOf(args[0]))),
+                _ => Remove(args[0]),
+            };
+            _replies.Send(playerId, reply.Text);
+            return reply.Ran;
         }
 
-        private void Add(int playerId, int targetId, string group)
+        private WordReply Add(int targetId, string group)
         {
-            if (_players.Find(targetId) is not Player player) _replies.Send(playerId, $"Nobody on the server has player id {targetId}.");
-            else if (_gate.IsSuperadmin(targetId)) _replies.Send(playerId, $"{player.Name} is a superadmin, which is above every group.");
-            else Save(playerId, new AccessMember(player.BackendId, group, player.Name));
+            if (_players.Find(targetId) is not Player player) return WordReply.Refused($"Nobody on the server has player id {targetId}.");
+            if (_gate.IsSuperadmin(targetId)) return WordReply.Refused($"{player.Name} is a superadmin, which is above every group.");
+
+            return Save(new AccessMember(player.BackendId, group, player.Name));
         }
 
-        private void Save(int playerId, AccessMember member)
+        private WordReply Save(AccessMember member)
         {
             bool done = _store.TryEdit((AccessBook book, out string error) => book.TrySetMember(member.BackendId, member.Group, member.Name, out error), out string problem);
-            _replies.Send(playerId, done ? $"{Named(member.Name, member.BackendId)} is in {member.Group} now." : problem);
+            return done ? WordReply.Done($"{Named(member.Name, member.BackendId)} is in {member.Group} now.") : WordReply.Refused(problem);
         }
 
-        private void Remove(int playerId, string backendId)
+        private WordReply Remove(string backendId)
         {
             string name = NameOf(backendId);
             bool done = _store.TryEdit((AccessBook book, out string error) => book.TryRemoveMember(backendId, out error), out string problem);
-            _replies.Send(playerId, done ? $"{Named(name, backendId)} is in no group now." : problem);
+            return done ? WordReply.Done($"{Named(name, backendId)} is in no group now.") : WordReply.Refused(problem);
         }
 
         // A player on the server now gives the cfg their current name.

@@ -100,6 +100,9 @@ namespace Xui.Shared.Panel.Protocol
         // A set drawn as - and + around its value instead of a dropdown, for an ordered list such as fight sizes.
         public bool Stepper { get; set; }
 
+        // A number drawn as a slider with a box beside it: the slider covers min to max, the box takes anything up to hardMax.
+        public bool Typed { get; set; }
+
         // Shown only while each named option's value, or its default, is one of the listed values.
         public Dictionary<string, List<string>> When { get; set; } = new();
 

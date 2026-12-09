@@ -1114,12 +1114,45 @@
      "name": "voiceChatCompressionMethod",
      "label": "Voice quality",
      "kind": "choice",
+     "default": "DreasOpus",
      "description": "Specifies the voice chat compression method",
      "multiWord": false,
      "choices": [
       [
+       "Speex_8K",
+       "Speex 8k"
+      ],
+      [
+       "Speex_16K",
+       "Speex 16k"
+      ],
+      [
+       "Alaw_4k",
+       "A-law 4k"
+      ],
+      [
+       "Alaw_8k",
+       "A-law 8k"
+      ],
+      [
+       "Alaw_16k",
+       "A-law 16k"
+      ],
+      [
+       "Alaw_Zlib_4k",
+       "A-law zlib 4k"
+      ],
+      [
+       "Alaw_Zlib_8k",
+       "A-law zlib 8k"
+      ],
+      [
+       "Alaw_Zlib_16k",
+       "A-law zlib 16k"
+      ],
+      [
        "DreasOpus",
-       "DreasOpus"
+       "Opus"
       ]
      ]
     },

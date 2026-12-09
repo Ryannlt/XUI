@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Xui.Shared.Commands;
 using Xui.Shared.Game;
 
 namespace Xui.Features.Bans
@@ -27,53 +28,53 @@ namespace Xui.Features.Bans
 
         private BanBook Book => _store.Book;
 
-        public string Unban(int actorId, string backendId)
+        public WordReply Unban(int actorId, string backendId)
         {
-            if (!_store.IsLoaded) return Sanctions.NotLoaded;
+            if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
 
             Sanction ban = Book.ActiveBan(backendId, _clock.UtcNow);
             if (ban == null) return UnbanGameLine(actorId, backendId);
 
             string refusal = _access.RefusalToLift(actorId, "unban", ban);
-            if (refusal.Length > 0) return refusal;
+            if (refusal.Length > 0) return WordReply.Refused(refusal);
 
             Lift(actorId, ban, "Unban");
-            return $"Unbanned {ban.Target.Name}." + ClearGameLines(actorId, ban);
+            return WordReply.Done($"Unbanned {ban.Target.Name}." + ClearGameLines(actorId, ban));
         }
 
-        public string Unmute(int actorId, string backendId, MuteScope scope)
+        public WordReply Unmute(int actorId, string backendId, MuteScope scope)
         {
-            if (!_store.IsLoaded) return Sanctions.NotLoaded;
+            if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
 
             List<Sanction> mutes = Book.ActiveMutes(backendId, _clock.UtcNow).FindAll(mute => (mute.Scope & scope) != 0);
-            if (mutes.Count == 0) return "XUI keeps no such mute on that player.";
+            if (mutes.Count == 0) return WordReply.Refused("XUI keeps no such mute on that player.");
 
             foreach (Sanction mute in mutes)
             {
                 string refusal = _access.RefusalToLift(actorId, "unmute", mute);
-                if (refusal.Length > 0) return refusal;
+                if (refusal.Length > 0) return WordReply.Refused(refusal);
             }
             foreach (Sanction mute in mutes) Narrow(actorId, mute, scope);
             MutesLifted?.Invoke(backendId);
-            return $"Unmuted {mutes[0].Target.Name}.";
+            return WordReply.Done($"Unmuted {mutes[0].Target.Name}.");
         }
 
         // number counts from 1, the oldest warning on record, as the Bans tab lists them.
-        public string Unwarn(int actorId, string backendId, int number)
+        public WordReply Unwarn(int actorId, string backendId, int number)
         {
-            if (!_store.IsLoaded) return Sanctions.NotLoaded;
+            if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
 
             List<Sanction> warnings = Book.Warnings(backendId);
-            if (number < 1 || number > warnings.Count) return $"That player has {warnings.Count} warnings on record.";
+            if (number < 1 || number > warnings.Count) return WordReply.Refused($"That player has {warnings.Count} warnings on record.");
 
             Sanction warning = warnings[number - 1];
-            if (warning.LiftedAt != null) return "That warning was taken back already.";
+            if (warning.LiftedAt != null) return WordReply.Refused("That warning was taken back already.");
 
             string refusal = _access.RefusalToLift(actorId, "unwarn", warning);
-            if (refusal.Length > 0) return refusal;
+            if (refusal.Length > 0) return WordReply.Refused(refusal);
 
             Lift(actorId, warning, "Remove warning");
-            return $"Took back a warning from {warning.Target.Name}.";
+            return WordReply.Done($"Took back a warning from {warning.Target.Name}.");
         }
 
         // A both mute unmuted for chat keeps its voice part; only a mute left with nothing is lifted.
@@ -110,16 +111,16 @@ namespace Xui.Features.Bans
         }
 
         // A ban only in the game's list has no rank behind it, so only a superadmin takes it out.
-        private string UnbanGameLine(int actorId, string backendId)
+        private WordReply UnbanGameLine(int actorId, string backendId)
         {
             GameBan line = _gameList.Lines.Find(ban => string.Equals(ban.Id, backendId, StringComparison.OrdinalIgnoreCase));
-            if (line == null) return "That player isn't banned.";
-            if (!_access.IsSuperadmin(actorId)) return "Only superadmins edit the game's ban list.";
+            if (line == null) return WordReply.Refused("That player isn't banned.");
+            if (!_access.IsSuperadmin(actorId)) return WordReply.Refused("Only superadmins edit the game's ban list.");
 
             var target = new SanctionTarget { BackendId = line.Id, Name = line.Name };
             _gameList.Remove(target, _ => { });
             _recorder.Add(actorId, RecordEntry.Of("Unban", RecordCategory.Discipline, target).WithDetail("From the game's ban list"));
-            return $"Taking {target.Name} out of the game's ban list.";
+            return WordReply.Done($"Taking {target.Name} out of the game's ban list.");
         }
     }
 }
