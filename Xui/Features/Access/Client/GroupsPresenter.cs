@@ -236,15 +236,9 @@ namespace Xui.Features.Access.Client
             else Restrict($"{AccessRestriction.Except} {option.Name} {AccessRestriction.Joined(all.FindAll(v => !allowedNow.Contains(v)))}");
         }
 
-        public bool PressConfirm(string label) => _panel.PressConfirm(ConfirmKey(label));
-
-        public bool IsArmed(string label) => _panel.IsArmed(ConfirmKey(label));
-
         private void Restrict(string words) => Run($"admin group {Group} restrict {PickedAccess} {words}");
 
         private void Run(string text) => _panel.RunAction(new PanelAction { Text = text });
-
-        private string ConfirmKey(string label) => $"groups|{Group}|{label}";
 
         private string FreeName()
         {

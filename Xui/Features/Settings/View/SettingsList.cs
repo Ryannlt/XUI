@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Features.Settings.Client;
-using Xui.Shared.Panel.View;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Settings.View
 {
@@ -13,31 +13,31 @@ namespace Xui.Features.Settings.View
     public sealed class SettingsList
     {
         private const float LabelWidth = 250f;
-        private const float MarksWidth = 86f;
-        private const float RowInset = 22f;
+        private const float MarksWidth = 100f;
+        private const int RowPad = 6;
         private const float TallPad = 8f;
-        private const float SectionHeight = 26f;
-        private const float BadgeHeight = 24f;
-        private const float Half = 0.5f;
 
         private static readonly Dictionary<SettingMark, (string Word, Color Color)> Marks = new()
         {
-            { SettingMark.Config, ("Config", Palette.Gold) }, { SettingMark.Rotation, ("Rotation", Palette.Ink) },
+            { SettingMark.Config, ("Config", Palette.Ink) }, { SettingMark.Rotation, ("Rotation", Palette.Ink) },
             { SettingMark.Kept, ("Persistent", Palette.Ok) }, { SettingMark.Changed, ("Changed", Palette.Dim) },
         };
 
         private readonly SettingControls _controls;
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly SettingsPresenter _presenter;
         private readonly Action _hovered;
         private readonly List<(string Name, Image Fill)> _fills = new();
 
-        public SettingsList(SettingControls controls, SettingsPresenter presenter, Action hovered)
+        // hovered redraws the help column when the pointer or the pad moves onto another row.
+        public SettingsList(SettingControls controls, UiKit kit, (SettingsPresenter Presenter, Action Hovered) owner)
         {
             _controls = controls;
-            _w = controls.W;
-            _presenter = presenter;
-            _hovered = hovered;
+            _kit = kit;
+            _w = kit.Parts;
+            _presenter = owner.Presenter;
+            _hovered = owner.Hovered;
         }
 
         public void Build(Transform list)
@@ -73,29 +73,39 @@ namespace Xui.Features.Settings.View
                 section = setting.Section;
                 Row(list, setting);
             }
+            _kit.Lists.GroupEnd(list);
             return true;
+        }
+
+        // A setting's row sits inside its pill's width, as a command's does, so its highlight is never wider than the pill (Ryan, 2026-12-09).
+        private GameObject Slot(Transform list, string name, bool tall)
+        {
+            GameObject slot = _w.Node(name, list);
+            _w.Row(slot, 0f, new RectOffset((int)Sizes.RowInset, (int)Sizes.RowInset, 0, 0)).childControlHeight = true;
+            GameObject row = _w.Node("Setting", slot.transform);
+            KitParts.Grow(row, tall ? 0f : Sizes.Control + Sizes.Gap);
+            return row;
         }
 
         // A pill is open or folded, and its name turns Gold while one of its settings is staged.
         private void PillHeader(Transform list, string name, (bool Open, bool Staged) state) =>
-            _w.GroupPill(list, new ButtonSpec(name, () => _presenter.TogglePill(name), state.Open), state.Staged ? Palette.Gold : Palette.Ink);
+            _kit.Lists.GroupPill(list, new ButtonSpec(name, () => _presenter.TogglePill(name), state.Open), state.Staged ? Palette.Gold : Palette.Ink);
 
         private void Row(Transform list, SettingSpec setting)
         {
             bool tall = SettingsState.IsPerSide(setting) && !setting.IsReadOnly;
-            GameObject row = _w.Node(setting.Name, list);
-            _w.Row(row, Sizes.Gap, new RectOffset((int)RowInset, (int)Sizes.Pad, tall ? (int)TallPad : 0, tall ? (int)TallPad : 0)).childAlignment = tall ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-            if (!tall) Widgets.Size(row, 0f, Sizes.Control + Sizes.Gap);
+            GameObject row = Slot(list, setting.Name, tall);
+            _w.Row(row, Sizes.Gap, new RectOffset(RowPad, RowPad, tall ? (int)TallPad : 0, tall ? (int)TallPad : 0)).childAlignment = tall ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             // A clear fill still takes the pointer, so hovering anywhere on the row shows its help.
             _fills.Add((setting.Name, _w.Box(row, _presenter.Picked == setting.Name ? Palette.Hover : Color.clear, Color.clear)));
-            row.AddComponent<PointerRelay>().Entered = () =>
+            KitParts.OnHover(row, () =>
             {
                 if (!_presenter.Pick(setting)) return;
 
                 foreach ((string name, Image fill) in _fills) fill.color = name == _presenter.Picked ? Palette.Hover : Color.clear;
                 _hovered();
-            };
-            _w.Pin(row.transform, _presenter.IsFavorite(setting), () => _presenter.ToggleFavorite(setting));
+            });
+            _kit.Choices.Pin(row.transform, _presenter.IsFavorite(setting), () => _presenter.ToggleFavorite(setting));
             Label(row.transform, setting);
             _controls.Build(Control(row.transform), setting);
             MarkOf(row.transform, setting);
@@ -104,47 +114,25 @@ namespace Xui.Features.Settings.View
         private void Label(Transform row, SettingSpec setting)
         {
             TextMeshProUGUI label = _w.Text(row, setting.Label, (_presenter.IsStaged(setting) ? TextStyle.Body.Colored(Palette.Gold) : TextStyle.Body));
-            label.richText = false;
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            Widgets.Size(label.gameObject, LabelWidth, Sizes.Control).flexibleWidth = 0f;
+            KitParts.Size(label.gameObject, LabelWidth, Sizes.Control).flexibleWidth = 0f;
         }
 
         private Transform Control(Transform row)
         {
             GameObject control = _w.Node("Control", row);
-            Widgets.Size(control, 0f, 0f).flexibleWidth = 1f;
+            KitParts.Grow(control, 0f);
             _w.Row(control, Sizes.Gap).childAlignment = TextAnchor.MiddleLeft;
             return control.transform;
         }
 
         private void MarkOf(Transform row, SettingSpec setting)
         {
-            GameObject slot = _w.Node("Mark", row);
-            Widgets.Size(slot, MarksWidth, Sizes.Control);
-            if (!Marks.TryGetValue(_presenter.MarkOf(setting), out (string Word, Color Color) mark)) return;
-
-            GameObject badge = _w.Node("Badge", slot.transform);
-            var rect = (RectTransform)badge.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(Half, Half);
-            rect.sizeDelta = new Vector2(MarksWidth - Sizes.Gap, BadgeHeight);
-            _w.Box(badge, Color.clear, mark.Color).raycastTarget = false;
-            TextMeshProUGUI word = _w.Text(badge.transform, mark.Word, new TextStyle(Sizes.Tiny, mark.Color, TextAlignmentOptions.Center));
-            Widgets.Stretch(word.rectTransform, 0f);
+            if (Marks.TryGetValue(_presenter.MarkOf(setting), out (string Word, Color Color) mark)) _kit.Tables.Badge(row, mark, MarksWidth);
+            else KitParts.Size(_w.Node("Mark", row), MarksWidth, Sizes.Control);
         }
 
-        private void Section(Transform list, string name)
-        {
-            GameObject row = _w.Node("Section", list);
-            Widgets.Size(row, 0f, SectionHeight);
-            _w.Row(row, 0f, new RectOffset((int)RowInset, 0, 0, 0));
-            _w.Text(row.transform, name.ToUpperInvariant(), TextStyle.SmallDim.Strong());
-        }
+        private void Section(Transform list, string name) => _kit.Lists.Heading(list, new HeadingSpec(name));
 
-        private void Note(Transform list, string text)
-        {
-            GameObject note = _w.Node("Note", list);
-            _w.Column(note, 0f, Widgets.Even(Sizes.Pad));
-            _w.Paragraph(note.transform, text, TextStyle.BodyDim);
-        }
+        private void Note(Transform list, string text) => _kit.Frames.Empty(list, text);
     }
 }

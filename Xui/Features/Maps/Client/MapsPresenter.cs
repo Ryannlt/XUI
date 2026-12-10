@@ -78,8 +78,6 @@ namespace Xui.Features.Maps.Client
             return (SidePicks.Attacking.Length > 0 ? SidePicks.Attacking : config.Attacking, SidePicks.Defending.Length > 0 ? SidePicks.Defending : config.Defending);
         }
 
-        public bool IsArmed(string key) => _panel.IsArmed(key);
-
         public static string GoKeyOf(int number) => GoKey + number;
 
         public static string LoadKeyOf(string map) => LoadKey + map;
@@ -109,23 +107,20 @@ namespace Xui.Features.Maps.Client
 
         public void SetSearch(string text) => Change(() => Search = text?.Trim() ?? string.Empty);
 
-        public void Go(MapRotation rotation) => Confirmed(GoKeyOf(rotation.Number), MapsRunText.Go(rotation.Number, SidesToSend(rotation)));
+        // Go and Load ask twice in the view (the kit's confirm, keyed GoKeyOf and LoadKeyOf), so they act here at once.
+        public void Go(MapRotation rotation) => Run(MapsRunText.Go(rotation.Number, SidesToSend(rotation)));
 
-        public void Queue(MapRotation rotation) => _panel.RunAction(new PanelAction { Text = MapsRunText.Queue(rotation.Number, SidesToSend(rotation)) });
+        public void Queue(MapRotation rotation) => Run(MapsRunText.Queue(rotation.Number, SidesToSend(rotation)));
 
-        public void Unqueue() => _panel.RunAction(new PanelAction { Text = MapsRunText.Unqueue() });
+        public void Unqueue() => Run(MapsRunText.Unqueue());
 
         public void LoadMap(MapTile tile)
         {
             string text = tile.IsMod ? MapsRunText.LoadMod(tile.ModRotation) : MapLoadRules.RunText(Data, tile.Key, Load);
-            Confirmed(LoadKeyOf(tile.Key), text);
+            Run(text);
         }
 
-        private void Confirmed(string key, string text)
-        {
-            if (!_panel.PressConfirm(key)) _panel.Refresh();
-            else _panel.RunAction(new PanelAction { Text = text });
-        }
+        private void Run(string text) => _panel.RunAction(new PanelAction { Text = text });
 
         private bool Passes(MapTile tile)
         {

@@ -93,7 +93,8 @@ namespace Xui.Features.Players.Client
 
         public bool IsOpen(string regiment) => _open.Contains(regiment);
 
-        public bool IsArmed(RosterPlayer player, RosterAction action) => _panel.IsArmed(ConfirmKey(player, action));
+        // The view's confirm key for an action that asks twice (Kick, Ban), empty for one that acts at once.
+        public string ConfirmKeyOf(RosterPlayer player, RosterAction action) => action.Confirm ? ConfirmKey(player, action) : string.Empty;
 
         public void SetMode(RosterMode mode) => Change(() => Mode = mode);
 
@@ -121,12 +122,11 @@ namespace Xui.Features.Players.Client
             Writing = false;
         });
 
-        // A message opens its field first; a confirmed action waits for its second press.
+        // A message opens its field first; an action that asks twice has been confirmed in the view (ConfirmKeyOf).
         public void Run(RosterPlayer player, RosterAction action)
         {
             if (action.Form.Length > 0) FormAsked?.Invoke(action.Form, player.PlayerId, player.Name);
             else if (action.NeedsText) Change(() => Writing = true);
-            else if (action.Confirm && !_panel.PressConfirm(ConfirmKey(player, action))) _panel.Refresh();
             else _panel.RunAction(new PanelAction { Text = action.For(player.PlayerId, string.Empty) });
         }
 

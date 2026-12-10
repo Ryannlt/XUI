@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Features.Players.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 using Xui.Shared.Panel.View;
 
@@ -12,12 +13,8 @@ namespace Xui.Features.Players.View
     // It draws what the presenter holds and sends every click back to it; each list keeps its scroll through a redraw.
     public sealed class RosterView : ILayoutView
     {
-        private const float BarHeight = 54f;
-        private const float ChipsHeight = 40f;
-        private const float ChipHeight = 26f;
+        private const float ChipsWidth = 860f;
         private const float GroupPick = 180f;
-        private const float Spacing = 8f;
-        private const int BarPadding = 10;
 
         private static readonly (RosterMode Mode, string Label)[] Modes =
         {
@@ -34,69 +31,55 @@ namespace Xui.Features.Players.View
             (RosterGrouping.Side, "By side"), (RosterGrouping.Regiment, "By regiment"), (RosterGrouping.Class, "By class"), (RosterGrouping.None, "No groups"),
         };
 
-        private readonly Widgets _w;
-        private readonly Popup _popup;
+        private readonly UiKit _kit;
         private readonly RosterPresenter _presenter;
         private readonly RosterRows _rows;
-        private readonly Segments _segments;
-        private readonly Dictionary<string, ScrollRect> _scrolls = new();
+        private readonly ScrollMemory _scrolls = new();
 
-        public RosterView(Widgets widgets, Popup popup, RosterPresenter presenter)
+        public RosterView(UiKit kit, RosterPresenter presenter)
         {
-            _w = widgets;
-            _popup = popup;
+            _kit = kit;
             _presenter = presenter;
-            _rows = new RosterRows(widgets, presenter);
-            _segments = new Segments(widgets);
+            _rows = new RosterRows(kit, presenter);
         }
 
+        // The lists keep their place across modes, as each mode's list has its own name.
         public void Build(Transform body, PanelPage page)
         {
-            Dictionary<string, float> kept = KeptScroll();
             _presenter.Show(page);
-            GameObject screen = _w.Node("Players", body);
-            Widgets.Size(screen, 0f, 0f).flexibleWidth = 1f;
-            _w.Column(screen, 0f).childForceExpandHeight = false;
-            Bar(screen.transform);
-            if (_presenter.Mode == RosterMode.Players) ChipRow(screen.transform);
-            Content(screen.transform);
-            Restore(kept);
+            _scrolls.Begin(page.Tab);
+            Transform screen = _kit.Frames.Screen(body, "Players");
+            Bar(screen);
+            if (_presenter.Mode == RosterMode.Players) ChipRow(screen);
+            Content(screen);
+            _scrolls.Restore();
         }
 
         private void Bar(Transform screen)
         {
-            GameObject bar = _w.Node("Bar", screen);
-            Widgets.Size(bar, 0f, BarHeight);
-            bar.AddComponent<Image>().color = Palette.Rail;
-            _w.Edge(bar.transform, Palette.Line, Side.Bottom);
-            _w.Row(bar, Spacing, new RectOffset((int)Sizes.Pad, (int)(Sizes.Close + Spacing + Sizes.Group), BarPadding, BarPadding)).childAlignment = TextAnchor.MiddleLeft;
+            Transform bar = _kit.Frames.Bar(screen, KitNames.ModeBar);
             var modes = new List<ButtonSpec>();
             foreach ((RosterMode mode, string label) in Modes) modes.Add(new ButtonSpec($"{label} {_presenter.CountIn(mode)}", () => _presenter.SetMode(mode), _presenter.Mode == mode));
-            _segments.Row(bar.transform, modes);
-            TMP_InputField search = _w.Field(bar.transform, "Search: name, tag, class, side (french cav, 45e), Enter", _presenter.SetSearch);
-            search.text = _presenter.Search;
+            _kit.Choices.Segments(bar, modes);
+            _kit.Fields.Text(bar, new FieldSpec(_presenter.Search, "Search: name, tag, class, side (french cav, 45e), Enter"), _presenter.SetSearch);
             if (_presenter.Mode != RosterMode.Players) return;
 
-            _segments.Row(bar.transform, new List<ButtonSpec>
+            _kit.Choices.Segments(bar, new List<ButtonSpec>
             {
                 new("List", () => _presenter.SetSplit(false), !_presenter.Split), new("Split", () => _presenter.SetSplit(true), _presenter.Split),
             });
-            if (!_presenter.Split) GroupDropdown(bar.transform);
+            if (!_presenter.Split) GroupDropdown(bar);
         }
 
         private void GroupDropdown(Transform bar)
         {
-            GameObject face = _w.Node("Grouping", bar);
-            Widgets.Size(face, GroupPick, Segments.Height);
-            var choices = new List<PanelChoice>();
-            string current = string.Empty;
+            var request = new PopupRequest { Picked = PickGrouping, Width = GroupPick, Height = Sizes.Segment };
             foreach ((RosterGrouping grouping, string label) in Groupings)
             {
-                choices.Add(new PanelChoice { Value = label, Label = label });
-                if (grouping == _presenter.Grouping) current = label;
+                request.Choices.Add(new PanelChoice { Value = label, Label = label });
+                if (grouping == _presenter.Grouping) request.Current = label;
             }
-            var request = new PopupRequest { Choices = choices, Current = current, Picked = PickGrouping };
-            _w.DropdownFace(face, () => _popup.Open((RectTransform)face.transform, request)).Show(current, false, null);
+            _kit.Choices.Dropdown(bar, request);
         }
 
         private void PickGrouping(string label)
@@ -109,14 +92,9 @@ namespace Xui.Features.Players.View
 
         private void ChipRow(Transform screen)
         {
-            GameObject row = _w.Node("Chips", screen);
-            Widgets.Size(row, 0f, ChipsHeight);
-            _w.Edge(row.transform, Palette.Line, Side.Bottom);
-            _w.Row(row, Spacing, new RectOffset((int)Sizes.Pad, (int)Sizes.Pad, 0, 0)).childAlignment = TextAnchor.MiddleLeft;
-            foreach ((PlayerState chip, string label) in Chips) _w.Chip(row.transform, new ButtonSpec(label, () => _presenter.ToggleChip(chip), _presenter.Has(chip)), ChipHeight);
-            string count = $"{_presenter.Shown().Count} of {_presenter.CountIn(RosterMode.Players)} shown";
-            TextMeshProUGUI shown = _w.Text(row.transform, count, TextStyle.SmallDim.Aligned(TextAlignmentOptions.MidlineRight));
-            Widgets.Size(shown.gameObject, 0f, ChipsHeight).flexibleWidth = 1f;
+            var specs = new List<ButtonSpec>();
+            foreach ((PlayerState chip, string label) in Chips) specs.Add(new ButtonSpec(label, () => _presenter.ToggleChip(chip), _presenter.Has(chip)));
+            _kit.Frames.ChipBand(screen, specs, (ChipsWidth, $"{_presenter.Shown().Count} of {_presenter.CountIn(RosterMode.Players)} shown"));
         }
 
         private void Content(Transform screen)
@@ -130,19 +108,17 @@ namespace Xui.Features.Players.View
         {
             List<RosterPlayer> shown = _presenter.Shown();
             Transform list = List(screen, "List", false);
-            if (shown.Count == 0) Note(list, EmptyText());
+            if (shown.Count == 0) _kit.Frames.Empty(list, EmptyText());
             foreach (RosterSection section in _presenter.Sections(shown, _presenter.Grouping)) _rows.Section(list, section, false);
         }
 
         private void SplitLists(Transform screen)
         {
-            GameObject columns = _w.Node("Sides", screen);
-            Widgets.Size(columns, 0f, 0f).flexibleHeight = 1f;
-            _w.Row(columns, 0f).childForceExpandHeight = true;
+            Transform columns = _kit.Frames.Split(screen);
             List<RosterPlayer> shown = _presenter.Shown();
             foreach (PlayerSide side in new[] { PlayerSide.Attacking, PlayerSide.Defending })
             {
-                Transform list = List(columns.transform, side.ToString(), true);
+                Transform list = List(columns, side.ToString(), true);
                 foreach (RosterSection section in _presenter.Sections(shown.FindAll(p => p.Side == side), RosterGrouping.Side)) _rows.Section(list, section, true);
             }
         }
@@ -151,7 +127,7 @@ namespace Xui.Features.Players.View
         {
             Transform list = List(screen, "Regiments", false);
             List<RosterSection> regiments = _presenter.Regiments();
-            if (regiments.Count == 0) Note(list, EmptyText());
+            if (regiments.Count == 0) _kit.Frames.Empty(list, EmptyText());
             foreach (RosterSection regiment in regiments) _rows.Regiment(list, regiment);
         }
 
@@ -164,38 +140,9 @@ namespace Xui.Features.Players.View
 
         private Transform List(Transform parent, string name, bool compact)
         {
-            GameObject box = _w.Node(name, parent);
-            LayoutElement size = Widgets.Size(box, 0f, 0f);
-            size.flexibleWidth = 1f;
-            size.flexibleHeight = 1f;
-            _w.Column(box, 0f).childForceExpandHeight = false;
-            if (_presenter.Mode == RosterMode.Players) _rows.Header(box.transform, compact);
-            GameObject area = _w.Node("Scroll", box.transform);
-            Widgets.Size(area, 0f, 0f).flexibleHeight = 1f;
-            ScrollRect scroll = _w.Scroll(area, 0f);
-            _scrolls[name] = scroll;
-            _w.Column(scroll.content.gameObject, 0f);
-            return scroll.content;
-        }
-
-        private void Note(Transform list, string text) => _w.Paragraph(list, text, TextStyle.SmallDim);
-
-        private Dictionary<string, float> KeptScroll()
-        {
-            var kept = new Dictionary<string, float>();
-            foreach (KeyValuePair<string, ScrollRect> list in _scrolls)
-            {
-                if (list.Value != null) kept[list.Key] = list.Value.content.anchoredPosition.y;
-            }
-            return kept;
-        }
-
-        private void Restore(Dictionary<string, float> kept)
-        {
-            foreach (KeyValuePair<string, float> list in kept)
-            {
-                if (_scrolls.TryGetValue(list.Key, out ScrollRect scroll)) scroll.content.anchoredPosition = new Vector2(0f, list.Value);
-            }
+            Transform pane = _kit.Frames.Pane(parent, name);
+            if (_presenter.Mode == RosterMode.Players) _rows.Header(pane, compact);
+            return _scrolls.Keep(name, _kit.Frames.List(pane)).content;
         }
     }
 }

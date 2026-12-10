@@ -16,9 +16,9 @@ namespace Xui.Shared.Panel.Protocol
 
         private GameObject _entry;
 
-        public static string HostEntry(uint id) => $"{HostRole}{id} v{PanelWire.Version}";
+        public static string HostEntry(uint id) => $"{HostRole}{id} v{Compat.Text}";
 
-        public static string ModuleEntry(string key, uint id) => $"{ModuleRole}{key} {id} v{PanelWire.Version}";
+        public static string ModuleEntry(string key, uint id) => $"{ModuleRole}{key} {id} v{Compat.Text}";
 
         public void Announce(string entryName)
         {

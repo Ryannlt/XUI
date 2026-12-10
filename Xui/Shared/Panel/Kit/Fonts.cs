@@ -1,12 +1,12 @@
 using TMPro;
 using UnityEngine;
 
-namespace Xui.Shared.Panel.View
+namespace Xui.Shared.Panel.Kit
 {
     // The panel's face: TMP's own LiberationSans, which the client keeps in its Resources, a regular-weight Arial match like the mockup's.
     // The game's labels use NotoSans Medium, which reads bold beside the mockup (Ryan, 2026-11-18); it is only borrowed off a live label if LiberationSans is gone.
     // Only the font asset is taken, never a label's material, which would bring that label's color and outline along.
-    public sealed class PanelFont
+    public sealed class Fonts
     {
         private const string Regular = "Fonts & Materials/LiberationSans SDF";
         private const float RetrySeconds = 1f;
@@ -15,7 +15,7 @@ namespace Xui.Shared.Panel.View
         private bool _triedRegular;
         private float _nextAttemptAt;
 
-        public PanelFont(string ownPrefix)
+        public Fonts(string ownPrefix)
         {
             _ownPrefix = ownPrefix;
         }

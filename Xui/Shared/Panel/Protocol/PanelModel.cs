@@ -5,6 +5,8 @@ namespace Xui.Shared.Panel.Protocol
 {
     public sealed class PanelPage
     {
+        // The protocol major the page was written for; a page with none is version 1.
+        public int Version { get; set; } = Compat.Version;
         public string Module { get; set; } = string.Empty;
         public string Tab { get; set; } = string.Empty;
         public string Icon { get; set; } = string.Empty;
@@ -26,6 +28,9 @@ namespace Xui.Shared.Panel.Protocol
 
         // That view's own JSON, carried as text, so the page vocabulary needs no word for what only one view reads.
         public string Data { get; set; } = string.Empty;
+
+        // A blocks page's tree (layout "blocks", v2): a module's own screen drawn from the kit's elements.
+        public List<PanelBlock> Blocks { get; set; } = new();
     }
 
     public sealed class PanelStatus

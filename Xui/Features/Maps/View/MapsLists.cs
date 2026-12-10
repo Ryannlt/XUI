@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Features.Maps.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
-using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Maps.View
 {
@@ -20,20 +20,20 @@ namespace Xui.Features.Maps.View
         private const float TileNameHeight = 24f;
         private const int TilePad = 4;
         private const float TileHeight = TileThumbHeight + TileNameHeight + TilePad + TilePad;
-        private const int ChipTop = 12;
-        private const float ChipHeight = 30f;
         private const float ChipFlowWidth = 700f;
         private const float ModeFilterWidth = 200f;
         private const string AnyMode = "Any mode";
 
-        private readonly MapsCells _cells;
-        private readonly Widgets _w;
+        private readonly MapFaces _cells;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly MapsPresenter _presenter;
 
-        public MapsLists(MapsCells cells, MapsPresenter presenter)
+        public MapsLists(MapFaces cells, MapsPresenter presenter)
         {
             _cells = cells;
-            _w = cells.W;
+            _kit = cells.Kit;
+            _w = cells.Kit.Parts;
             _presenter = presenter;
         }
 
@@ -41,7 +41,7 @@ namespace Xui.Features.Maps.View
         {
             if (_presenter.Mode == MapsMode.AllMaps) Chips(list);
             GameObject area = _w.Node("Rows", list);
-            Widgets.Size(area, 0f, 0f).flexibleHeight = 1f;
+            KitParts.Size(area, 0f, 0f).flexibleHeight = 1f;
             ScrollRect scroll = _w.Scroll(area, 0f);
             _w.Column(scroll.content.gameObject, 0f, new RectOffset(0, 0, (int)Sizes.Gap, (int)Sizes.Gap));
             if (_presenter.Mode == MapsMode.AllMaps) Grid(scroll.content);
@@ -63,50 +63,47 @@ namespace Xui.Features.Maps.View
         private void RotationRow(Transform content, MapRotation rotation)
         {
             MapsData data = _presenter.Data;
-            GameObject row = _cells.Line(content, "Rotation", RowHeight);
-            _w.Clickable(row, _presenter.Picked == rotation.Number ? Palette.AccentFill : Color.clear, () => _presenter.PickRotation(rotation.Number));
+            GameObject row = _kit.Tables.Line(content, RowHeight, "Rotation");
+            _kit.Tables.Pickable(row, _presenter.Picked == rotation.Number, () => _presenter.PickRotation(rotation.Number));
             Thumb(row.transform, rotation);
-            _cells.Cell(row.transform, (rotation.Number.ToString(), NumberWidth), TextStyle.SmallDim);
-            _cells.Cell(row.transform, (MapsRules.TitleOf(rotation), 0f), TextStyle.Small);
+            _kit.Tables.Cell(row.transform, new CellSpec(rotation.Number.ToString(), NumberWidth, TextStyle.SmallDim));
+            _kit.Tables.Cell(row.transform, new CellSpec(MapsRules.TitleOf(rotation), 0f, TextStyle.Small));
             if (rotation.Number == data.Current) _cells.Mark(row.transform, "Now", Palette.Accent);
             if (rotation.Number == data.Queued.Number) _cells.Mark(row.transform, "Queued", Palette.Gold);
             if (MapNames.Resolve(rotation.Map).Length == 0) _cells.Mark(row.transform, "Unknown map", Palette.Accent);
-            _cells.Cell(row.transform, (MapsTexts.Words(rotation.Mode), ModeWidth), TextStyle.SmallDim);
+            _kit.Tables.Cell(row.transform, new CellSpec(MapsTexts.Words(rotation.Mode), ModeWidth, TextStyle.SmallDim));
             _cells.Sides(row.transform, MapsRules.SidesOf(rotation, data.IsFrontlines), SidesWidth);
         }
 
         private void Thumb(Transform row, MapRotation rotation)
         {
             GameObject frame = _w.Node("Thumb", row);
-            Widgets.Size(frame, ThumbWidth, ThumbHeight);
+            KitParts.Size(frame, ThumbWidth, ThumbHeight);
             _cells.Pictures.Draw(_w, (frame, ThumbHeight), MapsTexts.PictureOf(rotation));
         }
 
         private void Chips(Transform list)
         {
-            GameObject bar = _w.Node("Chips", list);
-            _w.Column(bar, 0f, new RectOffset((int)Sizes.Pad, (int)Sizes.Pad, ChipTop, (int)Sizes.Gap));
-            var flow = new Flow(_w, bar.transform, ChipFlowWidth) { LineHeight = ChipHeight };
+            var chips = new List<ButtonSpec>();
             foreach (MapGroup group in MapTiles.Groups())
             {
                 int count = _presenter.CountIn(group);
                 if (count == 0 && group != MapGroup.Modded) continue;
 
-                _w.Chip(flow.Box, new ButtonSpec($"{MapTiles.Label(group)}  {count}", () => _presenter.SetGroup(group), _presenter.Group == group), ChipHeight);
-                flow.Add(flow.Box.GetChild(flow.Box.childCount - 1).gameObject);
+                chips.Add(new ButtonSpec($"{MapTiles.Label(group)}  {count}", () => _presenter.SetGroup(group), _presenter.Group == group));
             }
-            flow.Add(ModeFilter(flow.Box));
+            _kit.Frames.ChipBand(list, chips, (ChipFlowWidth, string.Empty, ModeFilter));
         }
 
         private GameObject ModeFilter(Transform parent)
         {
             GameObject holder = _w.Node("Mode filter", parent);
-            Widgets.Size(holder, ModeFilterWidth, ChipHeight);
+            KitParts.Size(holder, ModeFilterWidth, Sizes.Chip);
             _w.Row(holder, 0f);
-            var request = new PopupRequest { Current = _presenter.ModeFilter, Picked = _presenter.SetModeFilter };
+            var request = new PopupRequest { Current = _presenter.ModeFilter, Picked = _presenter.SetModeFilter, Height = Sizes.Chip };
             request.Choices.Add(new PanelChoice { Value = string.Empty, Label = AnyMode });
             foreach (string mode in MapModes.Modes) request.Choices.Add(new PanelChoice { Value = mode, Label = MapsTexts.Words(mode) });
-            _cells.Dropdown(holder.transform, request, ChipHeight);
+            _kit.Choices.Dropdown(holder.transform, request);
             return holder;
         }
 
@@ -125,11 +122,11 @@ namespace Xui.Features.Maps.View
         private void TileRow(Transform content, List<MapTile> tiles)
         {
             GameObject row = _w.Node("Tiles", content);
-            _w.Row(row, MapsCells.Spacing, new RectOffset(MapsCells.Inset - TilePad, MapsCells.Inset - TilePad, 0, (int)Sizes.Gap)).childForceExpandWidth = true;
+            _w.Row(row, Sizes.CellGap, new RectOffset((int)Sizes.Pad - TilePad, (int)Sizes.Pad - TilePad, 0, (int)Sizes.Gap)).childForceExpandWidth = true;
             for (int i = 0; i < TilesPerRow; i++)
             {
                 GameObject cell = _w.Node(i < tiles.Count ? "Tile" : "Spacer", row.transform);
-                LayoutElement size = Widgets.Size(cell, 0f, TileHeight);
+                LayoutElement size = KitParts.Size(cell, 0f, TileHeight);
                 size.preferredWidth = size.minWidth = 0f;
                 size.flexibleWidth = 1f;
                 if (i < tiles.Count) Tile(cell, tiles[i]);
@@ -138,19 +135,14 @@ namespace Xui.Features.Maps.View
 
         private void Tile(GameObject cell, MapTile tile)
         {
-            _w.Column(cell, TilePad, Widgets.Even(TilePad));
-            _w.Clickable(cell, _presenter.PickedMap == tile.Key ? Palette.AccentFill : Color.clear, () => _presenter.PickMap(tile.Key));
+            _w.Column(cell, TilePad, KitParts.Even(TilePad));
+            _kit.Tables.Pickable(cell, _presenter.PickedMap == tile.Key, () => _presenter.PickMap(tile.Key));
             GameObject frame = _w.Node("Thumb", cell.transform);
-            Widgets.Size(frame, 0f, TileThumbHeight);
+            KitParts.Size(frame, 0f, TileThumbHeight);
             _cells.Pictures.Draw(_w, (frame, TileThumbHeight), (tile.IsMod ? string.Empty : tile.Key, tile.Title, string.Empty));
-            _cells.Cell(cell.transform, (tile.Title, 0f), TextStyle.Small);
+            _kit.Tables.Cell(cell.transform, new CellSpec(tile.Title, 0f, TextStyle.Small));
         }
 
-        private void Empty(Transform content, string text)
-        {
-            GameObject box = _w.Node("Empty", content);
-            _w.Column(box, 0f, Widgets.Even(Sizes.Pad));
-            _cells.Note(box.transform, text, TextStyle.SmallDim);
-        }
+        private void Empty(Transform content, string text) => _kit.Frames.Empty(content, text);
     }
 }

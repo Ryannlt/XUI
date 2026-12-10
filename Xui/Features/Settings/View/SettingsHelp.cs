@@ -1,25 +1,22 @@
-using TMPro;
+using System.Collections.Generic;
 using UnityEngine;
 using Xui.Features.Settings.Client;
-using Xui.Shared.Panel.View;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Settings.View
 {
-    // The right column: the hovered setting's help, its value now and its default, the variable, the config key, where its value comes from, and Back to default.
+    // The right column: what the hovered setting does, its facts, and why its value is what it is; with nothing hovered, how the tab works.
     public sealed class SettingsHelp
     {
-        private const float FactLabel = 96f;
-        private const float BoxPad = 9f;
-        private const float FactGap = 4f;
         private const double Percent = 100;
 
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
         private readonly SettingsPresenter _presenter;
         private Transform _column;
 
-        public SettingsHelp(Widgets widgets, SettingsPresenter presenter)
+        public SettingsHelp(UiKit kit, SettingsPresenter presenter)
         {
-            _w = widgets;
+            _kit = kit;
             _presenter = presenter;
         }
 
@@ -36,41 +33,39 @@ namespace Xui.Features.Settings.View
         {
             if (_column == null) return;
 
-            Widgets.Clear(_column);
+            KitParts.Clear(_column);
             Build(_column);
         }
 
         private void Intro(Transform column)
         {
-            _w.Text(column, "Settings", TextStyle.Heading);
-            Paragraph(column, "The game's server variables, grouped by what they change. Point at a setting to read what it does, its default and where its value comes from.", TextStyle.Small);
-            Box(column, "Pick in the bottom bar whether a change is persistent, kept until a restart, or for this rotation only. Nothing is written to a file: a restart clears every change, and a rotation's config always wins.", Palette.Dim);
-            Box(column, "Pin a setting with the star before its name to keep it under Favorites at the top. Commands has its own Favorites.", Palette.Dim);
+            _kit.Parts.Text(column, "Settings", TextStyle.Heading);
+            _kit.Frames.Note(column, "The game's server variables, grouped by what they change. Point at a setting to read what it does, its default and where its value comes from.", TextStyle.Small);
+            _kit.Frames.Callout(column, "Pick in the bottom bar whether a change is persistent, kept until a restart, or for this rotation only. Nothing is written to a file: a restart clears every change, and a rotation's config always wins.", false);
+            _kit.Frames.Callout(column, "Pin a setting with the star before its name to keep it under Favorites at the top. Commands has its own Favorites.", false);
         }
 
         private void About(Transform column, SettingSpec setting)
         {
-            Paragraph(column, setting.Label, TextStyle.Heading);
-            if (setting.Description.Length > 0) Paragraph(column, setting.Description, TextStyle.Small);
-            Facts(column, setting);
-            if (SettingRules.HasConfig(setting, _presenter.Data, out string config)) Box(column, ConfigText(setting, config), Palette.Gold);
-            if (SettingsState.IsPerSide(setting)) Box(column, "The game clears this on every map change. What shows is what XUI or the config set this map.", Palette.Dim);
-            if (setting.HasDefault && SettingRules.IsChanged(setting, _presenter.Data)) _w.Press(column, new ButtonSpec("Back to default", () => _presenter.BackToDefault(setting)));
+            _kit.Frames.Note(column, setting.Label, TextStyle.Heading);
+            if (setting.Description.Length > 0) _kit.Frames.Note(column, setting.Description, TextStyle.Small);
+            _kit.Frames.Facts(column, Facts(setting));
+            if (SettingRules.HasConfig(setting, _presenter.Data, out string config)) _kit.Frames.Callout(column, ConfigText(setting, config), true);
+            if (SettingsState.IsPerSide(setting)) _kit.Frames.Callout(column, "The game clears this on every map change. What shows is what XUI or the config set this map.", false);
+            if (setting.HasDefault && SettingRules.IsChanged(setting, _presenter.Data)) _kit.Buttons.Press(column, new ButtonSpec("Back to default", () => _presenter.BackToDefault(setting)));
         }
 
-        // The facts sit in their own tight block, a line apart, as the mockup's two-column grid has them.
-        private void Facts(Transform parent, SettingSpec setting)
+        private List<(string, string)> Facts(SettingSpec setting)
         {
-            GameObject block = _w.Node("Facts", parent);
-            _w.Column(block, FactGap);
-            Transform column = block.transform;
-            if (!SettingsState.IsPerSide(setting)) Fact(column, "Now", Shown(setting, _presenter.Now(setting)));
-            if (setting.HasDefault) Fact(column, "Default", Shown(setting, SettingRules.DefaultOf(setting)));
-            if (_presenter.IsStaged(setting) && !SettingsState.IsPerSide(setting)) Fact(column, "After Apply", Shown(setting, _presenter.ValueOf(setting)));
-            if (_presenter.Data.Scopes.TryGetValue(setting.Name, out SettingKeep keep)) Fact(column, "Lasts", keep == SettingKeep.Keep ? "Persistent, until a restart" : "This rotation only");
-            Fact(column, "Variable", setting.Name);
-            if (setting.ConfigKey.Length > 0) Fact(column, "Config key", setting.ConfigKey);
-            if (setting.PerPlayer) Fact(column, "Per player", "In Commands, Players");
+            var facts = new List<(string, string)>();
+            if (!SettingsState.IsPerSide(setting)) facts.Add(("Now", Shown(setting, _presenter.Now(setting))));
+            if (setting.HasDefault) facts.Add(("Default", Shown(setting, SettingRules.DefaultOf(setting))));
+            if (_presenter.IsStaged(setting) && !SettingsState.IsPerSide(setting)) facts.Add(("After Apply", Shown(setting, _presenter.ValueOf(setting))));
+            if (_presenter.Data.Scopes.TryGetValue(setting.Name, out SettingKeep keep)) facts.Add(("Lasts", keep == SettingKeep.Keep ? "Persistent, until a restart" : "This rotation only"));
+            facts.Add(("Variable", setting.Name));
+            if (setting.ConfigKey.Length > 0) facts.Add(("Config key", setting.ConfigKey));
+            if (setting.PerPlayer) facts.Add(("Per player", "In Commands, Players"));
+            return facts;
         }
 
         private static string ConfigText(SettingSpec setting, string value)
@@ -90,27 +85,6 @@ namespace Xui.Features.Settings.View
             if (setting.IsPercent && SettingValues.TryRead(value, out double fraction)) return SettingValues.Write(fraction * Percent) + "%";
 
             return setting.Unit.Length > 0 ? $"{value} {setting.Unit}" : value;
-        }
-
-        private void Fact(Transform column, string label, string value)
-        {
-            GameObject row = _w.Node(label, column);
-            _w.Row(row, Sizes.Gap).childAlignment = TextAnchor.UpperLeft;
-            TextMeshProUGUI name = _w.Paragraph(row.transform, label, TextStyle.SmallDim);
-            Widgets.Size(name.gameObject, FactLabel, 0f);
-            TextMeshProUGUI text = _w.Paragraph(row.transform, value, TextStyle.Small);
-            text.richText = false;
-            Widgets.Size(text.gameObject, 0f, 0f).flexibleWidth = 1f;
-        }
-
-        private void Paragraph(Transform column, string text, TextStyle style) => _w.Paragraph(column, text, style).richText = false;
-
-        private void Box(Transform column, string text, Color color)
-        {
-            GameObject box = _w.Node("Box", column);
-            _w.Box(box, UnityEngine.Color.clear, color).raycastTarget = false;
-            _w.Column(box, 0f, Widgets.Even(BoxPad));
-            _w.Paragraph(box.transform, text, TextStyle.Small.Colored(color)).richText = false;
         }
     }
 }

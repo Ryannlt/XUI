@@ -1,3 +1,4 @@
+
 namespace Xui.Shared.Panel.Pad
 {
     // Left and right on a slider move it a fiftieth of its range, as ClosingCircle's panel does; a whole-number slider moves at least one.

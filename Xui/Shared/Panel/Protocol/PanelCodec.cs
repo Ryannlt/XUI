@@ -10,7 +10,7 @@ namespace Xui.Shared.Panel.Protocol
         {
             SharedOptions shared = SharedOptions.Of(page, Definition);
             var json = new JsonWriter().BeginObject();
-            json.Name("v").Number(PanelWire.Version);
+            json.Name("v").Number(Compat.Version).Name("rev").Number(Compat.Revision);
             json.Name("module").String(page.Module).Name("tab").String(page.Tab);
             Put(json, "icon", page.Icon);
             json.Name("order").Number(page.Order);
@@ -32,6 +32,7 @@ namespace Xui.Shared.Panel.Protocol
             PutList(json, "players", page.Players, WritePlayer);
             Put(json, "layout", page.Layout);
             Put(json, "data", page.Data);
+            PutList(json, "blocks", page.Blocks, BlockCodec.Write);
         }
 
         public static bool TryRead(string text, out PanelPage page)
@@ -42,7 +43,7 @@ namespace Xui.Shared.Panel.Protocol
             List<PanelOption> shared = ReadList(json, "shared", o => ReadOption(o, null));
             page = new PanelPage
             {
-                Module = Str(json, "module"), Tab = Str(json, "tab"), Icon = Str(json, "icon"), Order = Int(json, "order"),
+                Version = (int)(Num(json, "v") ?? 1), Blocks = ReadList(json, "blocks", BlockCodec.Read), Module = Str(json, "module"), Tab = Str(json, "tab"), Icon = Str(json, "icon"), Order = Int(json, "order"),
                 Page = Str(json, "page"), PageIndex = Int(json, "pageIndex"), PageCount = Math.Max(1, Int(json, "pageCount")),
                 Denied = Flag(json, "denied"), Empty = Str(json, "empty"), Staged = Flag(json, "staged"),
                 Status = Obj(json, "status") is { } status ? ReadStatus(status) : null,
@@ -60,7 +61,7 @@ namespace Xui.Shared.Panel.Protocol
             json.EndObject();
         }
 
-        private static void WriteAction(JsonWriter json, PanelAction action)
+        internal static void WriteAction(JsonWriter json, PanelAction action)
         {
             json.BeginObject().Name("label").String(action.Label).Name("text").String(action.Text);
             Put(json, "confirm", action.Confirm);
@@ -170,7 +171,7 @@ namespace Xui.Shared.Panel.Protocol
         }
 
         // A label that only repeats the value is left out, and the reader takes the value as the label.
-        private static void WriteChoice(JsonWriter json, PanelChoice c)
+        internal static void WriteChoice(JsonWriter json, PanelChoice c)
         {
             json.BeginObject().Name("value").String(c.Value);
             if (c.Label != c.Value) json.Name("label").String(c.Label);
@@ -187,17 +188,17 @@ namespace Xui.Shared.Panel.Protocol
                 .Name("playerClass").String(p.PlayerClass).EndObject();
 
         // Empty texts, false switches and empty lists are left out, since the reader's defaults are the same values.
-        private static void Put(JsonWriter json, string name, string value)
+        internal static void Put(JsonWriter json, string name, string value)
         {
             if (!string.IsNullOrEmpty(value)) json.Name(name).String(value);
         }
 
-        private static void Put(JsonWriter json, string name, bool value)
+        internal static void Put(JsonWriter json, string name, bool value)
         {
             if (value) json.Name(name).Bool(true);
         }
 
-        private static void PutList<T>(JsonWriter json, string name, List<T> items, Action<JsonWriter, T> write)
+        internal static void PutList<T>(JsonWriter json, string name, List<T> items, Action<JsonWriter, T> write)
         {
             if (items.Count > 0) WriteList(json.Name(name), items, write);
         }
@@ -212,7 +213,7 @@ namespace Xui.Shared.Panel.Protocol
         private static PanelStatus ReadStatus(Dictionary<string, object> json) =>
             new() { Text = Str(json, "text"), Action = Obj(json, "action") is { } action ? ReadAction(action) : null };
 
-        private static PanelAction ReadAction(Dictionary<string, object> json) =>
+        internal static PanelAction ReadAction(Dictionary<string, object> json) =>
             new() { Label = Str(json, "label"), Text = Str(json, "text"), Confirm = Flag(json, "confirm") };
 
         private static PanelGroup ReadGroup(Dictionary<string, object> json, List<PanelOption> shared) =>
@@ -255,7 +256,7 @@ namespace Xui.Shared.Panel.Protocol
             return when;
         }
 
-        private static PanelChoice ReadChoice(Dictionary<string, object> json)
+        internal static PanelChoice ReadChoice(Dictionary<string, object> json)
         {
             string value = Str(json, "value");
             string label = json.ContainsKey("label") ? Str(json, "label") : value;
@@ -269,7 +270,7 @@ namespace Xui.Shared.Panel.Protocol
             Id = Int(json, "id"), Name = Str(json, "name"), Tag = Str(json, "tag"), Faction = Str(json, "faction"), PlayerClass = Str(json, "playerClass"),
         };
 
-        private static List<T> ReadList<T>(Dictionary<string, object> json, string name, Func<Dictionary<string, object>, T> read)
+        internal static List<T> ReadList<T>(Dictionary<string, object> json, string name, Func<Dictionary<string, object>, T> read)
         {
             var result = new List<T>();
             if (!json.TryGetValue(name, out object value) || !(value is List<object> items)) return result;
@@ -293,17 +294,17 @@ namespace Xui.Shared.Panel.Protocol
             return result;
         }
 
-        private static Dictionary<string, object> Obj(Dictionary<string, object> json, string name) =>
+        internal static Dictionary<string, object> Obj(Dictionary<string, object> json, string name) =>
             json.TryGetValue(name, out object value) ? value as Dictionary<string, object> : null;
 
-        private static string Str(Dictionary<string, object> json, string name) =>
+        internal static string Str(Dictionary<string, object> json, string name) =>
             json.TryGetValue(name, out object value) && value is string text ? text : string.Empty;
 
-        private static double? Num(Dictionary<string, object> json, string name) =>
+        internal static double? Num(Dictionary<string, object> json, string name) =>
             json.TryGetValue(name, out object value) && value is double number ? number : (double?)null;
 
         private static int Int(Dictionary<string, object> json, string name) => (int)(Num(json, name) ?? 0);
 
-        private static bool Flag(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is true;
+        internal static bool Flag(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is true;
     }
 }

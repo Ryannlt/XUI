@@ -2,29 +2,29 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Xui.Features.Maps.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
-using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Maps.View
 {
     // A mod map loads with the rotation that names it, since game ModMap takes that rotation's mods.
     public sealed class MapsMapSide
     {
-        private readonly MapsCells _cells;
-        private readonly Widgets _w;
+        private readonly MapFaces _faces;
+        private readonly UiKit _kit;
         private readonly MapsPresenter _presenter;
 
-        public MapsMapSide(MapsCells cells, MapsPresenter presenter)
+        public MapsMapSide(MapFaces cells, MapsPresenter presenter)
         {
-            _cells = cells;
-            _w = cells.W;
+            _faces = cells;
+            _kit = cells.Kit;
             _presenter = presenter;
         }
 
         public void Build(Transform column, MapsSide side)
         {
             MapTile tile = _presenter.PickedTile();
-            if (tile == null) _cells.Note(column, "Pick a map to load it now, any map the game has, in or out of the rotation.", TextStyle.SmallDim);
+            if (tile == null) _kit.Frames.Note(column, "Pick a map to load it now, any map the game has, in or out of the rotation.", TextStyle.SmallDim);
             else if (tile.IsMod) ModMap(column, side, tile);
             else StockMap(column, side, tile);
         }
@@ -37,26 +37,26 @@ namespace Xui.Features.Maps.View
             string rotationMode = MapLoadRules.RotationMode(data, tile.Key, from);
             string mode = MapLoadRules.Mode(data, tile.Key, load);
             side.Picture(column, (tile.Key, tile.Title, string.Empty));
-            side.Heading(column, tile.Title);
+            _kit.Frames.Title(column, tile.Title, TextStyle.Heading);
             if (data.Status == ConfigStatus.Found) Settings(column, from);
             Mode(column, tile, rotationMode);
             Faction(column, (true, mode));
             Faction(column, (false, mode));
-            LoadButton(side.ButtonRow(column).transform, tile);
-            _cells.Note(column, $"Modes: {string.Join(", ", new List<string>(tile.Modes).ConvertAll(MapsTexts.Words))}", TextStyle.Small);
-            _cells.Note(column, Help(load), TextStyle.SmallDim);
+            LoadButton(_kit.Frames.ButtonRow(column), tile);
+            _kit.Frames.Note(column, $"Modes: {string.Join(", ", new List<string>(tile.Modes).ConvertAll(MapsTexts.Words))}", TextStyle.Small);
+            _kit.Frames.Note(column, Help(load), TextStyle.SmallDim);
         }
 
         private void ModMap(Transform column, MapsSide side, MapTile tile)
         {
             MapRotation rotation = _presenter.Data.Rotations[tile.ModRotation - 1];
             side.Picture(column, (string.Empty, tile.Title, rotation.Weather));
-            side.Heading(column, tile.Title);
-            _cells.Note(column, $"Rotation: {rotation.Number}", TextStyle.Small);
-            _cells.Note(column, $"Mode: {(rotation.Mode.Length > 0 ? MapsTexts.Words(rotation.Mode) : "The game's default")}", TextStyle.Small);
-            _cells.Note(column, $"Mods: {string.Join(", ", rotation.Mods)}", TextStyle.Small);
-            LoadButton(side.ButtonRow(column).transform, tile);
-            _cells.Note(column, $"A mod map loads with the mods of the rotation that names it, so this runs game ModMap {rotation.Number}. The game can't tell which modes a mod map has, so it keeps that rotation's mode.", TextStyle.SmallDim);
+            _kit.Frames.Title(column, tile.Title, TextStyle.Heading);
+            _kit.Frames.Note(column, $"Rotation: {rotation.Number}", TextStyle.Small);
+            _kit.Frames.Note(column, $"Mode: {(rotation.Mode.Length > 0 ? MapsTexts.Words(rotation.Mode) : "The game's default")}", TextStyle.Small);
+            _kit.Frames.Note(column, $"Mods: {string.Join(", ", rotation.Mods)}", TextStyle.Small);
+            LoadButton(_kit.Frames.ButtonRow(column), tile);
+            _kit.Frames.Note(column, $"A mod map loads with the mods of the rotation that names it, so this runs game ModMap {rotation.Number}. The game can't tell which modes a mod map has, so it keeps that rotation's mode.", TextStyle.SmallDim);
         }
 
         private void Settings(Transform column, int from)
@@ -66,7 +66,7 @@ namespace Xui.Features.Maps.View
             {
                 if (!MapTiles.IsModMap(rotation)) request.Choices.Add(new PanelChoice { Value = rotation.Number.ToString(), Label = $"From rotation {rotation.Number}, {MapsRules.TitleOf(rotation)}" });
             }
-            if (request.Choices.Count > 0) _cells.Dropdown(_cells.Labeled(column, "Settings", _presenter.Load.SettingsFrom > 0), request);
+            if (request.Choices.Count > 0) _kit.Choices.Dropdown(_kit.Frames.Labeled(column, new LabelSpec("Settings", Sizes.Label, _presenter.Load.SettingsFrom > 0)), request);
         }
 
         private void Mode(Transform column, MapTile tile, string rotationMode)
@@ -77,7 +77,7 @@ namespace Xui.Features.Maps.View
             {
                 if (!string.Equals(mode, rotationMode, StringComparison.OrdinalIgnoreCase)) request.Choices.Add(new PanelChoice { Value = mode, Label = MapsTexts.Words(mode) });
             }
-            _cells.Dropdown(_cells.Labeled(column, "Mode", _presenter.Load.Mode.Length > 0), request);
+            _kit.Choices.Dropdown(_kit.Frames.Labeled(column, new LabelSpec("Mode", Sizes.Label, _presenter.Load.Mode.Length > 0)), request);
         }
 
         // A new mode can rule out the factions already picked, so they go back to the rotation's.
@@ -92,14 +92,8 @@ namespace Xui.Features.Maps.View
             MapLoad load = _presenter.Load;
             string picked = side.Attacking ? load.Attacking : load.Defending;
             string other = side.Attacking ? load.Defending : load.Attacking;
-            var request = new PopupRequest { Current = picked, Picked = f => _presenter.EditLoad(l => Pick(l, side.Attacking, f)) };
-            request.Choices.Add(new PanelChoice { Value = string.Empty, Label = "The rotation's" });
-            foreach (string faction in MapLoadRules.Choices(side.Mode, side.Attacking, (_presenter.Data.IsFrontlines, other)))
-            {
-                request.Choices.Add(new PanelChoice { Value = faction, Label = faction });
-                request.Colors[faction] = MapsCells.FactionColor(faction);
-            }
-            _cells.Dropdown(_cells.Labeled(column, side.Attacking ? "Attacking" : "Defending", picked.Length > 0), request);
+            List<string> factions = MapLoadRules.Choices(side.Mode, side.Attacking, (_presenter.Data.IsFrontlines, other));
+            _faces.SideDropdown(column, (side.Attacking, picked, "The rotation's"), (factions, f => _presenter.EditLoad(l => Pick(l, side.Attacking, f))));
         }
 
         private static void Pick(MapLoad load, bool attacking, string faction)
@@ -110,8 +104,7 @@ namespace Xui.Features.Maps.View
 
         private void LoadButton(Transform row, MapTile tile)
         {
-            var spec = new ButtonSpec($"Load {tile.Title}", () => _presenter.LoadMap(tile), true);
-            Widgets.Arm(_w.Press(row, spec), spec, _presenter.IsArmed(MapsPresenter.LoadKeyOf(tile.Key)));
+            _kit.Buttons.Press(row, new ButtonSpec($"Load {tile.Title}", () => _presenter.LoadMap(tile), true, MapsPresenter.LoadKeyOf(tile.Key)));
         }
 
         private static string Help(MapLoad load)

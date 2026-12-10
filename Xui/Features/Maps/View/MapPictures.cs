@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Shared.Logging;
-using Xui.Shared.Panel.View;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Maps.View
 {
@@ -39,7 +39,7 @@ namespace Xui.Features.Maps.View
         }
 
         // The frame's height comes with it, since nothing is laid out yet when the tab is built.
-        public void Draw(Widgets w, (GameObject Node, float Height) frame, (string Map, string Title, string Weather) map)
+        public void Draw(KitParts w, (GameObject Node, float Height) frame, (string Map, string Title, string Weather) map)
         {
             Sprite sprite = map.Map.Length > 0 ? Find(map.Map) ?? Find(DefaultPicture) : null;
             var image = frame.Node.AddComponent<Image>();
@@ -51,7 +51,7 @@ namespace Xui.Features.Maps.View
             }
             image.color = TintOf(map.Weather);
             TextMeshProUGUI initials = w.Text(frame.Node.transform, Initials(map.Title), TextStyle.Heading.Aligned(TextAlignmentOptions.Center));
-            Widgets.Stretch(initials.rectTransform, 0f);
+            KitParts.Stretch(initials.rectTransform, 0f);
             initials.fontSize = frame.Height * InitialsShare;
         }
 
@@ -85,10 +85,11 @@ namespace Xui.Features.Maps.View
             else _log.Info($"No game picture for {map}, so the Maps tab draws tiles with initials.");
         }
 
+        // A map with no weather tint gets Rail, not Raised: a picked tile is Raised, and the backdrop ran into it down past the title (Ryan, 2026-12-10).
         private static Color TintOf(string weather)
         {
             string theme = (weather ?? string.Empty).Split('_')[0];
-            return Tints.TryGetValue(theme, out Color tint) ? tint : Palette.Raised;
+            return Tints.TryGetValue(theme, out Color tint) ? tint : Palette.Rail;
         }
     }
 }

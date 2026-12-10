@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.View
 {
@@ -17,8 +18,19 @@ namespace Xui.Shared.Panel.View
         public float Lean = DefaultLean;
         public float Radius = DefaultRadius;
 
-        // Above zero only a band this wide is drawn along the inside of the rect, as the pad selection's outline of a slanted button.
+        // Above zero only a band this wide is drawn along the inside of the rect: the pad selection's outline, and an armed confirm.
         public float Ring;
+
+        // A box with no lean whose Rounded corners round by Radius: the pad's outline around a pill, a rounded box or a box rounded only at the bottom.
+        public bool Boxed;
+        public Corners Rounded = Corners.All;
+
+        public void SetRing(float band)
+        {
+            if (Mathf.Approximately(Ring, band)) return;
+            Ring = band;
+            SetVerticesDirty();
+        }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -36,7 +48,7 @@ namespace Xui.Shared.Panel.View
 
         private void PopulateFill(VertexHelper vh)
         {
-            List<Vector2> outline = SlantOutline.Points(GetPixelAdjustedRect(), Lean, Radius);
+            List<Vector2> outline = Outline(GetPixelAdjustedRect(), Lean, Radius);
             Vector2 middle = SlantOutline.Middle(outline);
             Color32 fill = color;
             Color32 clear = new(fill.r, fill.g, fill.b, 0);
@@ -50,9 +62,9 @@ namespace Xui.Shared.Panel.View
         private void PopulateRing(VertexHelper vh)
         {
             Rect rect = GetPixelAdjustedRect();
-            var inside = new Rect(rect.x + Ring, rect.y + Ring, rect.width - Ring - Ring, rect.height - Ring - Ring);
-            List<Vector2> outer = SlantOutline.Points(rect, Lean, Radius + Ring);
-            List<Vector2> inner = SlantOutline.Points(inside, Lean, Radius);
+            (Rect inside, float innerLean) = SlantOutline.Inside(rect, Boxed ? 0f : Lean, Ring);
+            List<Vector2> outer = Outline(rect, Lean, Radius + Ring);
+            List<Vector2> inner = Outline(inside, innerLean, Radius);
             foreach (Vector2 point in inner) vh.AddVert(point, color, Vector2.zero);
             foreach (Vector2 point in outer) vh.AddVert(point, color, Vector2.zero);
             int count = inner.Count;
@@ -63,6 +75,8 @@ namespace Xui.Shared.Panel.View
                 vh.AddTriangle(i, count + next, next);
             }
         }
+
+        private List<Vector2> Outline(Rect rect, float lean, float radius) => Boxed ? SlantOutline.Rounded(rect, radius, Rounded) : SlantOutline.Points(rect, lean, radius);
 
         // Vertex 0 is the middle, 1..n the outline and n+1..2n the faded ring outside it.
         private static void Triangulate(VertexHelper vh, int count)

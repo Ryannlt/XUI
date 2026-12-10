@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
@@ -15,26 +16,21 @@ namespace Xui.Shared.Panel.View
         private const string Hint = "Find a player: name, tag or id";
         private const string SearchHint = "Search commands, Enter";
         private const string ActingOn = "Acting on";
-        private const string DropMark = "X";
-        private const float BarHeight = 54f;
-        private const int BarPadding = 10;
         private const float FieldWidth = 300f;
-        private const float ChipHeight = 34f;
-        private const int ChipLeft = 12;
-        private const int ChipRight = 6;
-        private const float DropSize = 24f;
         private const float IdWidth = 40f;
         private const int MatchPadX = 12;
         private const int MatchPadY = 6;
 
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly Popup _popup;
         private readonly PanelPresenter _presenter;
 
-        public PlayerFinder(Widgets widgets, Popup popup, PanelPresenter presenter)
+        public PlayerFinder(UiKit kit, PanelPresenter presenter)
         {
-            _w = widgets;
-            _popup = popup;
+            _kit = kit;
+            _w = kit.Parts;
+            _popup = kit.Popup;
             _presenter = presenter;
         }
 
@@ -43,17 +39,11 @@ namespace Xui.Shared.Panel.View
         {
             if (!CommandFinder.Serves(page)) return;
 
-            GameObject bar = _w.Node("Finder", body);
-            Widgets.Size(bar, 0f, BarHeight);
-            bar.AddComponent<Image>().color = Palette.Rail;
-            _w.Edge(bar.transform, Palette.Line, Side.Bottom);
-            var padding = new RectOffset((int)Sizes.Pad, (int)(Sizes.Close + Sizes.Gap + Sizes.Group), BarPadding, BarPadding);
-            _w.Row(bar, Sizes.Gap, padding).childAlignment = TextAnchor.MiddleLeft;
+            Transform bar = _kit.Frames.Bar(body, "Finder");
             PanelPlayer target = _presenter.Target();
-            if (target != null) _w.Text(Chip(bar.transform, CommandFinder.LabelOf(target), _presenter.DropTarget).transform, ActingOn, TextStyle.SmallDim).transform.SetAsFirstSibling();
-            else Widgets.Size(Field(bar.transform, page, p => _presenter.PickTarget(p.Id, p.Name)), FieldWidth, Sizes.Control).flexibleWidth = 0f;
-            TMP_InputField search = _w.Field(bar.transform, SearchHint, _presenter.SearchCommands);
-            search.SetTextWithoutNotify(_presenter.Finder.Search);
+            if (target != null) _w.Text(_kit.Choices.Taken(bar, CommandFinder.LabelOf(target), _presenter.DropTarget).transform, ActingOn, TextStyle.SmallDim).transform.SetAsFirstSibling();
+            else KitParts.Size(Field(bar, page, p => _presenter.PickTarget(p.Id, p.Name)), FieldWidth, Sizes.Control).flexibleWidth = 0f;
+            _kit.Fields.Text(bar, new FieldSpec(_presenter.Finder.Search, SearchHint), _presenter.SearchCommands);
         }
 
         // The command's own Player option is the bar's player; any other (Send to player's To) keeps its own pick.
@@ -66,7 +56,7 @@ namespace Xui.Shared.Panel.View
         private void Target(OptionContext ctx)
         {
             PanelPlayer target = _presenter.Target();
-            if (target != null) Chip(ctx.Control, Described(target), _presenter.DropTarget);
+            if (target != null) _kit.Choices.Taken(ctx.Control, Described(target), _presenter.DropTarget);
             else Field(ctx.Control, ctx.Page, p => _presenter.PickTarget(p.Id, p.Name));
         }
 
@@ -74,7 +64,7 @@ namespace Xui.Shared.Panel.View
         {
             string value = _presenter.ValueOf(ctx.Entry, ctx.Option);
             PanelPlayer chosen = value.Length == 0 ? null : ctx.Page.Players.Find(p => CommandFinder.IdText(p) == value);
-            if (chosen != null) Chip(ctx.Control, Described(chosen), () => Choose(ctx, string.Empty));
+            if (chosen != null) _kit.Choices.Taken(ctx.Control, Described(chosen), () => Choose(ctx, string.Empty));
             else Field(ctx.Control, ctx.Page, p => Choose(ctx, CommandFinder.IdText(p)));
         }
 
@@ -89,10 +79,10 @@ namespace Xui.Shared.Panel.View
         // Enter picks the only match; with several, the player clicks one.
         private GameObject Field(Transform parent, PanelPage page, Action<PanelPlayer> picked)
         {
-            TMP_InputField field = _w.Field(parent, Hint, null);
+            TMP_InputField field = _kit.Fields.Text(parent, new FieldSpec(string.Empty, Hint), null);
             var anchor = (RectTransform)field.transform;
-            _w.Typed(field, text => ShowMatches(anchor, CommandFinder.Matches(page.Players, text), picked));
-            _w.Submitted(field, text =>
+            _kit.Fields.Typed(field, text => ShowMatches(anchor, CommandFinder.Matches(page.Players, text), picked));
+            _kit.Fields.Submitted(field, text =>
             {
                 List<PanelPlayer> matches = CommandFinder.Matches(page.Players, text);
                 if (matches.Count == 1) picked(matches[0]);
@@ -127,8 +117,8 @@ namespace Xui.Shared.Panel.View
                 _popup.Close();
                 picked(player);
             });
-            Widgets.Size(_w.Text(row.transform, CommandFinder.IdText(player), TextStyle.SmallDim).gameObject, IdWidth, 0f);
-            Widgets.Size(_w.Text(row.transform, player.Name, TextStyle.Body).gameObject, 0f, 0f).flexibleWidth = 1f;
+            KitParts.Size(_w.Text(row.transform, CommandFinder.IdText(player), TextStyle.SmallDim).gameObject, IdWidth, 0f);
+            KitParts.Grow(_w.Text(row.transform, player.Name, TextStyle.Body).gameObject, 0f);
         }
 
         private void Note(Transform list, string text)
@@ -136,21 +126,6 @@ namespace Xui.Shared.Panel.View
             GameObject row = _w.Node("Note", list);
             _w.Column(row, 0f, new RectOffset(MatchPadX, MatchPadX, MatchPadY, MatchPadY));
             _w.Paragraph(row.transform, text, TextStyle.SmallDim);
-        }
-
-        // A pill in AccentFill: the player, and an X that lets go of them. The bar puts Acting on in front.
-        private GameObject Chip(Transform parent, string player, Action drop)
-        {
-            GameObject chip = _w.Node("Picked", parent);
-            Widgets.Size(chip, 0f, ChipHeight);
-            _w.Pill(chip, Palette.AccentFill, null).interactable = false;
-            _w.Row(chip, Sizes.Gap, new RectOffset(ChipLeft, ChipRight, 0, 0)).childAlignment = TextAnchor.MiddleLeft;
-            _w.Text(chip.transform, player, TextStyle.Small.Strong());
-            GameObject x = _w.Node("Drop", chip.transform);
-            Widgets.Size(x, DropSize, DropSize);
-            _w.Clickable(x, Color.clear, drop);
-            Widgets.Stretch(_w.Text(x.transform, DropMark, TextStyle.SmallDim.Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);
-            return chip;
         }
     }
 }

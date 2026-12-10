@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Xui.Shared.Panel.View;
+using Xui.Shared.Panel.Kit;
 using Object = UnityEngine.Object;
 
 namespace Xui.Shared.Panel.Pad
@@ -22,7 +22,7 @@ namespace Xui.Shared.Panel.Pad
         private const float Half = 0.5f;
         private const string Caret = "_";
 
-        private readonly Widgets _w;
+        private readonly KitParts _w;
         private readonly Dictionary<GameObject, Action> _keys = new();
         private readonly List<(TextMeshProUGUI Label, char Key)> _letters = new();
         private GameObject _root;
@@ -31,9 +31,9 @@ namespace Xui.Shared.Panel.Pad
         private PadTyping _typing;
         private TextMeshProUGUI _shown;
 
-        public PadKeyboard(Widgets widgets)
+        public PadKeyboard(KitParts parts)
         {
-            _w = widgets;
+            _w = parts;
         }
 
         public static bool IsWanted => !TouchScreenKeyboard.isSupported;
@@ -124,7 +124,7 @@ namespace Xui.Shared.Panel.Pad
             var rect = (RectTransform)_root.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(Half, 0f);
             rect.anchoredPosition = new Vector2(0f, Bottom);
-            _w.Column(_root, Gap, Widgets.Even(Padding));
+            _w.Column(_root, Gap, KitParts.Even(Padding));
             _root.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             rect.sizeDelta = new Vector2(Width, 0f);
             _w.Text(_root.transform, title, TextStyle.SmallDim);
@@ -137,9 +137,9 @@ namespace Xui.Shared.Panel.Pad
         {
             GameObject box = _w.Node("Typed", _root.transform);
             _w.Box(box, Palette.Raised, Palette.Dim);
-            Widgets.Size(box, 0f, KeyHeight);
+            KitParts.Size(box, 0f, KeyHeight);
             _shown = _w.Text(box.transform, string.Empty, TextStyle.Body);
-            Widgets.Inset(_shown.rectTransform, Padding);
+            KitParts.Inset(_shown.rectTransform, Padding);
         }
 
         private void KeyRow(string keys)
@@ -196,7 +196,7 @@ namespace Xui.Shared.Panel.Pad
         {
             GameObject line = _w.Node("Keys", _root.transform);
             _w.Row(line, Gap).childForceExpandHeight = true;
-            Widgets.Size(line, 0f, KeyHeight);
+            KitParts.Size(line, 0f, KeyHeight);
             return line;
         }
 
@@ -207,10 +207,10 @@ namespace Xui.Shared.Panel.Pad
             var button = key.AddComponent<Button>();
             button.targetGraphic = fill;
             button.transition = Selectable.Transition.None;
-            Widgets.Size(key, 0f, KeyHeight).flexibleWidth = 1f;
+            KitParts.Grow(key, KeyHeight);
             _keys[key] = pressed;
             TextMeshProUGUI text = _w.Text(key.transform, label, TextStyle.Body.Aligned(TextAlignmentOptions.Center));
-            Widgets.Stretch(text.rectTransform, 0f);
+            KitParts.Stretch(text.rectTransform, 0f);
             return text;
         }
     }

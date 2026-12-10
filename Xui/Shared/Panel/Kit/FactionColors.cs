@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using Holdfast.Modding;
 using UnityEngine;
-using Xui.Shared.Panel.View;
 using Xui.Shared.Players;
 
-namespace Xui.Features.Players.View
+namespace Xui.Shared.Panel.Kit
 {
     // Ryan's faction colors (2026-11-29), on each row's side stripe and each side's section dot.
     public static class FactionColors

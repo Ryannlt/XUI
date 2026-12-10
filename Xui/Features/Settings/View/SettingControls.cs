@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using Xui.Features.Settings.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
-using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Settings.View
 {
@@ -13,27 +12,20 @@ namespace Xui.Features.Settings.View
     public sealed class SettingControls
     {
         private const float ChoiceWidth = 220f;
-        private const float NumberWidth = 84f;
-        private const float StepperBox = 70f;
-        private const float UnitWidth = 26f;
         private const float SideLabel = 86f;
-        private const float ChipHeight = 26f;
         private const float ClassFlowWidth = 330f;
         private const double Percent = 100;
         private const double NoLimit = -1;
 
-        private readonly Popup _popup;
+        private readonly UiKit _kit;
         private readonly SettingsPresenter _presenter;
         private readonly SettingChoice[] _classes = SettingsCatalog.Classes();
 
-        public SettingControls(Widgets widgets, Popup popup, SettingsPresenter presenter)
+        public SettingControls(UiKit kit, SettingsPresenter presenter)
         {
-            W = widgets;
-            _popup = popup;
+            _kit = kit;
             _presenter = presenter;
         }
-
-        public Widgets W { get; }
 
         public void Build(Transform control, SettingSpec setting)
         {
@@ -53,31 +45,18 @@ namespace Xui.Features.Settings.View
         private void Switch(Transform control, SettingSpec setting)
         {
             bool on = string.Equals(_presenter.ValueOf(setting), SettingValues.True, StringComparison.OrdinalIgnoreCase);
-            W.Switch(control, on, now => _presenter.Stage(setting, now ? SettingValues.True : SettingValues.False));
+            _kit.Choices.Switch(control, on, now => _presenter.Stage(setting, now ? SettingValues.True : SettingValues.False));
         }
 
         private void Choice(Transform control, SettingSpec setting)
         {
-            string value = _presenter.ValueOf(setting);
-            var request = new PopupRequest { Current = value, Picked = picked => _presenter.Stage(setting, picked) };
+            var request = new PopupRequest { Current = _presenter.ValueOf(setting), Width = ChoiceWidth, Picked = picked => _presenter.Stage(setting, picked) };
             foreach (SettingChoice choice in setting.Choices) request.Choices.Add(new PanelChoice { Value = choice.Value, Label = choice.Label });
-            Dropdown(control, (ChoiceWidth, Sizes.Control), request);
+            _kit.Choices.Dropdown(control, request);
         }
 
-        // A dropdown face showing the current choice's label, opening the shared popup.
-        public void Dropdown(Transform parent, (float Width, float Height) size, PopupRequest request)
-        {
-            GameObject face = W.Node("Dropdown", parent);
-            Widgets.Size(face, size.Width, size.Height);
-            PanelChoice shown = request.Choices.Find(c => string.Equals(c.Value, request.Current, StringComparison.OrdinalIgnoreCase));
-            W.DropdownFace(face, () => _popup.Open((RectTransform)face.transform, request)).Show(shown?.Label ?? request.Current, false, null);
-        }
-
-        private void Text(Transform control, SettingSpec setting)
-        {
-            TMP_InputField field = W.Field(control, "Not set this map", text => _presenter.Stage(setting, (text ?? string.Empty).Trim()));
-            field.SetTextWithoutNotify(_presenter.ValueOf(setting));
-        }
+        private void Text(Transform control, SettingSpec setting) =>
+            _kit.Fields.Text(control, new FieldSpec(_presenter.ValueOf(setting), "Not set this map"), text => _presenter.Stage(setting, (text ?? string.Empty).Trim()));
 
         // The slider covers the usual range; the box takes any number, and a % setting shows its fraction times 100.
         private void Range(Transform control, SettingSpec setting)
@@ -85,14 +64,15 @@ namespace Xui.Features.Settings.View
             double value = Number(_presenter.ValueOf(setting));
             double scale = setting.IsPercent ? Percent : 1;
             var range = new NumberRange(Math.Min(setting.Min, value), Math.Max(setting.Max, value), Math.Max(setting.Max, value), setting.Step);
-            TMP_InputField box = null;
-            W.PlainSlider(control, new SliderSpec(range, (float)value, null, slid =>
-            {
-                box?.SetTextWithoutNotify(Shown(slid * scale, setting.Step * scale));
-                _presenter.StageQuietly(setting, SettingValues.Write(slid));
-            }));
-            box = NumberBox(control, Shown(value * scale, setting.Step * scale), typed => _presenter.Stage(setting, SettingValues.Write(typed / scale)));
-            Widgets.Size(W.Text(control, setting.Unit, TextStyle.SmallDim).gameObject, UnitWidth, Sizes.Control);
+            string Shown(float slid) => NumberText.Of(slid * scale, setting.Step * scale);
+            var slider = new SliderSpec(range, (float)value, Shown, slid => _presenter.StageQuietly(setting, SettingValues.Write(slid)));
+            var box = new BoxSpec(Shown((float)value), string.Empty, typed => StageTyped(setting, typed, scale), setting.Unit);
+            _kit.Numbers.Boxed(control, slider, box);
+        }
+
+        private void StageTyped(SettingSpec setting, string typed, double scale)
+        {
+            if (SettingValues.TryRead(typed, out double number)) _presenter.Stage(setting, SettingValues.Write(number / scale));
         }
 
         private void Stepper(Transform control, SettingSpec setting)
@@ -101,7 +81,7 @@ namespace Xui.Features.Settings.View
             double step = setting.Step > 0 ? setting.Step : 1;
             double floor = setting.Kind == SettingKind.Count ? NoLimit : double.MinValue;
             Steps(control, (value, step), next => _presenter.Stage(setting, SettingValues.Write(Math.Max(floor, next))));
-            if (setting.Kind == SettingKind.Count && setting.Min <= NoLimit && value <= NoLimit) W.Text(control, "No limit", TextStyle.SmallDim);
+            if (setting.Kind == SettingKind.Count && setting.Min <= NoLimit && value <= NoLimit) _kit.Parts.Text(control, "No limit", TextStyle.SmallDim);
         }
 
         // A cap per side; 0 is no cap, sent as that side's reset.
@@ -113,7 +93,7 @@ namespace Xui.Features.Settings.View
                 Transform line = SideLine(column, side);
                 double cap = Number(_presenter.ValueOfSide(setting, side));
                 Steps(line, (cap, 1), next => _presenter.StageSide(setting, side, next <= 0 ? string.Empty : SettingValues.Write(next)));
-                if (cap <= 0) W.Text(line, "No cap", TextStyle.SmallDim);
+                if (cap <= 0) _kit.Parts.Text(line, "No cap", TextStyle.SmallDim);
             }
         }
 
@@ -122,7 +102,7 @@ namespace Xui.Features.Settings.View
         {
             if (setting.IsReadOnly)
             {
-                W.Text(control, "Set from Open classes", TextStyle.SmallDim);
+                _kit.Parts.Text(control, "Set from Open classes", TextStyle.SmallDim);
                 return;
             }
             Transform column = Column(control);
@@ -132,13 +112,13 @@ namespace Xui.Features.Settings.View
         private void ClassLine(Transform line, SettingSpec setting, string side)
         {
             List<string> open = OpenClasses(_presenter.ValueOfSide(setting, side));
-            var flow = new Flow(W, line, ClassFlowWidth) { LineHeight = ChipHeight };
+            var chips = new List<ButtonSpec>();
             foreach (SettingChoice choice in _classes)
             {
                 string value = choice.Value;
-                W.Chip(flow.Box, new ButtonSpec(choice.Label, () => _presenter.StageSide(setting, side, ClassText(Toggled(open, value))), open.Contains(value)), ChipHeight);
-                flow.Add(flow.Box.GetChild(flow.Box.childCount - 1).gameObject);
+                chips.Add(new ButtonSpec(choice.Label, () => _presenter.StageSide(setting, side, ClassText(Toggled(open, value))), open.Contains(value)));
             }
+            _kit.Choices.Chips(line, chips, ClassFlowWidth);
         }
 
         // The last open class can't be closed, since a side with none would have nothing to spawn as.
@@ -169,46 +149,34 @@ namespace Xui.Features.Settings.View
             return string.Join(" ", ordered);
         }
 
-        // A stepper: minus, the number box, plus.
+        // The kit's joined stepper; a typed number sets the value directly.
         private void Steps(Transform parent, (double Value, double Step) at, Action<double> set)
         {
-            double value = at.Value, step = at.Step;
-            W.Step(parent, "-", () => set(value - step));
-            Widgets.Size(NumberBox(parent, SettingValues.Write(value), set).gameObject, StepperBox, Sizes.Control);
-            W.Step(parent, "+", () => set(value + step));
-        }
-
-        private TMP_InputField NumberBox(Transform parent, string text, Action<double> typed)
-        {
-            TMP_InputField box = W.Field(parent, string.Empty, entered =>
+            var box = new BoxSpec(SettingValues.Write(at.Value), string.Empty, typed =>
             {
-                if (SettingValues.TryRead(entered, out double number)) typed(number);
+                if (SettingValues.TryRead(typed, out double number)) set(number);
             });
-            box.SetTextWithoutNotify(text);
-            box.textComponent.alignment = TextAlignmentOptions.Center;
-            Widgets.Size(box.gameObject, NumberWidth, Sizes.Control).flexibleWidth = 0f;
-            return box;
+            string Next(string now, int direction) => SettingValues.Write(Number(now) + direction * at.Step);
+            _kit.Numbers.Stepper(parent, new StepperSpec(box, Next, stepped => set(Number(stepped))));
         }
 
         private Transform Column(Transform control)
         {
-            GameObject column = W.Node("Sides", control);
-            Widgets.Size(column, 0f, 0f).flexibleWidth = 1f;
-            W.Column(column, Sizes.Gap);
+            GameObject column = _kit.Parts.Node("Sides", control);
+            KitParts.Grow(column);
+            _kit.Parts.Column(column, Sizes.Gap);
             return column.transform;
         }
 
         private Transform SideLine(Transform column, string side)
         {
-            GameObject line = W.Node(side, column);
-            W.Row(line, Sizes.Gap).childAlignment = TextAnchor.UpperLeft;
-            TextMeshProUGUI label = W.Text(line.transform, side == SettingsState.SideNames[0] ? "Attackers" : "Defenders", TextStyle.SmallDim);
-            Widgets.Size(label.gameObject, SideLabel, Sizes.Control);
+            GameObject line = _kit.Parts.Node(side, column);
+            _kit.Parts.Row(line, Sizes.Gap).childAlignment = TextAnchor.UpperLeft;
+            var label = side == SettingsState.SideNames[0] ? "Attackers" : "Defenders";
+            KitParts.Size(_kit.Parts.Text(line.transform, label, TextStyle.SmallDim).gameObject, SideLabel, Sizes.Control);
             return line.transform;
         }
 
         private static double Number(string text) => SettingValues.TryRead(text, out double value) ? value : 0;
-
-        private static string Shown(double value, double step) => NumberText.Of(value, step);
     }
 }

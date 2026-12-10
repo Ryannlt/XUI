@@ -70,7 +70,7 @@ namespace Xui.Features.Maps
         {
             var presenter = new MapsPresenter(context.Panel.Presenter);
             var pictures = new MapPictures(context.Log.For("Maps"));
-            context.Panel.AddLayout(MapsData.Layout, (widgets, popup) => new MapsView(new MapsCells(widgets, popup, pictures), presenter));
+            context.Panel.AddLayout(MapsData.Layout, kit => new MapsView(kit, pictures, presenter));
         }
 
         // The config name comes with Logs' rules, and the file reads with the [ServerOnly] part, either of which may load after this mod.

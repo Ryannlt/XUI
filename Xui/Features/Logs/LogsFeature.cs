@@ -86,7 +86,7 @@ namespace Xui.Features.Logs
         private static void ClientView(ModContext context)
         {
             var presenter = new LogsPresenter(context.Panel.Presenter, context.Panel.AskForm);
-            context.Panel.AddLayout(LogsData.Layout, (widgets, popup) => new LogsView(widgets, popup, presenter));
+            context.Panel.AddLayout(LogsData.Layout, kit => new LogsView(kit, presenter));
         }
 
         private static LogsParts Parts(ModContext context)

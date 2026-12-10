@@ -1,4 +1,4 @@
-# XUI protocol, version 1
+# XUI protocol, version 2.0
 
 How a mod adds its own tab to XUI's admin panel. Your mod needs no client code: XUI draws the tab from the pages your
 server sends. Copy `Xui/Shared/Panel/Protocol` into your mod (change the namespace), or write the same messages yourself.
@@ -11,8 +11,8 @@ No API gives a mod its own id or lists the loaded mods, so the server halves mee
    `OnModLoaded` is never echoed to the server). `OnServerModSyncedSessionDataChanged` then fires with your id as
    `modId`. Write a new value each try: an identical value isn't replicated, so it isn't echoed.
 2. **Announce yourself.** Under a root GameObject named `AdminPanel.Registry` (make it if it's missing), add a child
-   named `module <key> <your id> v1`. `<key>` is your mod's short name, lowercase, one word. Remove it on unload.
-3. **Find XUI.** Look for a child named `host <id> v1` once a second until you find it, then call
+   named `module <key> <your id> v2.0`. `<key>` is your mod's short name, lowercase, one word. Remove it on unload.
+3. **Find XUI.** Look for a child named `host <id> v2.0` once a second until you find it, then call
    `RegisterModMessageListener(<that id>)`.
 4. **Tell your clients** by writing `Panel.Host` to your store: XUI's id, or `none` if it never turns up. A client that
    reads `none` may show its own panel instead.
@@ -25,7 +25,7 @@ Every message goes on its sender's own channel.
 
 | Name | From | Payload | Your server does |
 | --- | --- | --- | --- |
-| `Panel.Hello` | XUI's client, on XUI's channel | the protocol version | Sends that player every page of your tab |
+| `Panel.Hello` | XUI's client, on XUI's channel | XUI's version, `2.0` (a v1 XUI sends `1`) | Sends that player every page of your tab |
 | `Panel.Bye` | XUI's client, on XUI's channel | nothing | Stops pushing pages to that player |
 | `Panel.Run` | XUI's client, on XUI's channel | `<key>\n<seq>\n<command>` | Ignores it unless `<key>` is yours; runs the command; sends `Panel.Reply` |
 | `Panel.Page` | your server, on your channel, to one player | one page as JSON | |
@@ -38,8 +38,24 @@ Every message goes on its sender's own channel.
 - **A page over 60,000 bytes of UTF-8 goes in parts.** The game refuses a message over 64 KB, so `PanelWire.PageMessages` splits the JSON into `Panel.PagePart` messages numbered from 0, sent in order, and XUI joins them once the last one arrives. Send each message it returns and log any send that returns false.
 - **Pages are per player.** Never put a page in the synced store: everything there reaches every client.
 - **A player who may not use your tab** gets one page with `"denied": true`. XUI hides the tab.
-- **Enemy positions** only ever go to superadmins: players on the server's admin list or logged in with rc. No group
-  grant changes that.
+- **Positions:** XUI keeps teleports and the lists that show positions for superadmins (the server's admin list or an
+  rc login), and no group grant unlocks them. A module decides for its own tab; a workshop mod runs because the server
+  chose it, so it may use the game's minimap data.
+
+## Versions
+
+`Compat.cs` in the drop-in folder holds these rules.
+- **The version is `major.minor`.** Every page writes `"v"` (the major) and `"rev"` (the minor). A page with no `"v"` is
+  version 1.
+- **The minor goes up** for a key or block an older XUI can skip and still draw everything else. Each new key's row
+  below names what an older XUI draws instead.
+- **The major goes up** for a change an older XUI would draw wrong.
+- **XUI reads its own major and the one before it.** A page from a newer major draws one line instead: "This tab needs
+  a newer XUI (v3). This server has v2."
+- **Read the Hello.** Send blocks only when `Compat.ReadsBlocks(hello)` is true, and a list page otherwise, so a v1 XUI
+  still shows your tab.
+- **Keep your copy in step.** `D:\Holdfast\Tools\Xui\check_protocol_copies.py` compares each module's `Protocol`
+  folder with XUI's and, with `--write`, brings it in line.
 
 ## Groups
 
@@ -83,8 +99,9 @@ member <AGS id> moderator # Hal
 ```
 
 - A tab with `pageCount` above 1 gets a row of page tabs. Send each page as its own message.
-- `layout` and `data` are for XUI's own tabs: a page with a layout XUI knows (`groups` and `players` so far) is drawn by that
-  view from `data`, a JSON text, instead of as list and option columns. A module leaves both out.
+- `layout: "blocks"` draws the page from its `blocks` (see Blocks), and a module may use it from v2. Any other layout
+  (`groups`, `players`, `bans`, `logs`, `maps`, `settings`) is one of XUI's own tabs, drawn from `data`; a module
+  leaves `data` out.
 - `staged: true` holds the page's changes until the player presses Apply.
 
 **Entry:** `label`, `meta` (short text on the right), `help`, then either `command` (options appended) or `template`
@@ -119,3 +136,57 @@ A page may list such an option once in `shared`, as an option without `value`. A
 `{ "use": 3, "value": "15" }`, which XUI reads as a copy of `shared[3]` with that value. The drop-in codec does this
 on its own for any option written twice on a page, so a module never builds `shared` by hand. An XUI older than this
 reads such a row as an empty option, and a choice without `label` as a blank row, so ship the module with a matching XUI.
+
+## Blocks (v2)
+
+A page with `"layout": "blocks"` is drawn from its `blocks`, top to bottom, with the same elements as XUI's own tabs,
+so your tab looks and works like theirs with no client code. Every press sends its `run` text as a `Panel.Run`; answer
+it as you would any run, then send the page again with the change. XUI keeps only a table's filter text, its folded
+sections, scroll and confirm arming on the client.
+
+```json
+{ "v": 2, "rev": 0, "module": "mds", "tab": "MDS", "page": "Fights", "layout": "blocks",
+  "blocks": [
+    { "type": "bar", "items": [
+      { "type": "segments", "items": [ { "label": "Live", "run": "mds view live", "on": true },
+                                       { "label": "History", "run": "mds view history" } ] },
+      { "type": "search", "id": "fights", "placeholder": "Filter fights, Enter" },
+      { "type": "spacer" },
+      { "type": "button", "label": "Clear all", "run": "mds clear", "confirm": true } ] },
+    { "type": "columns", "items": [
+      { "type": "column", "width": 300, "rail": true, "items": [ { "type": "facts", "items": [ { "label": "Mode", "text": "Live" } ] } ] },
+      { "type": "column", "items": [
+        { "type": "table", "id": "fights",
+          "columns": [ { "label": "Arena", "width": 70 }, { "label": "Players", "weight": 1 } ],
+          "items": [ { "type": "section", "label": "Arena 1", "swatch": "#FF0000", "items": [
+            { "type": "row", "items": [ { "text": "1" }, { "text": "[45e] Hal", "tagged": true } ],
+              "actions": [ { "label": "Stop", "text": "mds stop 1", "confirm": true } ] } ] } ] } ] } ] } ] }
+```
+
+| Type | Draws | Keys |
+| --- | --- | --- |
+| `bar` | A bar across the tab; one holding `segments` is the tab's mode bar | `items`: the controls below |
+| `segments` | Joined buttons, the one with `on` underlined | `items`: `label`, `run`, `on` |
+| `chips` | Toggles, AccentFill while `on` | `items`: `label`, `run`, `on` |
+| `search` | A field; Enter sends `run` with `{value}` filled, or, with `id`, filters that table on the client | `placeholder`, `current`, `run` or `id`, `width` |
+| `dropdown` | A dropdown; a pick sends `run` with `{value}` filled | `choices` (as an option's `values`), `current`, `placeholder` (shown while nothing is picked), `width` |
+| `button` | A slanted button | `label`, `run`, `primary`, `confirm` |
+| `text`, `spacer` | Words in a bar, and room that pushes what follows to the right | `text`, `tone` |
+| `columns` | Scrolling columns side by side under the bars | `items`: `column` blocks with `width` (0 grows), `rail`, `items` |
+| `entries` | The classic list, options and help, from the page's `groups` | none |
+| `table` | A header, then sections that fold, rows of cells and each row's buttons | `id`, `columns` (`label`, `width` or `weight`), `items`: `section` (`label`, `swatch`, `folded`, `items`: `row`) |
+| `row` | One line of a table | `items`: cells with `text`, `tone`, `tagged` (a player name, tag in Gold); `actions` (`label`, `text`, `confirm`) |
+| `facts` | Label and value lines | `items`: `label`, `text` |
+| `heading`, `note` | A section heading, a paragraph | `text`; a note's `tone` |
+| `status` | Your tab's live state in Ok, with one action | `text`, `actions` (the first one) |
+
+- **Tones** are `dim`, `ok`, `refused` and `staged`. Anything else reads as plain text. The words must say what the
+  color shows.
+- **`{value}`** in a `run` is filled with what the player typed or picked. Newlines, `;` and double quotes are taken out first, so a
+  value never becomes a second command. Run text is still hostile input on your server.
+- **`confirm`** asks twice; the run text is the confirm's key.
+- **An unknown `type`** is skipped by an XUI that doesn't know it, so a newer revision's block never breaks an older
+  XUI.
+- **Positions** follow the rule under Messages: build each player's blocks for that player.
+- **Size:** a blocks page goes in parts like any page over 60,000 bytes. Shared options don't apply to table rows, so
+  keep rows short.

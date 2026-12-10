@@ -4,8 +4,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Features.Maps.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
-using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Maps.View
 {
@@ -13,16 +13,18 @@ namespace Xui.Features.Maps.View
     {
         private const float PictureShare = 9f / 16f;
 
-        private readonly MapsCells _cells;
-        private readonly Widgets _w;
+        private readonly MapFaces _cells;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly MapsPresenter _presenter;
         private readonly MapsMapSide _map;
         private float _width;
 
-        public MapsSide(MapsCells cells, MapsPresenter presenter)
+        public MapsSide(MapFaces cells, MapsPresenter presenter)
         {
             _cells = cells;
-            _w = cells.W;
+            _kit = cells.Kit;
+            _w = cells.Kit.Parts;
             _presenter = presenter;
             _map = new MapsMapSide(cells, presenter);
         }
@@ -32,26 +34,26 @@ namespace Xui.Features.Maps.View
             _width = width;
             if (_presenter.Mode == MapsMode.AllMaps) _map.Build(column, this);
             else if (_presenter.Data.Status == ConfigStatus.Found && _presenter.PickedRotation() is MapRotation rotation) Rotation(column, rotation);
-            else _cells.Note(column, "Pick a rotation.", TextStyle.SmallDim);
+            else _kit.Frames.Note(column, "Pick a rotation.", TextStyle.SmallDim);
         }
 
         public void Picture(Transform column, (string Map, string Title, string Weather) map)
         {
             GameObject frame = _w.Node("Picture", column);
             float height = _width * PictureShare;
-            Widgets.Size(frame, 0f, height);
+            KitParts.Size(frame, 0f, height);
             _cells.Pictures.Draw(_w, (frame, height), map);
         }
 
         private void Rotation(Transform column, MapRotation rotation)
         {
             Picture(column, MapsTexts.PictureOf(rotation));
-            Heading(column, MapsRules.TitleOf(rotation));
-            foreach (string line in Subtitles(rotation)) _cells.Note(column, line, TextStyle.SmallDim);
-            foreach ((string key, string value) in Facts(rotation)) _cells.Note(column, $"{key}: {value}", TextStyle.Small);
+            _kit.Frames.Title(column, MapsRules.TitleOf(rotation), TextStyle.Heading);
+            foreach (string line in Subtitles(rotation)) _kit.Frames.Note(column, line, TextStyle.SmallDim);
+            _kit.Frames.Facts(column, Facts(rotation));
             if (MapNames.Resolve(rotation.Map).Length == 0)
             {
-                _cells.Note(column, "The game doesn't know this map name, so going to this rotation would fail.", TextStyle.Small.Colored(Palette.Accent));
+                _kit.Frames.Note(column, "The game doesn't know this map name, so going to this rotation would fail.", TextStyle.Small.Colored(Palette.Accent));
                 return;
             }
             if (rotation.Mode.Length > 0 && (_presenter.Data.May.Go || _presenter.Data.May.Queue)) SidePicks(column, rotation);
@@ -86,50 +88,29 @@ namespace Xui.Features.Maps.View
 
         private void SideDropdown(Transform column, (bool Attacking, string Config, string Picked) side, List<string> factions)
         {
-            var request = new PopupRequest { Current = side.Picked, Picked = f => _presenter.PickSide(side.Attacking, f) };
-            request.Choices.Add(new PanelChoice { Value = string.Empty, Label = $"{side.Config} (config)" });
-            foreach (string faction in factions)
-            {
-                if (string.Equals(faction, side.Config, StringComparison.OrdinalIgnoreCase)) continue;
-
-                request.Choices.Add(new PanelChoice { Value = faction, Label = faction });
-                request.Colors[faction] = MapsCells.FactionColor(faction);
-            }
-            _cells.Dropdown(_cells.Labeled(column, side.Attacking ? "Attacking" : "Defending", side.Picked.Length > 0), request);
+            List<string> others = factions.FindAll(f => !string.Equals(f, side.Config, StringComparison.OrdinalIgnoreCase));
+            _cells.SideDropdown(column, (side.Attacking, side.Picked, $"{side.Config} (config)"), (others, f => _presenter.PickSide(side.Attacking, f)));
         }
 
         private void Buttons(Transform column, MapRotation rotation)
         {
             MapsData data = _presenter.Data;
             bool isNow = rotation.Number == data.Current;
-            GameObject row = ButtonRow(column);
+            Transform row = _kit.Frames.ButtonRow(column);
             if (data.May.Go)
             {
-                var go = new ButtonSpec(isNow ? "Restart round" : $"Go to {rotation.Number}", () => _presenter.Go(rotation), true);
-                Widgets.Arm(_w.Press(row.transform, go), go, _presenter.IsArmed(MapsPresenter.GoKeyOf(rotation.Number)));
+                string label = isNow ? "Restart round" : $"Go to {rotation.Number}";
+                _kit.Buttons.Press(row.transform, new ButtonSpec(label, () => _presenter.Go(rotation), true, MapsPresenter.GoKeyOf(rotation.Number)));
             }
             if (data.May.Queue && !data.HasMapVoting)
             {
                 bool isQueued = rotation.Number == data.Queued.Number;
-                _w.Press(row.transform, isQueued ? new ButtonSpec("Unqueue", _presenter.Unqueue) : new ButtonSpec("Queue next", () => _presenter.Queue(rotation)));
+                _kit.Buttons.Press(row.transform, isQueued ? new ButtonSpec("Unqueue", _presenter.Unqueue) : new ButtonSpec("Queue next", () => _presenter.Queue(rotation)));
             }
             string restart = isNow && data.May.Go ? "Restart round loads this rotation again, as the game does at a new round. " : string.Empty;
             string queue = data.May.Queue && !data.HasMapVoting ? "Queue next plays this rotation when the round ends, instead of the next one. XUI changes the map near the end of the results screen." : string.Empty;
-            if (restart.Length + queue.Length > 0) _cells.Note(column, restart + queue, TextStyle.SmallDim);
+            if (restart.Length + queue.Length > 0) _kit.Frames.Note(column, restart + queue, TextStyle.SmallDim);
         }
 
-        public void Heading(Transform column, string title)
-        {
-            TextMeshProUGUI heading = _w.Text(column, title, TextStyle.Heading);
-            Widgets.Size(heading.gameObject, 0f, Sizes.Control);
-        }
-
-        public GameObject ButtonRow(Transform column)
-        {
-            GameObject row = _w.Node("Buttons", column);
-            Widgets.Size(row, 0f, Sizes.Control);
-            _w.Row(row, Sizes.Gap).childAlignment = TextAnchor.MiddleLeft;
-            return row;
-        }
     }
 }

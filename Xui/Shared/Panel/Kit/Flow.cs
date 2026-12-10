@@ -2,24 +2,24 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Xui.Shared.Panel.View
+namespace Xui.Shared.Panel.Kit
 {
     // Lays items left to right and starts a new line when the next would pass the width, since uGUI has no wrapping layout group.
     // Every item is one control tall, so the flow's height follows from its line count.
     public sealed class Flow
     {
-        private readonly Widgets _w;
+        private readonly KitParts _w;
         private readonly float _width;
         private Transform _line;
         private float _used;
         private int _lines;
 
-        public Flow(Widgets widgets, Transform parent, float width)
+        public Flow(KitParts parts, Transform parent, float width)
         {
-            _w = widgets;
+            _w = parts;
             _width = width;
-            GameObject box = widgets.Node("Flow", parent);
-            widgets.Column(box, Sizes.Gap);
+            GameObject box = parts.Node("Flow", parent);
+            parts.Column(box, Sizes.Gap);
             Box = box.transform;
         }
 
@@ -45,7 +45,7 @@ namespace Xui.Shared.Panel.View
         {
             GameObject line = _w.Node("Line", Box);
             _w.Row(line, Sizes.Gap);
-            Widgets.Size(line, 0f, LineHeight);
+            KitParts.Size(line, 0f, LineHeight);
             _line = line.transform;
             _used = 0f;
             _lines++;

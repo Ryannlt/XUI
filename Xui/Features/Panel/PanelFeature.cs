@@ -7,6 +7,7 @@ using Xui.Features.Players;
 using Xui.Features.Players.Client;
 using Xui.Features.Players.Moves;
 using Xui.Features.Players.View;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel;
 using Xui.Shared.Panel.Client;
 using Xui.Shared.Panel.View;
@@ -40,7 +41,7 @@ namespace Xui.Features.Panel
                 _client = new PanelClient(context);
                 _roster = new RosterPresenter(_client.Presenter);
                 _roster.FormAsked += AskForm;
-                _client.AddLayout(RosterData.Layout, (widgets, popup) => new RosterView(widgets, popup, _roster));
+                _client.AddLayout(RosterData.Layout, kit => new RosterView(kit, _roster));
             }
         }
 
@@ -90,7 +91,7 @@ namespace Xui.Features.Panel
         }
 
         // A view of another feature for pages that name this layout, as Groups does; a server draws nothing.
-        public void AddLayout(string layout, Func<Widgets, Popup, ILayoutView> make) => _client?.AddLayout(layout, make);
+        public void AddLayout(string layout, Func<UiKit, ILayoutView> make) => _client?.AddLayout(layout, make);
 
         // Another feature's tabs, such as Groups, sent after XUI's own; a client has no pages to send.
         public void AddPages(IPageSource source) => _server?.AddPages(source);

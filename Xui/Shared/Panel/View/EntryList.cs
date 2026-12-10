@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
@@ -17,18 +18,19 @@ namespace Xui.Shared.Panel.View
         private const float JoinedPrefixSlot = 24f;
         private const string AddMark = "+";
         private const string OnlyPlayers = "Player commands only";
-        private const float ChipHeight = 26f;
         private const string FavoritesName = "Favorites";
 
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly PanelPresenter _presenter;
         private bool _finding;
         private bool _pins;
         private PanelPlayer _target;
 
-        public EntryList(Widgets widgets, PanelPresenter presenter)
+        public EntryList(UiKit kit, PanelPresenter presenter)
         {
-            _w = widgets;
+            _kit = kit;
+            _w = kit.Parts;
             _presenter = presenter;
         }
 
@@ -64,13 +66,14 @@ namespace Xui.Shared.Panel.View
             if (!open) return;
             if (pinned.Entries.Count == 0) Note(list, "Pin a command with the star after its name to keep it here. Your pins stay on this computer.");
             else Entries(list, pinned);
+            _kit.Lists.GroupEnd(list);
         }
 
         private void Note(Transform list, string text)
         {
             GameObject note = _w.Node("Note", list);
-            _w.Column(note, 0f, Widgets.Even(Sizes.Pad));
-            _w.Paragraph(note.transform, text, TextStyle.SmallDim);
+            _w.Column(note, 0f, KitParts.Even(Sizes.Pad));
+            _kit.Frames.Note(note.transform, text, TextStyle.SmallDim);
         }
 
         // Off by default, so every command stays listed, Bot control included (Ryan, 2026-11-29).
@@ -78,14 +81,12 @@ namespace Xui.Shared.Panel.View
         {
             GameObject row = _w.Node("Filter", list);
             _w.Row(row, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, (int)Sizes.Gap)).childAlignment = TextAnchor.MiddleLeft;
-            _w.Chip(row.transform, new ButtonSpec(OnlyPlayers, _presenter.TogglePlayerCommandsOnly, _presenter.Finder.PlayerCommandsOnly), ChipHeight);
+            _kit.Choices.Chip(row.transform, new ButtonSpec(OnlyPlayers, _presenter.TogglePlayerCommandsOnly, _presenter.Finder.PlayerCommandsOnly));
         }
 
         private void NoMatch(Transform list)
         {
-            GameObject note = _w.Node("Note", list);
-            _w.Column(note, 0f, Widgets.Even(Sizes.Pad));
-            _w.Paragraph(note.transform, "No command matches. Clear the search, or turn off Player commands only.", TextStyle.BodyDim);
+            _kit.Frames.Empty(list, "No command matches. Clear the search, or turn off Player commands only.");
         }
 
         private bool Lists(PanelEntry entry) => !_finding || _presenter.Finder.Lists(entry);
@@ -98,7 +99,10 @@ namespace Xui.Shared.Panel.View
 
             bool open = _presenter.OpenGroup() == index || (_finding && _presenter.Finder.Search.Length > 0);
             PillRow(list, (group.Name, index), open);
-            if (open) Entries(list, group);
+            if (!open) return;
+
+            Entries(list, group);
+            _kit.Lists.GroupEnd(list);
         }
 
         // A pill's name and the group number its click opens.
@@ -106,7 +110,7 @@ namespace Xui.Shared.Panel.View
         {
             string name = header.Name;
             int index = header.Index;
-            _w.GroupPill(list, new ButtonSpec(name, () => _presenter.ToggleGroup(index), open), Palette.Ink);
+            _kit.Lists.GroupPill(list, new ButtonSpec(name, () => _presenter.ToggleGroup(index), open), Palette.Ink);
         }
 
         private void Entries(Transform list, PanelGroup group)
@@ -130,23 +134,18 @@ namespace Xui.Shared.Panel.View
             foreach (PanelEntry child in entry.Children) Entry(list, child, depth + 1);
         }
 
-        // A row sits inside the same side margins as the pills, so a picked row lines up with its group; its label keeps its place from the list's edge.
+        // A row sits inside its group's pill (Lists.EntryRow); its label keeps its place from the list's edge.
         private void Row(Transform list, PanelEntry entry, int depth)
         {
-            GameObject slot = _w.Node("Entry", list);
-            Widgets.Size(slot, 0f, Sizes.Row);
-            _w.Row(slot, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, 0));
-            GameObject row = _w.Node("Row", slot.transform);
-            Widgets.Size(row, 0f, Sizes.Row).flexibleWidth = 1f;
-            _w.Clickable(row, _presenter.IsPicked(entry) ? Palette.AccentFill : Color.clear, () => _presenter.Pick(entry));
+            GameObject row = _kit.Lists.EntryRow(list, _presenter.IsPicked(entry), () => _presenter.Pick(entry));
             float mark = MarkWidth(entry);
-            float indent = EntryIndent + (depth + entry.Indent) * ChildIndent - (depth == 0 && mark > 0f ? mark + Sizes.Gap : 0f) - Sizes.PillInset;
+            float indent = EntryIndent + (depth + entry.Indent) * ChildIndent - (depth == 0 && mark > 0f ? mark + Sizes.Gap : 0f) - Sizes.RowInset;
             _w.Row(row, Sizes.Gap, new RectOffset((int)Mathf.Max(Sizes.Gap, indent), (int)Sizes.Pad, 0, 0));
             if (depth == 0 && entry.Kind == EntryKinds.Add) _w.Edge(row.transform, Palette.Line, Side.Bottom);
             Mark(row.transform, entry, mark);
-            Widgets.Size(_w.Text(row.transform, entry.Label, LabelStyle(entry, depth)).gameObject, 0f, Sizes.Row).flexibleWidth = 1f;
+            KitParts.Grow(_w.Text(row.transform, entry.Label, LabelStyle(entry, depth)).gameObject, Sizes.Row);
             if (_target != null && entry.Options.Exists(CommandFinder.Fills)) _w.Text(row.transform, _target.Name, TextStyle.SmallDim);
-            if (_pins && depth == 0) _w.Pin(row.transform, _presenter.IsFavorite(entry), () => _presenter.ToggleFavorite(entry));
+            if (_pins && depth == 0) _kit.Choices.Pin(row.transform, _presenter.IsFavorite(entry), () => _presenter.ToggleFavorite(entry));
         }
 
         private float MarkWidth(PanelEntry entry)
@@ -162,12 +161,12 @@ namespace Xui.Shared.Panel.View
 
             if (entry.Children.Count > 0 && entry.Kind != EntryKinds.Add)
             {
-                _w.FoldMark(row, width, _presenter.IsExpanded(entry));
+                _kit.Lists.FoldMark(row, width, _presenter.IsExpanded(entry));
                 return;
             }
             bool isAdd = entry.Kind == EntryKinds.Add;
             TextMeshProUGUI text = _w.Text(row, isAdd ? AddMark : entry.Prefix, isAdd ? TextStyle.Body.Colored(Palette.Accent) : TextStyle.SmallDim);
-            Widgets.Size(text.gameObject, width, Sizes.Row);
+            KitParts.Size(text.gameObject, width, Sizes.Row);
         }
 
         // A parent reads bold, a child in the smaller size, a "+" row Dim, and anything staged in Gold.

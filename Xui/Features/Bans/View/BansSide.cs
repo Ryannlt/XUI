@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using Xui.Features.Bans.Client;
-using Xui.Shared.Panel.View;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Bans.View
 {
@@ -14,17 +13,15 @@ namespace Xui.Features.Bans.View
         private const int RecordLines = 6;
         private const string LiftConfirmKey = "bans/lift/";
 
-        private readonly BansCells _cells;
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
         private readonly BansForms _form;
         private readonly BansPresenter _presenter;
 
-        public BansSide(BansCells cells, BansPresenter presenter)
+        public BansSide(UiKit kit, BansPresenter presenter)
         {
-            _cells = cells;
-            _w = cells.W;
+            _kit = kit;
             _presenter = presenter;
-            _form = new BansForms(cells, presenter);
+            _form = new BansForms(kit, presenter);
         }
 
         public void Build(Transform column)
@@ -39,7 +36,7 @@ namespace Xui.Features.Bans.View
         {
             Heading(column, row.Name, Status(row));
             Facts(column, row.BackendId, SanctionFacts(row));
-            if (row.IsActive && row.Kind == BanRowKind.Ban) _cells.Seen(column, "What they see when they try to join", BansPreview.Banned(row, _presenter.Data.Rules));
+            if (row.IsActive && row.Kind == BanRowKind.Ban) _kit.Frames.Panel(column, "What they see when they try to join", BansPreview.Banned(row, _presenter.Data.Rules));
             if (row.IsActive) LiftOrLock(column, row);
             History(column, row.BackendId, row.Name);
         }
@@ -53,23 +50,23 @@ namespace Xui.Features.Bans.View
             Heading(column, group.Name, $"{group.Active} active warnings{(rules.KickAt > 0 ? $" of {rules.KickAt} before a kick" : string.Empty)}");
             Facts(column, backendId, new List<(string, string)>());
             foreach (BanRow warning in group.Warnings) WarningLine(column, warning);
-            if (_presenter.Data.May.Warn) Buttons(column, new ButtonSpec("Warn again", () => _presenter.OpenForm(OrderKind.Warn, _presenter.PlayerOf(group.Last)), true));
+            if (_presenter.Data.May.Warn) _kit.Buttons.Press(_kit.Frames.ButtonRow(column), new ButtonSpec("Warn again", () => _presenter.OpenForm(OrderKind.Warn, _presenter.PlayerOf(group.Last)), true));
             History(column, backendId, group.Name);
         }
 
         private void Record(Transform column, RecordRow row)
         {
             Heading(column, $"{row.Action}: {row.Name}", $"{BansTime.Date(row.At)}, by {row.Actor} ({row.ActorGroup})");
-            if (row.Detail.Length > 0) _cells.Note(column, row.Detail, TextStyle.Small);
+            if (row.Detail.Length > 0) _kit.Frames.Note(column, row.Detail, TextStyle.Small);
             Facts(column, row.BackendId, new List<(string, string)>());
             History(column, row.BackendId, row.Name);
         }
 
         private void WarningLine(Transform column, BanRow warning)
         {
-            GameObject line = _cells.Line(column, "Warning", Sizes.Control);
+            GameObject line = _kit.Tables.Line(column, Sizes.Control, "Warning");
             string state = warning.IsActive ? string.Empty : warning.LiftedBy.Length > 0 ? " (taken back)" : " (expired)";
-            _cells.Cell(line.transform, new CellSpec($"{warning.Reason}, by {warning.By}, {BansTime.Ago(_presenter.Now, warning.At)}{state}", 0f), TextStyle.SmallDim);
+            _kit.Tables.Cell(line.transform, new CellSpec($"{warning.Reason}, by {warning.By}, {BansTime.Ago(_presenter.Now, warning.At)}{state}", 0f, TextStyle.SmallDim));
             if (warning.IsActive && warning.MayLift) LiftButton(line.transform, warning, "Remove");
         }
 
@@ -77,20 +74,19 @@ namespace Xui.Features.Bans.View
         {
             if (!row.MayLift)
             {
-                _cells.Note(column, Locked(row), TextStyle.Small.Colored(Palette.Gold));
+                _kit.Frames.Note(column, Locked(row), TextStyle.Small);
                 return;
             }
-            GameObject buttons = ButtonRow(column);
-            LiftButton(buttons.transform, row, row.Kind == BanRowKind.Mute ? "Unmute" : "Unban");
-            if (row.Kind == BanRowKind.Ban && _presenter.Data.May.Ban) _w.Press(buttons.transform, new ButtonSpec("Change length", () => _presenter.ChangeLength(row)));
-            if (row.InGameList) _cells.Note(column, "Unban also takes the line out of the game's ban list, which the game reads again within 5 seconds.", TextStyle.SmallDim);
+            Transform buttons = _kit.Frames.ButtonRow(column);
+            LiftButton(buttons, row, row.Kind == BanRowKind.Mute ? "Unmute" : "Unban");
+            if (row.Kind == BanRowKind.Ban && _presenter.Data.May.Ban) _kit.Buttons.Press(buttons, new ButtonSpec("Change length", () => _presenter.ChangeLength(row)));
+            if (row.InGameList) _kit.Frames.Note(column, "Unban also takes the line out of the game's ban list, which the game reads again within 5 seconds.", TextStyle.SmallDim);
         }
 
         private void LiftButton(Transform parent, BanRow row, string label)
         {
             string key = LiftConfirmKey + row.Kind + row.BackendId + row.At + row.Number;
-            var spec = new ButtonSpec(label, () => _presenter.Lift(row, key));
-            Widgets.Arm(_w.Press(parent, spec), spec, _presenter.IsArmed(key));
+            _kit.Buttons.Press(parent, new ButtonSpec(label, () => _presenter.Lift(row), false, key));
         }
 
         private void History(Transform column, string backendId, string name)
@@ -98,21 +94,19 @@ namespace Xui.Features.Bans.View
             if (!_presenter.Data.May.Record) return;
 
             List<RecordRow> rows = _presenter.RecordOf(backendId);
-            _cells.Note(column, rows.Count == 0 ? "Nothing on record." : $"Record, last {Math.Min(RecordLines, rows.Count)} of {rows.Count}", TextStyle.SmallDim);
+            _kit.Frames.Note(column, rows.Count == 0 ? "Nothing on record." : $"Record, last {Math.Min(RecordLines, rows.Count)} of {rows.Count}", TextStyle.SmallDim);
             for (int i = rows.Count - 1; i >= Math.Max(0, rows.Count - RecordLines); i--)
             {
                 RecordRow r = rows[i];
-                _cells.Note(column, $"{BansTime.Short(_presenter.Now - BansTime.At(r.At))}  {r.Action}, {r.Actor}{(r.Detail.Length > 0 ? ": " + r.Detail : string.Empty)}", TextStyle.Small);
+                _kit.Frames.Note(column, $"{BansTime.Short(_presenter.Now - BansTime.At(r.At))}  {r.Action}, {r.Actor}{(r.Detail.Length > 0 ? ": " + r.Detail : string.Empty)}", TextStyle.Small);
             }
-            if (rows.Count > 0) Buttons(column, new ButtonSpec("Whole record", () => _presenter.ShowRecordOf(name)));
+            if (rows.Count > 0) _kit.Buttons.Press(_kit.Frames.ButtonRow(column), new ButtonSpec("Whole record", () => _presenter.ShowRecordOf(name)));
         }
 
         private void Heading(Transform column, string name, string status)
         {
-            TextMeshProUGUI title = _w.Text(column, BansCells.Tagged(name), TextStyle.Heading);
-            title.richText = true;
-            Widgets.Size(title.gameObject, 0f, Sizes.Control);
-            _cells.Note(column, status, TextStyle.SmallDim);
+            _kit.Frames.Title(column, RichName.Tagged(name), TextStyle.Heading.Rich());
+            _kit.Frames.Note(column, status, TextStyle.SmallDim);
         }
 
         private void Facts(Transform column, string backendId, List<(string Key, string Value)> facts)
@@ -120,7 +114,7 @@ namespace Xui.Features.Bans.View
             FormPlayer online = _presenter.Data.Players.Find(p => p.BackendId == backendId && p.PlayerId >= 0);
             facts.Insert(0, ("AGS id", backendId));
             facts.Add(("Now", online != null ? $"On the server, id {online.PlayerId}" : "Not on the server"));
-            foreach ((string key, string value) in facts) _cells.Note(column, $"{key}: {value}", TextStyle.Small);
+            _kit.Frames.Facts(column, facts);
         }
 
         private List<(string, string)> SanctionFacts(BanRow row)
@@ -149,14 +143,5 @@ namespace Xui.Features.Bans.View
 
         private static string Locked(BanRow row) =>
             row.Kind == BanRowKind.GameList ? "Only superadmins edit the game's ban list." : $"Given by {row.By}, a {row.ByGroup}. Only a higher rank can lift it.";
-
-        private void Buttons(Transform column, ButtonSpec spec) => _w.Press(ButtonRow(column).transform, spec);
-
-        private GameObject ButtonRow(Transform column)
-        {
-            GameObject row = _w.Node("Buttons", column);
-            _w.Row(row, Sizes.Gap).childAlignment = TextAnchor.MiddleLeft;
-            return row;
-        }
     }
 }

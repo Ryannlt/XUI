@@ -40,6 +40,7 @@ namespace Xui.Features.Logs
         // A busy round can log thousands of hits, so the book never holds more than this, oldest dropped first.
         public const int MaxRows = 50000;
         private const string DetailSplit = ", ";
+        private const int NoRound = -1;
 
         private readonly List<LogRow> _rows = new();
 
@@ -144,23 +145,30 @@ namespace Xui.Features.Logs
         }
 
         // Lines read from the game's own chat file, added once each in time order, each in the round it was said in.
+        // The file keeps every day the server ever ran, so a line from before the oldest round the book holds is left out (Ryan, 2026-12-10).
         public int AddFromFile(List<LogRow> lines)
         {
+            // One pass over the book for the chat lines it holds, rather than one per file line: the book holds up to MaxRows.
+            var held = new HashSet<string>();
+            foreach (LogRow row in _rows)
+            {
+                if (row.Kind == LogKind.Chat) held.Add(LineKey(row));
+            }
             int added = 0;
             foreach (LogRow line in lines)
             {
-                if (_rows.Exists(row => IsSameLine(row, line))) continue;
+                int round = RoundAt(line.At);
+                if (round < 0 || !held.Add(LineKey(line))) continue;
 
-                line.Round = RoundAt(line.At);
+                line.Round = round;
                 _rows.Insert(PlaceOf(line.At), line);
                 added++;
             }
             return added;
         }
 
-        private static bool IsSameLine(LogRow row, LogRow line) =>
-            row.Kind == LogKind.Chat && row.At == line.At && row.Text == line.Text && string.Equals(row.Detail, line.Detail, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(row.Actor.BackendId, line.Actor.BackendId, StringComparison.OrdinalIgnoreCase);
+        private static string LineKey(LogRow row) =>
+            $"{row.At.Ticks}|{row.Detail.ToUpperInvariant()}|{row.Actor.BackendId.ToUpperInvariant()}|{row.Text}";
 
         private int RoundAt(DateTime at)
         {
@@ -168,7 +176,7 @@ namespace Xui.Features.Logs
             {
                 if (Rounds[i].Start <= at) return Rounds[i].Id;
             }
-            return Current?.Id ?? 0;
+            return NoRound;
         }
 
         // After the last row logged at or before that time.

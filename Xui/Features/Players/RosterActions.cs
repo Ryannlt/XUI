@@ -8,7 +8,6 @@ namespace Xui.Features.Players
         private const string Teleport = "Teleport";
         private const string Life = "Life";
         private const string Chat = "Chat";
-        private const string Remove = "Remove";
         private const string Discipline = "Discipline";
 
         public static List<RosterAction> All() => new()
@@ -20,7 +19,7 @@ namespace Xui.Features.Players
             new() { Category = Life, Label = "Revive", Template = "serverAdmin revive {id}", Quick = true, Help = "Brings them back where they fell." },
             new() { Category = Life, Label = "Slay", Template = "serverAdmin slay {id}", Quick = true, Help = "Kills them where they stand." },
             new() { Category = Life, Label = "Slap", Template = "serverAdmin slap {id} 20", Help = "Takes 20 health." },
-            new() { Category = Life, Label = "Heal", Template = "serverAdmin slap {id} -100", Help = "Gives their health back." },
+            new() { Category = Life, Label = "Heal", Template = "serverAdmin setHealth {id} 100", Help = "Sets their health to 100." },
             new() { Category = Chat, Label = "Message", Targets = RosterTargets.Humans, Template = "serverAdmin privateMessage {id} {text}", Help = "A private message only they see." },
             new() { Category = Chat, Label = "Chat mute", Targets = RosterTargets.Humans, Template = "serverAdmin chatMute {id}", Help = "Stops their text chat until the map changes." },
             new() { Category = Chat, Label = "Chat unmute", Targets = RosterTargets.Humans, Template = "serverAdmin chatUnmute {id}", Help = "Lifts their text chat mute." },
@@ -30,7 +29,6 @@ namespace Xui.Features.Players
             new() { Category = Discipline, Label = "Kick", Targets = RosterTargets.Humans, Template = "admin kick {id} {text}", Form = "kick", Help = "Opens the Bans tab's form to kick them with a reason. They can rejoin." },
             new() { Category = Discipline, Label = "Ban", Targets = RosterTargets.Humans, Template = "admin ban {id} 10m {text}", Form = "ban", Help = "Opens the Bans tab's form to ban them for a while or for good." },
             new() { Category = Discipline, Label = "Kick", Template = "serverAdmin kick {id}", Targets = RosterTargets.Bots, Confirm = true, Help = "Removes the bot from the server." },
-            new() { Category = Remove, Label = "Reset team damage", Template = "serverAdmin resetFriendlyFireDamage {id}", Help = "Forgets their friendly fire damage, so the limit starts over." },
         };
     }
 }

@@ -2,14 +2,15 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Xui.Shared.Panel.View;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {
-    // The wire strip's pad hints drawn as the pad's own buttons (Ryan, 2026-12-07): colored letters on an Xbox pad, the four shapes on a PlayStation one, keycaps for the rest.
+    // The wire strip's pad hints drawn as the pad's own buttons: the game's own glyphs (Ryan, 2026-12-10), else drawn badges (2026-12-07).
+    // A drawn badge is a colored letter on an Xbox pad, one of the four shapes on a PlayStation one, a keycap for the rest.
     public sealed class PadHintBar
     {
-        private const float Badge = 22f;
+        private const float Badge = 24f;
         private const float ShapeSize = 16f;
         private const float KeycapPad = 7f;
         private const float HintGap = 14f;
@@ -21,25 +22,29 @@ namespace Xui.Shared.Panel.Pad
         private static readonly Color[] LetterFills = { new(0.42f, 0.76f, 0.29f), new(0.88f, 0.27f, 0.23f), new(0.24f, 0.56f, 0.88f), new(0.91f, 0.76f, 0.18f) };
         private static readonly Color[] ShapeInks = { new(0.24f, 0.48f, 0.88f), new(0.88f, 0.27f, 0.23f), new(0.84f, 0.37f, 0.69f), new(0.18f, 0.71f, 0.6f) };
 
-        private readonly Widgets _w;
+        private readonly KitParts _w;
         private readonly PadReader _pad;
         private readonly PadGlyphs _glyphs;
+        private readonly GameSheets _sheets;
+        private PadFamily _family;
 
-        public PadHintBar(Widgets widgets, PadReader pad, PadGlyphs glyphs)
+        public PadHintBar(KitParts parts, PadReader pad, (PadGlyphs Drawn, GameSheets Game) glyphs)
         {
-            _w = widgets;
+            _w = parts;
             _pad = pad;
-            _glyphs = glyphs;
+            _glyphs = glyphs.Drawn;
+            _sheets = glyphs.Game;
         }
 
         public void Show(Transform bar, List<PadHint> hints)
         {
             if (bar == null) return;
-            Widgets.Clear(bar);
+            KitParts.Clear(bar);
             bool shapes = _pad.HasShapeButtons;
+            _family = PadGlyphNames.FamilyOf(_pad.Label(PadButton.Press));
             for (int i = 0; i < hints.Count; i++)
             {
-                if (i > 0) Widgets.Size(_w.Node("Gap", bar), HintGap, Badge);
+                if (i > 0) KitParts.Size(_w.Node("Gap", bar), HintGap, Badge);
                 Hint(bar, hints[i], shapes);
             }
         }
@@ -52,10 +57,25 @@ namespace Xui.Shared.Panel.Pad
                 bool direction = button <= PadButton.Right;
                 if (direction && drewPad) continue;
                 drewPad |= direction;
+                if (GameGlyph(bar, direction ? PadGlyphNames.DirectionsOf(hint.Buttons) : PadGlyphNames.Of(button))) continue;
                 if (FaceOf(button, out FaceShape face)) Face(bar, face, shapes);
                 else Keycap(bar, direction ? DPad : _pad.Label(button));
             }
             _w.Text(bar, hint.Word, TextStyle.SmallDim);
+        }
+
+        private bool GameGlyph(Transform bar, string name)
+        {
+            Sprite sprite = _sheets?.Get(PadGlyphNames.SheetOf(_family), name);
+            if (sprite == null) return false;
+
+            GameObject node = _w.Node("Glyph", bar);
+            KitParts.Size(node, Badge * sprite.rect.width / sprite.rect.height, Badge);
+            Image image = node.AddComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return true;
         }
 
         private static bool FaceOf(PadButton button, out FaceShape face)
@@ -67,13 +87,13 @@ namespace Xui.Shared.Panel.Pad
         private void Face(Transform bar, FaceShape face, bool shapes)
         {
             GameObject badge = _w.Node("Face", bar);
-            Widgets.Size(badge, Badge, Badge);
+            KitParts.Size(badge, Badge, Badge);
             Image fill = badge.AddComponent<Image>();
             fill.sprite = _w.Shapes.Pill;
             fill.type = Image.Type.Sliced;
             fill.color = shapes ? ShapeFill : LetterFills[(int)face];
             if (shapes) Shape(badge.transform, face);
-            else Widgets.Stretch(_w.Text(badge.transform, Letter(face), new TextStyle(Sizes.Tiny, Palette.OnAccent, TextAlignmentOptions.Center, true)).rectTransform, 0f);
+            else KitParts.Stretch(_w.Text(badge.transform, Letter(face), new TextStyle(Sizes.Small, Palette.OnAccent, TextAlignmentOptions.Center, true)).rectTransform, 0f);
         }
 
         private void Shape(Transform badge, FaceShape face)
@@ -100,9 +120,9 @@ namespace Xui.Shared.Panel.Pad
             GameObject cap = _w.Node("Keycap", bar);
             Image fill = _w.Box(cap, KeycapFill, Color.clear);
             fill.raycastTarget = false;
-            TextMeshProUGUI text = _w.Text(cap.transform, label, new TextStyle(Sizes.Tiny, Palette.OnAccent, TextAlignmentOptions.Center, true));
-            Widgets.Stretch(text.rectTransform, 0f);
-            Widgets.Size(cap, text.GetPreferredValues(label).x + KeycapPad + KeycapPad, Badge);
+            TextMeshProUGUI text = _w.Text(cap.transform, label, new TextStyle(Sizes.Small, Palette.OnAccent, TextAlignmentOptions.Center, true));
+            KitParts.Stretch(text.rectTransform, 0f);
+            KitParts.Size(cap, KitParts.WidthOf(text, label) + KeycapPad + KeycapPad, Badge);
         }
     }
 }

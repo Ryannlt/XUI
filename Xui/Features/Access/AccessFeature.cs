@@ -30,7 +30,7 @@ namespace Xui.Features.Access
             if (!context.IsServer)
             {
                 var presenter = new GroupsPresenter(context.Panel.Presenter);
-                context.Panel.AddLayout(GroupsData.Layout, (widgets, popup) => new GroupsView(widgets, popup, presenter));
+                context.Panel.AddLayout(GroupsData.Layout, kit => new GroupsView(kit, presenter));
                 return;
             }
 

@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
@@ -14,34 +15,35 @@ namespace Xui.Shared.Panel.View
         private const string ListName = "List";
         private const string OptionsName = "Options";
         private const string DetailName = "Detail";
+        private const string Run = "Run";
 
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly PanelPresenter _presenter;
         private readonly OptionControls _controls;
         private readonly EntryList _list;
-        private readonly Dictionary<string, ScrollRect> _scrolls = new();
-        private readonly List<(Button Button, ButtonSpec Spec)> _confirms = new();
-        private string _shownPage = string.Empty;
-        private string _shownPick = string.Empty;
+        private readonly ScrollMemory _scrolls = new();
         private TextMeshProUGUI _applyLabel;
         private Transform _detail;
 
-        public PageView(Widgets widgets, PanelPresenter presenter, OptionControls controls)
+        public PageView(UiKit kit, PanelPresenter presenter, OptionControls controls)
         {
-            _w = widgets;
+            _kit = kit;
+            _w = kit.Parts;
             _presenter = presenter;
             _controls = controls;
-            _list = new EntryList(widgets, presenter);
+            _list = new EntryList(kit, presenter);
         }
 
+        // The options and help keep their place only while the same entry stays picked, so they are named after it.
         public void Build(Transform columns, PanelPage page)
         {
-            string pageId = $"{page.Module}|{page.Tab}|{page.PageIndex}";
-            Dictionary<string, float> kept = KeptScroll(pageId);
-            Forget(pageId);
-            BuildList(Column(columns, ListName, Sizes.ListColumn), page);
-            Transform options = Column(columns, OptionsName, Sizes.OptionColumn);
-            Transform detail = Column(columns, DetailName, 0f);
+            _scrolls.Begin($"{page.Module}|{page.Tab}|{page.PageIndex}");
+            _detail = null;
+            BuildList(Column(columns, new ColumnSpec(ListName, Sizes.ListColumn, true, false), ListName), page);
+            string pick = _presenter.PickedKey;
+            Transform options = Column(columns, new ColumnSpec(OptionsName, Sizes.OptionColumn), $"{OptionsName}|{pick}");
+            Transform detail = Column(columns, new ColumnSpec(DetailName, 0f), $"{DetailName}|{pick}");
             PanelEntry picked = _presenter.PickedEntry();
             if (picked != null)
             {
@@ -49,16 +51,7 @@ namespace Xui.Shared.Panel.View
                 _detail = detail;
                 BuildDetail(picked);
             }
-            Restore(kept);
-        }
-
-        private void Forget(string pageId)
-        {
-            _shownPage = pageId;
-            _shownPick = _presenter.PickedKey;
-            _scrolls.Clear();
-            _confirms.Clear();
-            _detail = null;
+            _scrolls.Restore();
         }
 
         // Called when only a value changed, so the Apply button can count staged rows without a rebuild.
@@ -73,72 +66,23 @@ namespace Xui.Shared.Panel.View
             PanelEntry picked = _presenter.PickedEntry();
             if (_detail == null || picked == null) return;
 
-            Widgets.Clear(_detail);
+            KitParts.Clear(_detail);
             BuildDetail(picked);
         }
 
-        // The old columns are hidden but not yet destroyed, so their scroll is still there to read.
-        // The list keeps its place on the same page; the options and help only while the same entry stays picked.
-        private Dictionary<string, float> KeptScroll(string pageId)
-        {
-            var kept = new Dictionary<string, float>();
-            if (pageId != _shownPage) return kept;
-
-            foreach (KeyValuePair<string, ScrollRect> column in _scrolls)
-            {
-                if (column.Value == null || (column.Key != ListName && _presenter.PickedKey != _shownPick)) continue;
-                kept[column.Key] = column.Value.content.anchoredPosition.y;
-            }
-            return kept;
-        }
-
-        // The scroll view clamps a kept place once the new content has its height.
-        private void Restore(Dictionary<string, float> kept)
-        {
-            foreach (KeyValuePair<string, float> column in kept)
-            {
-                if (_scrolls.TryGetValue(column.Key, out ScrollRect scroll)) scroll.content.anchoredPosition = new Vector2(0f, column.Value);
-            }
-        }
-
-        // A width of zero takes whatever room is left. Every column after the list has a Line border on its left.
-        private Transform Column(Transform columns, string name, float width)
-        {
-            GameObject node = _w.Node(name, columns);
-            bool isList = name == ListName;
-            if (isList) node.AddComponent<Image>().color = Palette.Rail;
-            else _w.Edge(node.transform, Palette.Line, Side.Left);
-            LayoutElement size = Widgets.Size(node, width, 0f);
-            size.flexibleHeight = 1f;
-            if (width <= 0f) size.flexibleWidth = 1f;
-            ScrollRect scroll = _w.Scroll(node, 0f);
-            _scrolls[name] = scroll;
-            var padding = isList ? new RectOffset(0, 0, (int)Sizes.Gap, (int)Sizes.Gap) : Widgets.Even(Sizes.Pad);
-            _w.Column(scroll.content.gameObject, isList ? 0f : Sizes.Gap, padding);
-            return scroll.content;
-        }
+        private Transform Column(Transform columns, ColumnSpec spec, string kept) => _scrolls.Keep(kept, _kit.Frames.Column(columns, spec)).content;
 
         private void BuildList(Transform list, PanelPage page)
         {
             if (page.Status != null) Status(list, page.Status);
-            if (page.Groups.Count == 0) Padded(list, page.Empty);
+            if (page.Groups.Count == 0) _kit.Frames.Empty(list, page.Empty);
             _list.Build(list, page);
-        }
-
-        private void Padded(Transform list, string text)
-        {
-            GameObject note = _w.Node("Note", list);
-            _w.Column(note, 0f, Widgets.Even(Sizes.Pad));
-            _w.Paragraph(note.transform, text, TextStyle.BodyDim);
         }
 
         private void Status(Transform list, PanelStatus status)
         {
-            GameObject row = _w.Node("Status", list);
-            _w.Row(row, Sizes.Gap, new RectOffset((int)Sizes.Pad, (int)Sizes.Pad, (int)Sizes.Gap, (int)Sizes.Gap));
-            _w.Edge(row.transform, Palette.Line, Side.Bottom);
-            Widgets.Size(_w.Paragraph(row.transform, status.Text, TextStyle.Small.Colored(Palette.Ok)).gameObject, 0f, 0f).flexibleWidth = 1f;
-            if (status.Action != null) Action(row.transform, status.Action, false);
+            ButtonSpec? action = status.Action != null ? ActionSpec(status.Action, false) : null;
+            _kit.Frames.Status(list, status.Text, action);
         }
 
         // A child names its parent above its own heading, as the mockup's crumb does.
@@ -162,9 +106,9 @@ namespace Xui.Shared.Panel.View
             _w.Column(box, 0f, new RectOffset(0, 0, (int)Sizes.Group, 0));
             var flow = new Flow(_w, box.transform, Sizes.OptionInner);
             if (page.Staged) StagedButtons(flow);
-            else if (entry.Actions.Count > 0) entry.Actions.ForEach(a => flow.Add(Action(flow.Box, a, entry.Actions.IndexOf(a) == 0)));
+            else if (entry.Actions.Count > 0) entry.Actions.ForEach(a => Add(flow, ActionSpec(a, entry.Actions.IndexOf(a) == 0)));
             else if (entry.Template.Length > 0 || entry.Command.Length > 0) RunButtons(flow, entry);
-            entry.More.ForEach(a => flow.Add(Action(flow.Box, a, false)));
+            entry.More.ForEach(a => Add(flow, ActionSpec(a, false)));
         }
 
         // The label wraps in its 130 px, as in the mockup, and the row grows with it; hovering shows the option's help.
@@ -172,63 +116,41 @@ namespace Xui.Shared.Panel.View
         {
             GameObject row = _w.Node("Option", options);
             _w.Row(row, Sizes.Group).childAlignment = TextAnchor.MiddleLeft;
-            Widgets.Size(row, 0f, 0f).minHeight = Sizes.Control;
+            KitParts.Size(row, 0f, 0f).minHeight = Sizes.Control;
             row.AddComponent<Image>().color = Color.clear;
-            row.AddComponent<PointerRelay>().Entered = () => _presenter.Focus(ctx.Option);
+            KitParts.OnHover(row, () => _presenter.Focus(ctx.Option));
             Color ink = _presenter.IsStaged(ctx.Entry) && ctx.Page.Staged ? Palette.Gold : Palette.Dim;
-            Widgets.Size(_w.Paragraph(row.transform, ctx.Option.Label, TextStyle.Body.Colored(ink)).gameObject, Sizes.Label, 0f);
+            KitParts.Size(_w.Paragraph(row.transform, ctx.Option.Label, TextStyle.Body.Colored(ink)).gameObject, Sizes.Label, 0f);
             GameObject control = _w.Node("Control", row.transform);
             _w.Row(control, Sizes.Gap);
-            Widgets.Size(control, 0f, Sizes.Control).flexibleWidth = 1f;
-            _controls.Build(new OptionContext(control.transform, ctx.Page, ctx.Entry, ctx.Option));
+            KitParts.Grow(control, Sizes.Control);
+            _controls.Build(ctx.With(control.transform));
         }
 
         private void RunButtons(Flow flow, PanelEntry entry)
         {
-            string run = entry.Run.Length > 0 ? entry.Run : "Run";
-            flow.Add(Confirmable(flow.Box, new ButtonSpec(run, () => _presenter.Run(entry), true, entry.Confirm)));
-            if (entry.Secondary != null) flow.Add(Confirmable(flow.Box, new ButtonSpec(entry.Secondary.Label, () => _presenter.RunSecondary(entry))));
+            string run = entry.Run.Length > 0 ? entry.Run : Run;
+            Add(flow, new ButtonSpec(run, () => _presenter.Run(entry), true, ConfirmKey(entry.Confirm, run)));
+            if (entry.Secondary != null) Add(flow, new ButtonSpec(entry.Secondary.Label, () => _presenter.RunSecondary(entry)));
         }
 
         private void StagedButtons(Flow flow)
         {
-            Button apply = _w.Press(flow.Box, new ButtonSpec(ApplyText(), _presenter.Apply, true));
+            Button apply = _kit.Buttons.Press(flow.Box, new ButtonSpec(ApplyText(), _presenter.Apply, true));
             _applyLabel = apply.GetComponentInChildren<TextMeshProUGUI>();
             flow.Add(apply.gameObject);
-            flow.Add(_w.Press(flow.Box, new ButtonSpec("Revert", _presenter.Revert)).gameObject);
+            Add(flow, new ButtonSpec("Revert", _presenter.Revert));
         }
 
-        private string ApplyText() => _presenter.StagedCount > 0 ? $"Apply {_presenter.StagedCount}" : "Apply";
+        private string ApplyText() => ApplySpec.LabelFor(_presenter.StagedCount);
 
-        private GameObject Action(Transform parent, PanelAction action, bool primary) =>
-            Confirmable(parent, new ButtonSpec(action.Label, () => _presenter.RunAction(action), primary, action.Confirm));
+        private void Add(Flow flow, ButtonSpec spec) => flow.Add(_kit.Buttons.Press(flow.Box, spec).gameObject);
 
-        // The presenter keeps the arming, so a rebuild while armed still shows it and its timer puts the label back.
-        private GameObject Confirmable(Transform parent, ButtonSpec spec)
-        {
-            if (!spec.Confirm) return _w.Press(parent, spec).gameObject;
+        private ButtonSpec ActionSpec(PanelAction action, bool primary) =>
+            new(action.Label, () => _presenter.RunAction(action), primary, ConfirmKey(action.Confirm, action.Label));
 
-            string key = $"{_presenter.PickedKey}|{spec.Label}";
-            Button button = null;
-            button = _w.Press(parent, new ButtonSpec(spec.Label, () => PressConfirm(key, button, spec), spec.Primary));
-            _confirms.Add((button, spec));
-            if (_presenter.IsArmed(key)) Widgets.Arm(button, spec, true);
-            return button.gameObject;
-        }
-
-        private void PressConfirm(string key, Button button, ButtonSpec spec)
-        {
-            if (_presenter.PressConfirm(key)) spec.Clicked();
-            else Widgets.Arm(button, spec, true);
-        }
-
-        public void ResetConfirms()
-        {
-            foreach ((Button button, ButtonSpec spec) in _confirms)
-            {
-                if (button != null) Widgets.Arm(button, spec, false);
-            }
-        }
+        // The pick plus the label, so the same label on another entry never shares an arming.
+        private string ConfirmKey(bool confirms, string label) => confirms ? $"{_presenter.PickedKey}|{label}" : string.Empty;
 
         // A child with no lines of its own shows its parent's, so a drill's help still lists the whole program.
         private void BuildDetail(PanelEntry entry)
@@ -244,7 +166,7 @@ namespace Xui.Shared.Panel.View
             foreach (string line in lines) _w.Paragraph(_detail, line, TextStyle.Small);
         }
 
-        // The mockup's info block: a Line rule, the option's name and description, its current choice's description in Gold, and the rc word.
+        // The mockup's info block: a Line rule, the option's name and description, its current choice's description, and the rc word.
         private void Info(PanelEntry entry, PanelOption option)
         {
             GameObject block = _w.Node("Info", _detail);
@@ -253,7 +175,7 @@ namespace Xui.Shared.Panel.View
             _w.Text(block.transform, option.Label, TextStyle.Heading);
             if (option.Description.Length > 0) _w.Paragraph(block.transform, option.Description, TextStyle.Body);
             string choice = ChoiceLine(option, _presenter.ValueOf(entry, option));
-            if (choice.Length > 0) _w.Paragraph(block.transform, choice, TextStyle.Body.Colored(Palette.Gold));
+            if (choice.Length > 0) _w.Paragraph(block.transform, choice, TextStyle.Body);
             string rc = option.Setting.Length > 0 ? $"rc: {option.Name}, default from {option.Setting}" : $"rc: {option.Name}";
             _w.Paragraph(block.transform, rc, TextStyle.SmallDim);
         }

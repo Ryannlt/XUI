@@ -4,6 +4,7 @@ using Holdfast.Modding;
 using Xui.Features.Core;
 using Xui.Shared.Logging;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 using Xui.Shared.Panel.View;
 
@@ -47,9 +48,9 @@ namespace Xui.Features.Panel
 
         public PanelPresenter Presenter => _presenter;
 
-        public void AddLayout(string layout, Func<Widgets, Popup, ILayoutView> make) => _window.AddLayout(layout, make);
+        public void AddLayout(string layout, Func<UiKit, ILayoutView> make) => _window.AddLayout(layout, make);
 
-        public void SendHello() => _networking.SendModMessageToServer(PanelWire.Hello, PanelWire.Bytes(PanelWire.Version.ToString()));
+        public void SendHello() => _networking.SendModMessageToServer(PanelWire.Hello, PanelWire.Bytes(Compat.Text));
 
         public void SendBye() => _networking.SendModMessageToServer(PanelWire.Bye, Array.Empty<byte>());
 
@@ -60,6 +61,8 @@ namespace Xui.Features.Panel
         }
 
         public IClientModQueries Queries => _context.ClientQueries;
+
+        public IModHud Hud => _context.Hud;
 
         public void RunConsole(string command) => _context.Console.Execute(command, logResult: false);
 

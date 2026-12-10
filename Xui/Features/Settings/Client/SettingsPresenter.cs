@@ -26,7 +26,8 @@ namespace Xui.Features.Settings.Client
         private readonly PanelPresenter _panel;
         private readonly FavoriteList _favorites;
         private readonly Dictionary<string, string> _staged = new(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase) { FavoritesPill };
+        // Every pill starts folded, Favorites included (Ryan, 2026-12-09).
+        private readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
 
         // A filter opens every pill with a match; the ones folded under it are kept apart, and a new filter opens them all again.
         private readonly HashSet<string> _foldedWhileFiltering = new(StringComparer.OrdinalIgnoreCase);
@@ -37,7 +38,6 @@ namespace Xui.Features.Settings.Client
             _panel = panel;
             Index = index;
             _favorites = favorites;
-            if (index.Categories.Count > 0) _open.Add(index.Categories[0].Name);
         }
 
         // A slider staged a value without a rebuild, so the view brings its Apply bar up to date itself.

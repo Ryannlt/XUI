@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using Xui.Features.Bans.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
-using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Bans.View
 {
@@ -16,16 +16,12 @@ namespace Xui.Features.Bans.View
         private static readonly (OrderKind Kind, string Label)[] KindLabels = { (OrderKind.Warn, "Warn"), (OrderKind.Kick, "Kick"), (OrderKind.Mute, "Mute"), (OrderKind.Ban, "Ban") };
         private static readonly string[] Scopes = { "chat", "voice", "both" };
 
-        private readonly BansCells _cells;
-        private readonly Widgets _w;
-        private readonly Segments _segments;
+        private readonly UiKit _kit;
         private readonly BansPresenter _presenter;
 
-        public BansForms(BansCells cells, BansPresenter presenter)
+        public BansForms(UiKit kit, BansPresenter presenter)
         {
-            _cells = cells;
-            _w = cells.W;
-            _segments = cells.Segments;
+            _kit = kit;
             _presenter = presenter;
         }
 
@@ -33,20 +29,20 @@ namespace Xui.Features.Bans.View
 
         public void Build(Transform column)
         {
-            TextMeshProUGUI title = _w.Text(column, Form.ChangesBan ? "Change ban length" : "Act on a player", TextStyle.Heading);
-            Widgets.Size(title.gameObject, 0f, Sizes.Control);
+            TextMeshProUGUI title = _kit.Parts.Text(column, Form.ChangesBan ? "Change ban length" : "Act on a player", TextStyle.Heading);
+            KitParts.Size(title.gameObject, 0f, Sizes.Control);
             Player(column);
-            if (!Form.ChangesBan) _segments.Row(Labeled(column, "Action"), KindSpecs());
-            if (Form.Kind == OrderKind.Mute) _segments.Row(Labeled(column, "Mutes"), ScopeSpecs());
+            if (!Form.ChangesBan) _kit.Choices.Segments(Labeled(column, "Action"), KindSpecs());
+            if (Form.Kind == OrderKind.Mute) _kit.Choices.Segments(Labeled(column, "Mutes"), ScopeSpecs());
             if (Form.Kind == OrderKind.Mute || Form.Kind == OrderKind.Ban) Length(column);
             Reason(column);
             Details(column);
             if (Form.Player?.Above == true)
             {
-                _cells.Note(column, $"{Form.Player.Name} is at or above your rank, so you can't act on them.", TextStyle.Small.Colored(Palette.Gold));
+                _kit.Frames.Note(column, $"{Form.Player.Name} is at or above your rank, so you can't act on them.", TextStyle.Small);
                 return;
             }
-            _cells.Seen(column, Form.Player != null ? $"What {Form.Player.Name} sees" : "What the player sees", BansPreview.Of(Form, _presenter.Data.Rules, _presenter.Now));
+            _kit.Frames.Panel(column, Form.Player != null ? $"What {Form.Player.Name} sees" : "What the player sees", BansPreview.Of(Form, _presenter.Data.Rules, _presenter.Now));
             Notes(column);
             Actions(column);
         }
@@ -56,25 +52,26 @@ namespace Xui.Features.Bans.View
             Transform control = Labeled(column, "Player");
             if (Form.Player != null)
             {
-                _w.Chip(control, new ButtonSpec(Form.ChangesBan ? Form.Player.Name : $"{Form.Player.Name}  X", () => _presenter.EditForm(f => f.Player = f.ChangesBan ? f.Player : null), true), Segments.Height);
+                Action drop = Form.ChangesBan ? null : () => _presenter.EditForm(f => f.Player = null);
+                if (drop != null) _kit.Choices.Taken(control, Form.Player.Name, drop);
+                else _kit.Parts.Text(control, Form.Player.Name, TextStyle.Body);
                 return;
             }
-            TMP_InputField find = _w.Field(control, "Name, id or AGS id, Enter", text => _presenter.EditForm(f => f.Find = text ?? string.Empty));
-            find.SetTextWithoutNotify(Form.Find);
+            _kit.Fields.Text(control, new FieldSpec(Form.Find, "Name, id or AGS id, Enter"), text => _presenter.EditForm(f => f.Find = text ?? string.Empty));
             foreach (FormPlayer match in _presenter.Matches(Form.Find)) Match(column, match);
-            if (Form.Find.Length > 0 && _presenter.Matches(Form.Find).Count == 0) _cells.Note(column, "No one on the server or who left in the last 2 hours matches.", TextStyle.SmallDim);
+            if (Form.Find.Length > 0 && _presenter.Matches(Form.Find).Count == 0) _kit.Frames.Note(column, "No one on the server or who left in the last 2 hours matches.", TextStyle.SmallDim);
         }
 
         private void Match(Transform column, FormPlayer player)
         {
-            GameObject row = _cells.Line(column, "Match", Sizes.Row);
-            _w.Clickable(row, Palette.Raised, () => _presenter.EditForm(f =>
+            GameObject row = _kit.Tables.Line(column, Sizes.Row, "Match");
+            _kit.Tables.Pickable(row, false, () => _presenter.EditForm(f =>
             {
                 f.Player = player;
                 f.Find = string.Empty;
             }));
-            _cells.Name(row.transform, new CellSpec(player.Name, 0f));
-            _cells.Cell(row.transform, new CellSpec(player.PlayerId >= 0 ? $"id {player.PlayerId}" : "left", LabelWidth), TextStyle.SmallDim.Aligned(TextAlignmentOptions.MidlineRight));
+            _kit.Tables.Name(row.transform, new CellSpec(player.Name, 0f, TextStyle.Small));
+            _kit.Tables.Cell(row.transform, new CellSpec(player.PlayerId >= 0 ? $"id {player.PlayerId}" : "left", LabelWidth, TextStyle.SmallDim.Aligned(TextAlignmentOptions.Right)));
         }
 
         private List<ButtonSpec> KindSpecs()
@@ -98,41 +95,36 @@ namespace Xui.Features.Bans.View
         {
             List<string> lengths = _presenter.LengthsFor(Form.Kind);
             var choices = lengths.ConvertAll(word => new PanelChoice { Value = word, Label = LengthLabel(word) });
-            _cells.Dropdown(Labeled(column, "Length"), new PopupRequest { Choices = choices, Current = Form.Length, Picked = word => _presenter.EditForm(f => f.Length = word) });
-            if (!lengths.Contains(SanctionLength.Forever) && lengths.Count > 0) _cells.Note(column, $"Your group can give up to {LengthLabel(lengths[lengths.Count - 1]).ToLowerInvariant()}. Longer needs a higher rank.", TextStyle.SmallDim);
+            _kit.Choices.Dropdown(Labeled(column, "Length"), new PopupRequest { Choices = choices, Current = Form.Length, Picked = word => _presenter.EditForm(f => f.Length = word) });
+            if (!lengths.Contains(SanctionLength.Forever) && lengths.Count > 0) _kit.Frames.Note(column, $"Your group can give up to {LengthLabel(lengths[lengths.Count - 1]).ToLowerInvariant()}. Longer needs a higher rank.", TextStyle.SmallDim);
         }
 
         private void Reason(Transform column)
         {
             var choices = _presenter.Data.Rules.Reasons.ConvertAll(reason => new PanelChoice { Value = reason, Label = reason });
             if (Form.Reason.Length > 0 && !_presenter.Data.Rules.Reasons.Contains(Form.Reason)) choices.Insert(0, new PanelChoice { Value = Form.Reason, Label = Form.Reason });
-            _cells.Dropdown(Labeled(column, "Reason"), new PopupRequest { Choices = choices, Current = Form.Reason, Picked = reason => _presenter.EditForm(f => f.Reason = reason) });
+            _kit.Choices.Dropdown(Labeled(column, "Reason"), new PopupRequest { Choices = choices, Current = Form.Reason, Picked = reason => _presenter.EditForm(f => f.Reason = reason) });
         }
 
-        private void Details(Transform column)
-        {
-            TMP_InputField details = _w.Field(Labeled(column, "Details"), "Details for the player (optional)", text => _presenter.EditForm(f => f.Details = (text ?? string.Empty).Trim()));
-            details.SetTextWithoutNotify(Form.Details);
-        }
+        private void Details(Transform column) =>
+            _kit.Fields.Text(Labeled(column, "Details"), new FieldSpec(Form.Details, "Details for the player (optional)"), text => _presenter.EditForm(f => f.Details = (text ?? string.Empty).Trim()));
 
         private void Notes(Transform column)
         {
-            if (Form.Kind == OrderKind.Ban && Form.Length == SanctionLength.Forever && _presenter.Data.Rules.Mirror) _cells.Note(column, "A permanent ban also goes in the game's ban list, so it holds even without XUI.", TextStyle.SmallDim);
-            if (Form.Kind == OrderKind.Ban && Form.Player != null && Form.Player.PlayerId < 0) _cells.Note(column, $"{Form.Player.Name} left. The ban waits for them at their next join.", TextStyle.SmallDim);
-            if (Form.Kind == OrderKind.Kick && Form.Player != null && Form.Player.PlayerId < 0) _cells.Note(column, $"{Form.Player.Name} left, so there is nobody to kick.", TextStyle.Small.Colored(Palette.Gold));
+            if (Form.Kind == OrderKind.Ban && Form.Length == SanctionLength.Forever && _presenter.Data.Rules.Mirror) _kit.Frames.Note(column, "A permanent ban also goes in the game's ban list, so it holds even without XUI.", TextStyle.SmallDim);
+            if (Form.Kind == OrderKind.Ban && Form.Player != null && Form.Player.PlayerId < 0) _kit.Frames.Note(column, $"{Form.Player.Name} left. The ban waits for them at their next join.", TextStyle.SmallDim);
+            if (Form.Kind == OrderKind.Kick && Form.Player != null && Form.Player.PlayerId < 0) _kit.Frames.Note(column, $"{Form.Player.Name} left, so there is nobody to kick.", TextStyle.Small);
         }
 
         private void Actions(Transform column)
         {
-            GameObject row = _w.Node("Buttons", column);
-            _w.Row(row, Sizes.Gap).childAlignment = TextAnchor.MiddleLeft;
+            Transform row = _kit.Frames.ButtonRow(column);
             string label = Form.ChangesBan ? "Change" : Label(Form.Kind);
-            var go = new ButtonSpec(label, _presenter.Submit, true);
-            Widgets.Arm(_w.Press(row.transform, go), go, _presenter.IsFormArmed);
-            _w.Press(row.transform, new ButtonSpec("Cancel", _presenter.CloseForm));
+            _kit.Buttons.Press(row, new ButtonSpec(label, _presenter.Submit, true, _presenter.SubmitConfirmKey));
+            _kit.Buttons.Press(row, new ButtonSpec("Cancel", _presenter.CloseForm));
         }
 
-        private Transform Labeled(Transform column, string label) => _cells.Labeled(column, new CellSpec(label, LabelWidth), false);
+        private Transform Labeled(Transform column, string label) => _kit.Frames.Labeled(column, new LabelSpec(label, LabelWidth));
 
         private static string LengthLabel(string word) => SanctionLength.TryParse(word, out TimeSpan length) ? SanctionLength.Text(length) : word;
 

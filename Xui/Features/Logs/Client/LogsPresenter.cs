@@ -74,8 +74,6 @@ namespace Xui.Features.Logs.Client
         public bool May(LogPerson person, LogAction action) =>
             person.Id >= 0 && Data.Targets.Exists(t => t.PlayerId == person.Id && t.BackendId == person.BackendId && t.May(action));
 
-        public bool IsArmed(string key) => _panel.IsArmed(key);
-
         public void SetMode(LogMode mode) => Ask($"admin logs view {mode.ToString().ToLowerInvariant()} {ScopeWord(Data.Scope)}");
 
         public void SetScope(string scope) => Ask($"admin logs view {Mode.ToString().ToLowerInvariant()} {ScopeWord(scope)}");
@@ -101,12 +99,8 @@ namespace Xui.Features.Logs.Client
             Picked = Picked == key ? string.Empty : key;
         });
 
-        // A button on a row: runs at once, or asks twice first.
-        public void Run(string key, string text, bool confirm)
-        {
-            if (confirm && !_panel.PressConfirm(key)) _panel.Refresh();
-            else _panel.RunAction(new PanelAction { Text = text });
-        }
+        // A button on a row; one that asks twice has already been confirmed in the view.
+        public void Run(string text) => _panel.RunAction(new PanelAction { Text = text });
 
         public void OpenBanForm(LogPerson person) => _askForm("ban", person.Id, person.Name);
 

@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
@@ -24,20 +22,19 @@ namespace Xui.Shared.Panel.View
         private const string TypeIt = "Type it";
         private const string AxisX = "x";
         private const string AxisZ = "z";
+        private const float AxisWidth = 90f;
         private const int PointParts = 2;
 
-        private readonly Widgets _w;
-        private readonly Popup _popup;
+        private readonly UiKit _kit;
         private readonly PanelPresenter _presenter;
         private readonly ArenaControls _arenas;
 
-        public OptionControls(Widgets widgets, Popup popup, PanelPresenter presenter)
+        public OptionControls(UiKit kit, PanelPresenter presenter)
         {
-            _w = widgets;
-            _popup = popup;
+            _kit = kit;
             _presenter = presenter;
-            _arenas = new ArenaControls(widgets, popup, presenter);
-            Players = new PlayerFinder(widgets, popup, presenter);
+            _arenas = new ArenaControls(kit, presenter);
+            Players = new PlayerFinder(kit, presenter);
         }
 
         public PlayerFinder Players { get; }
@@ -63,77 +60,40 @@ namespace Xui.Shared.Panel.View
         private void Number(OptionContext ctx)
         {
             NumberRange range = RangeOf(ctx.Option);
-            if (ctx.Option.Max == null) NumberBox(ctx, range);
+            if (ctx.Option.Max == null) _kit.Fields.Number(ctx.Control, NumberBox(ctx, range), Corners.All);
             else if (ctx.Option.Typed) SliderWithBox(ctx, range);
-            else if (range.IsWhole && range.Max - range.Min <= SmallCountSpan) Stepper(ctx, NumberBox(ctx, range), (now, step) => range.Text(Parse(now, Parse(ctx.Option.SettingValue, range.Min)) + step * range.Step));
+            else if (range.IsWhole && range.Max - range.Min <= SmallCountSpan) CountStepper(ctx, range);
             else SliderFor(ctx, range);
         }
 
-        private TMP_InputField NumberBox(OptionContext ctx, NumberRange range)
-        {
-            string hint = ctx.Option.SettingValue.Length > 0 ? ctx.Option.SettingValue : ctx.Option.DefaultLabel;
-            TMP_InputField box = CenteredBox(ctx, hint, text => _presenter.SetValue(ctx.Entry, ctx.Option, Typed(text, ctx.Option, range)));
-            box.contentType = TMP_InputField.ContentType.DecimalNumber;
-            return box;
-        }
+        private BoxSpec NumberBox(OptionContext ctx, NumberRange range) =>
+            new(_presenter.ValueOf(ctx.Entry, ctx.Option), HintOf(ctx.Option), text => _presenter.SetValue(ctx.Entry, ctx.Option, Typed(text, ctx.Option, range)));
 
-        private TMP_InputField CenteredBox(OptionContext ctx, string hint, Action<string> changed)
+        private void CountStepper(OptionContext ctx, NumberRange range)
         {
-            TMP_InputField box = _w.Field(ctx.Control, hint, changed);
-            box.SetTextWithoutNotify(_presenter.ValueOf(ctx.Entry, ctx.Option));
-            Widgets.Size(box.gameObject, Sizes.NumberBox, Sizes.Control).flexibleWidth = 0f;
-            box.textComponent.alignment = TextAlignmentOptions.Center;
-            ((TextMeshProUGUI)box.placeholder).alignment = TextAlignmentOptions.Center;
-            return box;
+            string Next(string now, int step) => range.Text(Parse(now, Parse(ctx.Option.SettingValue, range.Min)) + step * range.Step);
+            _kit.Numbers.Stepper(ctx.Control, new StepperSpec(NumberBox(ctx, range), Next, value => _presenter.SetValue(ctx.Entry, ctx.Option, value)));
         }
 
         // An ordered set, such as fight sizes, stepped one choice at a time; left alone the box shows the setting's value as its hint.
         private void ChoiceStepper(OptionContext ctx)
         {
             List<PanelChoice> choices = ctx.Option.Values;
-            string hint = ctx.Option.SettingValue.Length > 0 ? ctx.Option.SettingValue : ctx.Option.DefaultLabel;
-            TMP_InputField box = CenteredBox(ctx, hint, _ => { });
-            box.readOnly = true;
+            string hint = HintOf(ctx.Option);
             string Next(string now, int step)
             {
                 int at = Math.Max(0, choices.FindIndex(c => c.Value == (now.Length > 0 ? now : hint)));
                 return choices[Math.Max(0, Math.Min(choices.Count - 1, at + step))].Value;
             }
-            Stepper(ctx, box, Next);
-        }
-
-        // next takes the box's text and a step of -1 or 1, and gives the value to show.
-        private void Stepper(OptionContext ctx, TMP_InputField box, Func<string, int, string> next)
-        {
-            void Nudge(int direction)
-            {
-                string value = next(box.text, direction);
-                box.SetTextWithoutNotify(value);
-                _presenter.SetValue(ctx.Entry, ctx.Option, value);
-            }
-
-            Button minus = _w.Step(ctx.Control, "-", () => Nudge(-1));
-            minus.transform.SetSiblingIndex(box.transform.GetSiblingIndex());
-            _w.Step(ctx.Control, "+", () => Nudge(1));
+            var box = new BoxSpec(_presenter.ValueOf(ctx.Entry, ctx.Option), hint, null);
+            _kit.Numbers.Stepper(ctx.Control, new StepperSpec(box, Next, value => _presenter.SetValue(ctx.Entry, ctx.Option, value)));
         }
 
         private void SliderWithBox(OptionContext ctx, NumberRange range)
         {
             float start = (float)Parse(_presenter.ValueOf(ctx.Entry, ctx.Option), Parse(ctx.Option.SettingValue, range.Min));
-            TMP_InputField box = null;
-            Slider slider = _w.PlainSlider(ctx.Control, new SliderSpec(range, start, null, slid =>
-            {
-                box?.SetTextWithoutNotify(range.Text(slid));
-                _presenter.SetValue(ctx.Entry, ctx.Option, range.Text(slid));
-            }));
-            string hint = ctx.Option.SettingValue.Length > 0 ? ctx.Option.SettingValue : ctx.Option.DefaultLabel;
-            box = CenteredBox(ctx, hint, text =>
-            {
-                string value = Typed(text, ctx.Option, range);
-                _presenter.SetValue(ctx.Entry, ctx.Option, value);
-                if (value.Length > 0) slider.SetValueWithoutNotify((float)Parse(value, range.Min));
-            });
-            box.contentType = TMP_InputField.ContentType.DecimalNumber;
+            var slider = new SliderSpec(range, start, null, slid => _presenter.SetValue(ctx.Entry, ctx.Option, range.Text(slid)));
+            _kit.Numbers.Boxed(ctx.Control, slider, NumberBox(ctx, range));
         }
 
         // Left alone, the bubble names the value the rc would use anyway: "12 default".
@@ -143,39 +103,23 @@ namespace Xui.Shared.Panel.View
             string untouched = ctx.Option.SettingValue.Length == 0 && ctx.Option.DefaultLabel.Length > 0 ? $"{ctx.Option.DefaultLabel} default" : $"{fallback} default";
             string Describe(float value) => _presenter.ValueOf(ctx.Entry, ctx.Option).Length > 0 ? range.Text(value) : untouched;
             float start = (float)Parse(_presenter.ValueOf(ctx.Entry, ctx.Option), Parse(fallback, range.Min));
-            _w.ValueSlider(ctx.Control, new SliderSpec(range, start, Describe, value => _presenter.SetValue(ctx.Entry, ctx.Option, range.Text(value))));
+            _kit.Numbers.Valued(ctx.Control, new SliderSpec(range, start, Describe, value => _presenter.SetValue(ctx.Entry, ctx.Option, range.Text(value))));
         }
 
         private void Flag(OptionContext ctx)
         {
             bool on = _presenter.ValueOf(ctx.Entry, ctx.Option) == CommandText.On;
-            _w.Switch(ctx.Control, on, state => _presenter.SetValue(ctx.Entry, ctx.Option, state ? CommandText.On : string.Empty));
+            _kit.Choices.Switch(ctx.Control, on, state => _presenter.SetValue(ctx.Entry, ctx.Option, state ? CommandText.On : string.Empty));
         }
 
         private void Choice(OptionContext ctx)
         {
-            var request = new PopupRequest { Choices = ChoicesOf(ctx), Colors = ColorsOf(ctx.Page, ctx.Option) };
-            GameObject face = _w.Node("Dropdown", ctx.Control);
-            Widgets.Size(face, 0f, Sizes.Control).flexibleWidth = 1f;
-            ChoiceFace shown = _w.DropdownFace(face, () =>
+            var request = new PopupRequest
             {
-                request.Current = _presenter.ValueOf(ctx.Entry, ctx.Option);
-                _presenter.Focus(ctx.Option);
-                _popup.Open((RectTransform)face.transform, request);
-            });
-            request.Picked = picked =>
-            {
-                _presenter.SetValue(ctx.Entry, ctx.Option, picked);
-                ShowChoice(shown, request, picked);
+                Choices = ChoicesOf(ctx), Colors = ColorsOf(ctx.Page, ctx.Option), Current = _presenter.ValueOf(ctx.Entry, ctx.Option),
+                Picked = picked => _presenter.SetValue(ctx.Entry, ctx.Option, picked), Opened = () => _presenter.Focus(ctx.Option),
             };
-            ShowChoice(shown, request, _presenter.ValueOf(ctx.Entry, ctx.Option));
-        }
-
-        // The setting's default reads Dim, so a chosen value stands out from the one the rc would use anyway.
-        private static void ShowChoice(ChoiceFace face, PopupRequest request, string value)
-        {
-            Color? swatch = request.Colors.TryGetValue(value, out Color color) ? color : null;
-            face.Show(LabelOf(request.Choices, value), value.Length == 0, swatch);
+            _kit.Choices.Dropdown(ctx.Control, request);
         }
 
         // Arena 1's color stands for the default row, since an arena left empty means arena 1.
@@ -186,7 +130,7 @@ namespace Xui.Shared.Panel.View
 
             foreach (KeyValuePair<int, Color> arena in ArenaControls.ColorsOf(page))
             {
-                colors[Invariant(arena.Key)] = arena.Value;
+                colors[NumberText.Of(arena.Key)] = arena.Value;
                 if (arena.Key == 1) colors[string.Empty] = arena.Value;
             }
             return colors;
@@ -195,34 +139,32 @@ namespace Xui.Shared.Panel.View
         // A point is typed as x and z; with HereValue a button sends where the player stands instead, and the control then says so with a way back to typing.
         private void Point(OptionContext ctx)
         {
-            Widgets.Clear(ctx.Control);
+            KitParts.Clear(ctx.Control);
             string value = _presenter.ValueOf(ctx.Entry, ctx.Option);
             bool canStand = ctx.Option.HereValue.Length > 0;
             if (canStand && value == ctx.Option.HereValue) Standing(ctx);
-            else Typed(ctx, value, canStand);
+            else TypedPoint(ctx, value, canStand);
         }
 
         private void Standing(OptionContext ctx)
         {
-            GameObject here = _w.Node("Here", ctx.Control);
-            _w.Box(here, Palette.AccentFill, Color.clear);
-            Widgets.Size(here, 0f, Sizes.Control).flexibleWidth = 1f;
-            Widgets.Inset(_w.Text(here.transform, WhereIStand, TextStyle.Body).rectTransform, Sizes.FaceInset);
-            _w.Press(ctx.Control, new ButtonSpec(TypeIt, () => Repoint(ctx, string.Empty)));
+            GameObject here = _kit.Parts.Node("Here", ctx.Control);
+            _kit.Parts.Box(here, Palette.AccentFill, Color.clear);
+            KitParts.Grow(here, Sizes.Control);
+            KitParts.Inset(_kit.Parts.Text(here.transform, WhereIStand, TextStyle.Body).rectTransform, Sizes.FaceInset);
+            _kit.Buttons.Press(ctx.Control, new ButtonSpec(TypeIt, () => Repoint(ctx, string.Empty)));
         }
 
         // Both boxes are needed: with either left empty the option sends nothing, as an rc without the point would.
-        private void Typed(OptionContext ctx, string value, bool canStand)
+        private void TypedPoint(OptionContext ctx, string value, bool canStand)
         {
             string[] parts = value.Trim('(', ')').Split(',');
             bool hasPoint = parts.Length == PointParts;
-            TMP_InputField xBox = null, zBox = null;
+            TMPro.TMP_InputField xBox = null, zBox = null;
             void Commit(string _) => _presenter.SetValue(ctx.Entry, ctx.Option, xBox.text.Length > 0 && zBox.text.Length > 0 ? $"({xBox.text},{zBox.text})" : string.Empty);
-            xBox = _w.Field(ctx.Control, AxisX, Commit);
-            zBox = _w.Field(ctx.Control, AxisZ, Commit);
-            xBox.SetTextWithoutNotify(hasPoint ? parts[0] : string.Empty);
-            zBox.SetTextWithoutNotify(hasPoint ? parts[1] : string.Empty);
-            if (canStand) _w.Press(ctx.Control, new ButtonSpec(WhereIStand, () => Repoint(ctx, ctx.Option.HereValue)));
+            xBox = _kit.Fields.Text(ctx.Control, new FieldSpec(hasPoint ? parts[0] : string.Empty, AxisX, AxisWidth), Commit);
+            zBox = _kit.Fields.Text(ctx.Control, new FieldSpec(hasPoint ? parts[1] : string.Empty, AxisZ, AxisWidth), Commit);
+            if (canStand) _kit.Buttons.Press(ctx.Control, new ButtonSpec(WhereIStand, () => Repoint(ctx, ctx.Option.HereValue)));
         }
 
         private void Repoint(OptionContext ctx, string value)
@@ -231,11 +173,8 @@ namespace Xui.Shared.Panel.View
             Point(ctx);
         }
 
-        private void Text(OptionContext ctx)
-        {
-            TMP_InputField field = _w.Field(ctx.Control, ctx.Option.Placeholder, text => _presenter.SetValue(ctx.Entry, ctx.Option, text));
-            field.SetTextWithoutNotify(_presenter.ValueOf(ctx.Entry, ctx.Option));
-        }
+        private void Text(OptionContext ctx) =>
+            _kit.Fields.Text(ctx.Control, new FieldSpec(_presenter.ValueOf(ctx.Entry, ctx.Option), ctx.Option.Placeholder), text => _presenter.SetValue(ctx.Entry, ctx.Option, text));
 
         // A choice whose When rule fails is left out of the list, as the option's own rule leaves out a whole row.
         private List<PanelChoice> ChoicesOf(OptionContext ctx)
@@ -244,7 +183,7 @@ namespace Xui.Shared.Panel.View
             PanelChoice fallback = FallbackOf(ctx.Option);
             if (fallback != null) choices.Add(fallback);
 
-            if (ctx.Option.Type == OptionTypes.Arena) ctx.Page.Arenas.ForEach(a => choices.Add(new PanelChoice { Value = Invariant(a.Number), Label = $"Arena {a.Number}" }));
+            if (ctx.Option.Type == OptionTypes.Arena) ctx.Page.Arenas.ForEach(a => choices.Add(new PanelChoice { Value = NumberText.Of(a.Number), Label = $"Arena {a.Number}" }));
             else choices.AddRange(ctx.Option.Values.FindAll(c => _presenter.Shows(ctx.Entry, c)));
             return choices;
         }
@@ -264,6 +203,8 @@ namespace Xui.Shared.Panel.View
             return match != null ? match.Label : value;
         }
 
+        private static string HintOf(PanelOption option) => option.SettingValue.Length > 0 ? option.SettingValue : option.DefaultLabel;
+
         private static NumberRange RangeOf(PanelOption option)
         {
             double min = option.Min ?? 0, max = option.Max ?? min + Whole;
@@ -278,15 +219,8 @@ namespace Xui.Shared.Panel.View
             return value.Length == 0 ? option.Value : value;
         }
 
-        private static string Clamp(string text, NumberRange range)
-        {
-            if (text.Trim().Length == 0) return string.Empty;
-            return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? range.Text(value) : string.Empty;
-        }
+        private static string Clamp(string text, NumberRange range) => NumberText.TryRead(text, out double value) ? range.Text(value) : string.Empty;
 
-        private static double Parse(string text, double fallback) =>
-            double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? value : fallback;
-
-        private static string Invariant(int number) => number.ToString(CultureInfo.InvariantCulture);
+        private static double Parse(string text, double fallback) => NumberText.TryRead(text, out double value) ? value : fallback;
     }
 }

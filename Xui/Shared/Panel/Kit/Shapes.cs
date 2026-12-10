@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Xui.Shared.Panel.View
+namespace Xui.Shared.Panel.Kit
 {
     [Flags]
     public enum Corners
@@ -35,14 +35,19 @@ namespace Xui.Shared.Panel.View
         private const float StarRing = 4f;
         private const float StarTurn = 36f;
         private const float StarTop = 90f;
-        private const float RingWidth = 1f;
+
+        // The chevron is drawn at three times its size on screen (Sizes.Caret), so its 2-unit stroke is anti-aliased once, the same wherever it sits.
+        private const int ChevronSize = 36;
+        private const float ChevronStroke = 6f;
+        private const float ChevronBack = 11f;
+        private const float ChevronTip = 25f;
+        private const float ChevronEnd = 4f;
 
         private readonly List<Object> _made = new();
         private readonly Dictionary<(Corners, bool), Sprite> _boxes = new();
-        private Sprite _roundedRing;
-        private Sprite _pillRing;
         private Sprite _star;
         private Sprite _starOutline;
+        private Sprite _chevron;
 
         public Shapes()
         {
@@ -50,7 +55,6 @@ namespace Xui.Shared.Panel.View
         }
 
         public Sprite Rounded => Fill(Corners.All);
-        public Sprite Outline => Border(Corners.All);
 
         // A circle when square, a pill when stretched: the switch's track and knob, the slider's track and thumb.
         public Sprite Pill { get; }
@@ -58,10 +62,21 @@ namespace Xui.Shared.Panel.View
         // A five-point star, filled or as a ring: the favorites' pin.
         public Sprite Star(bool filled) => filled ? (_star ??= MakeStar(false)) : (_starOutline ??= MakeStar(true));
 
-        // The pad selection's outline, two pixels wide, in the rounded box's or the pill's shape.
-        public Sprite Ring(bool pill) => pill ? (_pillRing ??= Make(PillRadius, RingWidth, Corners.All)) : (_roundedRing ??= Make(Corner, RingWidth, Corners.All));
+        // A ">" with round ends; turned a quarter it points down.
+        public Sprite Chevron => _chevron ??= MakeChevron();
 
         public Sprite Fill(Corners corners) => Box(corners, false);
+
+        // Which corners a box sprite rounds, so the pad's ring can copy the shape; a sprite the kit didn't make reads as square.
+        public Corners CornersOf(Sprite sprite)
+        {
+            if (sprite == Pill) return Corners.All;
+            foreach (KeyValuePair<(Corners, bool), Sprite> box in _boxes)
+            {
+                if (box.Value == sprite) return box.Key.Item1;
+            }
+            return Corners.None;
+        }
 
         public Sprite Border(Corners corners) => Box(corners, true);
 
@@ -122,6 +137,43 @@ namespace Xui.Shared.Panel.View
             _made.Add(texture);
             _made.Add(sprite);
             return sprite;
+        }
+
+        // Each pixel's coverage is the share of its sub-samples within half a stroke of either arm.
+        private Sprite MakeChevron()
+        {
+            var texture = new Texture2D(ChevronSize, ChevronSize, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var tip = new Vector2(ChevronTip, ChevronSize * PixelCenter);
+            var top = new Vector2(ChevronBack, ChevronSize - ChevronEnd);
+            var bottom = new Vector2(ChevronBack, ChevronEnd);
+            for (int y = 0; y < ChevronSize; y++)
+            {
+                for (int x = 0; x < ChevronSize; x++) texture.SetPixel(x, y, new Color(1f, 1f, 1f, ChevronCoverage(new Vector2(x, y), tip, (top, bottom))));
+            }
+            texture.Apply();
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, ChevronSize, ChevronSize), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit);
+            _made.Add(texture);
+            _made.Add(sprite);
+            return sprite;
+        }
+
+        private static float ChevronCoverage(Vector2 pixel, Vector2 tip, (Vector2 Top, Vector2 Bottom) ends)
+        {
+            int hits = 0;
+            float reach = ChevronStroke * PixelCenter;
+            for (int i = 0; i < StarSamples * StarSamples; i++)
+            {
+                var at = new Vector2(pixel.x + (i % StarSamples + PixelCenter) / StarSamples, pixel.y + (i / StarSamples + PixelCenter) / StarSamples);
+                if (ToSegment(at, ends.Top, tip) <= reach || ToSegment(at, ends.Bottom, tip) <= reach) hits++;
+            }
+            return hits / (float)(StarSamples * StarSamples);
+        }
+
+        private static float ToSegment(Vector2 at, Vector2 a, Vector2 b)
+        {
+            Vector2 along = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(at - a, along) / along.sqrMagnitude);
+            return (at - (a + along * t)).magnitude;
         }
 
         private static float StarCoverage(Vector2 pixel, Vector2[] outer, Vector2[] inner)

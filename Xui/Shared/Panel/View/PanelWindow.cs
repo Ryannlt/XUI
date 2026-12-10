@@ -5,8 +5,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Pad;
 using Xui.Shared.Panel.Protocol;
+using Xui.Shared.Panel.View.Blocks;
 using Object = UnityEngine.Object;
 
 namespace Xui.Shared.Panel.View
@@ -23,7 +25,8 @@ namespace Xui.Shared.Panel.View
         private const int FramesAfterLetGo = 2;
 
         private readonly PanelPresenter _presenter;
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly Popup _popup;
         private readonly PageView _page;
         private readonly PlayerFinder _finder;
@@ -33,6 +36,7 @@ namespace Xui.Shared.Panel.View
         private readonly WindowPlace _place;
         private readonly Dictionary<string, ILayoutView> _layouts = new();
         private readonly PadParts _padParts = new();
+        private readonly GameSheets _sheets = new();
         private readonly PadNavigator _pad;
         private int _framesLetGo = -1;
         private GameObject _root;
@@ -49,39 +53,42 @@ namespace Xui.Shared.Panel.View
             _focus = new InputFocus(command => { host.RunConsole(command); return true; });
             _focus.Reset();
             _shapes = new Shapes();
-            Font = new PanelFont(prefix);
-            _w = new Widgets(_shapes, Font, prefix);
+            Font = new Fonts(prefix);
+            _w = new KitParts(_shapes, Font, prefix);
             _popup = new Popup(_w);
-            var controls = new OptionControls(_w, _popup, presenter);
+            _kit = new UiKit(_w, _popup, presenter) { Sprites = new GameSprites(host.Hud, _sheets) };
+            var controls = new OptionControls(_kit, presenter);
             _finder = controls.Players;
-            _page = new PageView(_w, presenter, controls);
+            _page = new PageView(_kit, presenter, controls);
+            _layouts[BlockTypes.Layout] = new BlocksView(_kit, presenter, _page);
             _place = new WindowPlace(prefix);
             _padParts.Popup = _popup;
-            _padParts.Widgets = _w;
+            _padParts.Parts = _w;
+            _padParts.Sheets = _sheets;
             _pad = new PadNavigator(new PadReader(host.Queries), presenter, _padParts);
             _presenter.Changed += Redraw;
             _presenter.ValueChanged += _page.RefreshStaged;
             _presenter.FocusChanged += _page.RefreshDetail;
-            _presenter.ConfirmEnded += _page.ResetConfirms;
         }
 
-        public PanelFont Font { get; }
+        public Fonts Font { get; }
 
-        // A view for pages that name this layout; make gets the window's own widgets and popup.
-        public void AddLayout(string layout, Func<Widgets, Popup, ILayoutView> make) => _layouts[layout] = make(_w, _popup);
+        // A view for pages that name this layout; make gets the window's own kit.
+        public void AddLayout(string layout, Func<UiKit, ILayoutView> make) => _layouts[layout] = make(_kit);
 
         public void Dispose()
         {
             _presenter.Changed -= Redraw;
             _presenter.ValueChanged -= _page.RefreshStaged;
             _presenter.FocusChanged -= _page.RefreshDetail;
-            _presenter.ConfirmEnded -= _page.ResetConfirms;
             _pad.Dispose();
+            _kit.Dispose();
             _focus.Reset();
             _w.ReleaseAllListeners();
             if (_root != null) Object.Destroy(_root);
             _root = null;
             _shapes.Dispose();
+            _sheets.Dispose();
         }
 
         // Every frame while open: the game resets the cursor whenever its own state changes, and Escape closes a dropdown only.
@@ -116,8 +123,9 @@ namespace Xui.Shared.Panel.View
             _window.SetActive(true);
             _popup.Close();
             _w.ReleaseContentListeners();
-            Widgets.Clear(_tabs);
-            Widgets.Clear(_body);
+            _kit.Confirms.Forget();
+            KitParts.Clear(_tabs);
+            KitParts.Clear(_body);
             DrawTabs();
             DrawBody();
             DrawWire();
@@ -154,7 +162,7 @@ namespace Xui.Shared.Panel.View
         private void Tab(PanelTab tab, bool current)
         {
             GameObject node = _w.Node("Tab", _tabs);
-            Widgets.Size(node, 0f, (current ? Sizes.TabBar : Sizes.Tab) + Sizes.Corner);
+            KitParts.Size(node, 0f, (current ? Sizes.TabBar : Sizes.Tab) + Sizes.Corner);
             _w.Box(node, current ? Palette.Window : Palette.Rail, current ? Palette.Dim : Palette.Line);
             _w.Hoverable(node, () => _presenter.SelectTab(tab));
             _w.Row(node, Sizes.Gap + Sizes.Gap, new RectOffset(TabPadding, TabPadding, 0, (int)Sizes.Corner)).childForceExpandHeight = true;
@@ -166,13 +174,9 @@ namespace Xui.Shared.Panel.View
         private void TabIcon(Transform tab, string letter)
         {
             GameObject slot = _w.Node("IconSlot", tab);
-            Widgets.Size(slot, Sizes.Icon, 0f);
-            GameObject icon = _w.Node("Icon", slot.transform);
-            var rect = (RectTransform)icon.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(Half, Half);
-            rect.sizeDelta = new Vector2(Sizes.Icon, Sizes.Icon);
-            _w.Box(icon, Color.clear, Palette.Line);
-            Widgets.Stretch(_w.Text(icon.transform, letter, new TextStyle(Sizes.IconSmall, Palette.Dim, TextAlignmentOptions.Center)).rectTransform, 0f);
+            KitParts.Size(slot, Sizes.Icon, 0f);
+            GameObject icon = _w.Icon(slot.transform, new IconSpec(null, letter));
+            KitParts.Centered((RectTransform)icon.transform, new Vector2(Sizes.Icon, Sizes.Icon));
         }
 
         private void DrawBody()
@@ -187,10 +191,15 @@ namespace Xui.Shared.Panel.View
         {
             if (tab.HasPageStrip) PageStrip(tab);
             PanelPage page = tab.PageAt(_presenter.PageIndex(tab));
+            if (Compat.IsNewer(page.Version))
+            {
+                Note(Compat.NewerNote(page.Version));
+                return;
+            }
             if (!_layouts.ContainsKey(page.Layout)) _finder.Bar(_body, page);
             GameObject columns = _w.Node("Columns", _body);
             _w.Row(columns, 0f).childForceExpandHeight = true;
-            Widgets.Size(columns, 0f, 0f).flexibleHeight = 1f;
+            KitParts.Size(columns, 0f, 0f).flexibleHeight = 1f;
             if (_layouts.TryGetValue(page.Layout, out ILayoutView layout)) layout.Build(columns.transform, page);
             else _page.Build(columns.transform, page);
         }
@@ -202,7 +211,7 @@ namespace Xui.Shared.Panel.View
             strip.AddComponent<Image>().color = Palette.Rail;
             _w.Edge(strip.transform, Palette.Line, Side.Bottom);
             _w.Row(strip, 0f, new RectOffset((int)Sizes.Pad, (int)(Sizes.Close + Sizes.Group), 0, 0));
-            Widgets.Size(strip, 0f, Sizes.PageStrip);
+            KitParts.Size(strip, 0f, Sizes.PageStrip);
             for (int i = 0; i < tab.Pages.Count; i++) PageTab(strip.transform, tab, i);
         }
 
@@ -211,38 +220,26 @@ namespace Xui.Shared.Panel.View
             bool current = index == _presenter.PageIndex(tab);
             string name = tab.Pages[index].Page;
             GameObject node = _w.Node("Page", strip);
-            Widgets.Size(node, 0f, Sizes.PageStrip);
+            KitParts.Size(node, 0f, Sizes.PageStrip);
             node.AddComponent<Image>().color = Color.clear;
             _w.Hoverable(node, () => _presenter.SelectPage(index));
             _w.Row(node, 0f, new RectOffset(PagePadding, PagePadding, 0, 0)).childForceExpandHeight = true;
             _w.Text(node.transform, name, current ? TextStyle.Small : TextStyle.SmallDim);
-            if (current) Underline(node.transform);
-        }
-
-        private void Underline(Transform page)
-        {
-            GameObject line = _w.Node("Underline", page);
-            line.AddComponent<LayoutElement>().ignoreLayout = true;
-            var rect = (RectTransform)line.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(Half, 0f);
-            rect.sizeDelta = new Vector2(0f, Sizes.Underline);
-            line.AddComponent<Image>().color = Palette.Accent;
+            if (current) _w.Strip(node.transform, Palette.Accent, (Side.Bottom, Sizes.Underline));
         }
 
         // A panel with nothing usable shows one view explaining how to get access (holdfast-ui-design).
         private void Locked()
         {
             GameObject box = Note("Admin tools are locked. If you are an admin, Unlock proves your login to the server. Otherwise log in with rc login first.");
-            _w.Press(box.transform, new ButtonSpec("Unlock", () => _presenter.Unlock(_host.Unlock), true));
+            _kit.Buttons.Press(box.transform, new ButtonSpec("Unlock", () => _presenter.Unlock(_host.Unlock), true));
         }
 
         private GameObject Note(string text)
         {
             GameObject box = _w.Node("Note", _body);
-            _w.Column(box, Sizes.Group, Widgets.Even(Sizes.Pad));
-            Widgets.Size(box, 0f, 0f).flexibleHeight = 1f;
+            _w.Column(box, Sizes.Group, KitParts.Even(Sizes.Pad));
+            KitParts.Size(box, 0f, 0f).flexibleHeight = 1f;
             _w.Paragraph(box.transform, text, TextStyle.BodyDim);
             return box;
         }
@@ -258,7 +255,7 @@ namespace Xui.Shared.Panel.View
             WireState.Ok => Palette.Ok,
             WireState.Refused => Palette.Accent,
             WireState.Sent => Palette.Dim,
-            _ => Palette.Faint,
+            _ => Palette.Dim,
         };
 
         private void EnsureBuilt()
@@ -295,11 +292,11 @@ namespace Xui.Shared.Panel.View
             BuildWire();
             BuildClose();
             GameObject overlay = _w.Node("Overlay", _window.transform);
-            Widgets.Stretch((RectTransform)overlay.transform, 0f);
+            KitParts.Stretch((RectTransform)overlay.transform, 0f);
             _popup.Attach(overlay.transform);
             GameObject padLayer = _w.Node("PadLayer", _window.transform);
             _padParts.Window = rect;
-            _padParts.Layer = Widgets.Stretch((RectTransform)padLayer.transform, 0f);
+            _padParts.Layer = KitParts.Stretch((RectTransform)padLayer.transform, 0f);
             _padParts.Overlay = overlay.transform;
         }
 
@@ -319,7 +316,7 @@ namespace Xui.Shared.Panel.View
         {
             GameObject body = _w.Node("Body", _window.transform);
             _w.Frame(body, Corners.TopRight);
-            RectTransform rect = Widgets.Stretch((RectTransform)body.transform, 0f);
+            RectTransform rect = KitParts.Stretch((RectTransform)body.transform, 0f);
             rect.offsetMax = new Vector2(0f, -Sizes.TabBar);
             rect.offsetMin = new Vector2(0f, Sizes.Wire - Sizes.Border);
             _w.Column(body, 0f, new RectOffset((int)Sizes.Border, (int)Sizes.Border, (int)Sizes.Border, (int)Sizes.Border));
@@ -333,8 +330,8 @@ namespace Xui.Shared.Panel.View
             _w.Frame(wire, Corners.Bottom);
             Band((RectTransform)wire.transform, 0f, Sizes.Wire);
             _w.Row(wire, Sizes.Group, new RectOffset((int)Sizes.Pad, (int)Sizes.Pad, 0, 0));
-            _wire = _w.Text(wire.transform, string.Empty, TextStyle.Small.Colored(Palette.Faint));
-            Widgets.Size(_wire.gameObject, 0f, Sizes.Wire).flexibleWidth = 1f;
+            _wire = _w.Text(wire.transform, string.Empty, TextStyle.SmallDim);
+            KitParts.Grow(_wire.gameObject, Sizes.Wire);
             GameObject hints = _w.Node("PadHints", wire.transform);
             _w.Row(hints, Sizes.Gap).childAlignment = TextAnchor.MiddleRight;
             _padParts.HintBar = (RectTransform)hints.transform;
@@ -354,7 +351,7 @@ namespace Xui.Shared.Panel.View
             _w.Box(close, Palette.Rail, Palette.Line);
             _w.Hoverable(close, _presenter.Close);
             _padParts.Close = close;
-            Widgets.Stretch(_w.Text(close.transform, "X", TextStyle.BodyDim.Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);
+            KitParts.Stretch(_w.Text(close.transform, "X", TextStyle.BodyDim.Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);
         }
 
         // Dragging the tab bar's free space or the wire strip moves the window; it stays on screen, and the spot is kept for next time.

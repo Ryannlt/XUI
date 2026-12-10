@@ -61,7 +61,7 @@ namespace Xui.Features.Settings
         {
             var favorites = new FavoriteList(context.Runtime.CreatePrefsStore(), FavoritesName);
             var presenter = new SettingsPresenter(context.Panel.Presenter, index, favorites);
-            context.Panel.AddLayout(SettingsData.Layout, (widgets, popup) => new SettingsView(widgets, popup, presenter));
+            context.Panel.AddLayout(SettingsData.Layout, kit => new SettingsView(kit, presenter));
         }
 
         // The config's set lines for this rotation run before the first frame, so the window closes there.

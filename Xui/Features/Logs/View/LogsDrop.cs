@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Xui.Features.Logs.Client;
-using Xui.Shared.Panel.View;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Logs.View
 {
@@ -10,31 +10,27 @@ namespace Xui.Features.Logs.View
     public sealed class LogsDrop
     {
         private const float DropHeight = 38f;
-        private const float Time = 76f;
-        private const float FeedWeight = 1.5f;
-        private const int DropPad = 4;
-        private const float ButtonGap = 3f;
         private const string Teamkilling = "Teamkilling";
         private const string Multicharge = "Multicharge";
         private const string RuleBreak = "Rule break";
 
-        private readonly LogsKit _kit;
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly LogsPresenter _presenter;
 
-        public LogsDrop(LogsKit kit, LogsPresenter presenter)
+        public LogsDrop(UiKit kit, LogsPresenter presenter)
         {
             _kit = kit;
-            _w = kit.W;
+            _w = kit.Parts;
             _presenter = presenter;
         }
 
         public void Build(Transform list, LogRow row, string key)
         {
             GameObject line = Line(list);
-            _kit.Cell(line.transform, string.Empty, Time, TextStyle.SmallDim);
+            _kit.Tables.Cell(line.transform, new CellSpec(string.Empty, LogsRows.Time, TextStyle.SmallDim));
             Buttons(Area(line.transform, 1f, TextAnchor.MiddleLeft), new RowTarget(row.Actor, ReasonOf(row)), new[] { LogAction.Warn, LogAction.Kick, LogAction.Ban, LogAction.Slay });
-            Both(Area(line.transform, FeedWeight, TextAnchor.MiddleCenter), row, key);
+            Both(Area(line.transform, LogsRows.FeedWeight, TextAnchor.MiddleCenter), row, key);
             if (row.Target.Id != row.Actor.Id) Buttons(Area(line.transform, 1f, TextAnchor.MiddleRight), new RowTarget(row.Target, RuleBreak), new[] { LogAction.Revive, LogAction.ToRegiment });
         }
 
@@ -50,19 +46,15 @@ namespace Xui.Features.Logs.View
             {
                 if (!_presenter.May(target.Person, action) || (action == LogAction.ToRegiment && !_presenter.May(target.Person, LogAction.Revive))) continue;
 
-                string key = $"logs/drop/{action}/{target.Person.Id}";
-                bool armed = _presenter.IsArmed(key);
-                _kit.Button(area, armed ? "Confirm" : LabelOf(action), armed, () => Press(key, action, target));
+                string key = action == LogAction.Kick || action == LogAction.Slay ? $"logs/drop/{action}/{target.Person.Id}" : string.Empty;
+                _kit.Buttons.Row(area, new ButtonSpec(LabelOf(action), () => Press(action, target), false, key));
             }
         }
 
-        private void Press(string key, LogAction action, RowTarget target)
+        private void Press(LogAction action, RowTarget target)
         {
-            switch (action)
-            {
-                case LogAction.Ban: _presenter.OpenBanForm(target.Person); break;
-                default: _presenter.Run(key, RunText(action, target.Person.Id, target.Reason), action == LogAction.Kick || action == LogAction.Slay); break;
-            }
+            if (action == LogAction.Ban) _presenter.OpenBanForm(target.Person);
+            else _presenter.Run(RunText(action, target.Person.Id, target.Reason));
         }
 
         // Who a button acts on, and the reason a warn or kick gives them.
@@ -84,10 +76,8 @@ namespace Xui.Features.Logs.View
         {
             if (row.Target.Id == row.Actor.Id || !_presenter.May(row.Actor, LogAction.Slay) || !_presenter.May(row.Target, LogAction.Revive)) return;
 
-            string key = $"logs/both/{rowKey}";
-            bool armed = _presenter.IsArmed(key);
             string run = $"serverAdmin slay {row.Actor.Id}; serverAdmin revive {row.Target.Id}";
-            _kit.Button(area, armed ? "Confirm" : "Slay killer and revive victim", armed, () => _presenter.Run(key, run, true));
+            _kit.Buttons.Row(area, new ButtonSpec("Slay killer and revive victim", () => _presenter.Run(run), false, $"logs/both/{rowKey}"));
         }
 
         public static string RunText(LogAction action, int id, string reason) => action switch
@@ -108,17 +98,11 @@ namespace Xui.Features.Logs.View
 
         private GameObject Line(Transform list)
         {
-            GameObject line = _kit.Line(list, "Actions", DropHeight, new RectOffset(LogsKit.Inset, LogsKit.Inset, DropPad, DropPad));
+            GameObject line = _kit.Tables.Line(list, DropHeight, "Actions");
             _w.Box(line, Palette.Raised, Color.clear);
             return line;
         }
 
-        private Transform Area(Transform line, float weight, TextAnchor align)
-        {
-            GameObject area = _w.Node("Area", line);
-            LogsKit.Fit(area, 0f, weight);
-            _w.Row(area, ButtonGap).childAlignment = align;
-            return area.transform;
-        }
+        private Transform Area(Transform line, float weight, TextAnchor align) => LogsRows.Area(_w, line, (weight, align, Sizes.ActionGap));
     }
 }

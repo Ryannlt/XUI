@@ -39,6 +39,7 @@ namespace Xui
             Runtime = runtime;
             Networking = handles.Networking;
             ClientQueries = handles.ClientQueries;
+            Hud = handles.Hud;
             Console = new GameConsole(handles.Console, Log, Clock);
             Replies = new Replies(Console, handles.Networking, Log);
             Routines = new Routines(Log, Clock);
@@ -70,6 +71,9 @@ namespace Xui
 
         // Null on a server.
         public IClientModQueries ClientQueries { get; }
+
+        // The game's HUD sprites, on clients only; null on a server and in tests.
+        public IModHud Hud { get; }
 
         public PanelFeature Panel { get; private set; }
 

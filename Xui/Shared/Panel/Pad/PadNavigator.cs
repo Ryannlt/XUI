@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.View;
 
 namespace Xui.Shared.Panel.Pad
@@ -18,7 +19,8 @@ namespace Xui.Shared.Panel.Pad
         public RectTransform HintBar;
         public GameObject Close;
         public Popup Popup;
-        public Widgets Widgets;
+        public KitParts Parts;
+        public GameSheets Sheets;
     }
 
     // Drives the panel from a pad without touching how any tab looks: a selection the navigator keeps itself, the Gold outline, the keyboard and the wire strip's hints.
@@ -40,6 +42,7 @@ namespace Xui.Shared.Panel.Pad
         private readonly string _pill;
         private readonly string _entryRow;
         private readonly string _entrySlot;
+        private readonly string _picked;
         private readonly HoldRepeat _repeat = new();
         private readonly Stack<string> _trail = new();
         private readonly Dictionary<string, string> _remembered = new();
@@ -64,16 +67,17 @@ namespace Xui.Shared.Panel.Pad
             _presenter = presenter;
             _popup = parts.Popup;
             _parts = parts;
-            string prefix = parts.Widgets.Prefix;
+            string prefix = parts.Parts.Prefix;
             _scope = new PadScope(prefix);
             _zones = new PadZones(prefix);
-            _frame = new PadFrame(parts.Widgets);
-            _keyboard = new PadKeyboard(parts.Widgets);
-            _hints = new PadHintBar(parts.Widgets, pad, _glyphs);
+            _frame = new PadFrame(parts.Parts);
+            _keyboard = new PadKeyboard(parts.Parts);
+            _hints = new PadHintBar(parts.Parts, pad, (_glyphs, parts.Sheets));
             _scroll = new PadScroll(_scope);
-            _pill = prefix + "Pill";
-            _entryRow = prefix + "Row";
-            _entrySlot = prefix + "Entry";
+            _pill = prefix + KitNames.Pill;
+            _entryRow = prefix + KitNames.Row;
+            _entrySlot = prefix + KitNames.Entry;
+            _picked = prefix + KitNames.Picked;
         }
 
         public void Step()
@@ -432,15 +436,15 @@ namespace Xui.Shared.Panel.Pad
         private void ClearHints()
         {
             _hintKey = string.Empty;
-            if (_parts.HintBar != null) Widgets.Clear(_parts.HintBar);
+            if (_parts.HintBar != null) KitParts.Clear(_parts.HintBar);
         }
 
         // Landing on a command in the list picks it, so its options show while the d-pad walks the list (Ryan, 2026-12-07).
-        // A picked row is filled AccentFill by the list, and picking it again would fold its options away, so only an unpicked row is pressed.
+        // A picked row carries the kit's Picked marker, and picking it again would fold its options away, so only an unpicked row is pressed.
         private void PickCommand(Selectable selected)
         {
             if (selected == null || selected.name != _entryRow || selected.transform.parent.name != _entrySlot) return;
-            if (selected.GetComponent<Image>() is { } fill && fill.color == Palette.AccentFill) return;
+            if (selected.transform.Find(_picked) != null) return;
             Submit(selected);
         }
     }

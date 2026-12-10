@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Xui.Shared.Panel.View
+namespace Xui.Shared.Panel.Kit
 {
     // What a dropdown face shows: the picked choice's label, Dim while it is the setting's default, and its color swatch when it has one (an arena).
     public sealed class ChoiceFace

@@ -227,27 +227,16 @@ namespace Xui.Features.Bans.Client
                 _panel.ShowRefusal(missing);
                 return;
             }
-            bool asks = Form.Kind == OrderKind.Ban || Form.Kind == OrderKind.Kick;
-            if (asks && !_panel.PressConfirm(FormKey))
-            {
-                _panel.Refresh();
-                return;
-            }
             string text = BansRunText.Order(Form);
             Form = null;
             _panel.RunAction(new PanelAction { Text = text });
         }
 
-        public bool IsFormArmed => _panel.IsArmed(FormKey);
+        // A ban or kick asks twice once the form is complete; an incomplete one is refused on the first press, never armed.
+        public string SubmitConfirmKey => (Form?.Kind == OrderKind.Ban || Form?.Kind == OrderKind.Kick) && Missing().Length == 0 ? FormKey : string.Empty;
 
-        public bool IsArmed(string key) => _panel.IsArmed(key);
-
-        // Unban, Unmute or Remove on a picked row; each asks twice.
-        public void Lift(BanRow row, string key)
-        {
-            if (!_panel.PressConfirm(key)) _panel.Refresh();
-            else _panel.RunAction(new PanelAction { Text = BansRunText.Lift(row) });
-        }
+        // Unban, Unmute or Remove on a picked row; the view asks twice.
+        public void Lift(BanRow row) => _panel.RunAction(new PanelAction { Text = BansRunText.Lift(row) });
 
         public void Stage(string rule, string value, string current) => Change(() =>
         {

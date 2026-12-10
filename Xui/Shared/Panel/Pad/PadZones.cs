@@ -2,6 +2,7 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {
@@ -29,9 +30,9 @@ namespace Xui.Shared.Panel.Pad
 
         public PadZones(string prefix)
         {
-            _groupSlot = prefix + "Group";
-            _pill = prefix + "Pill";
-            _pin = prefix + "Pin";
+            _groupSlot = prefix + KitNames.Group;
+            _pill = prefix + KitNames.Pill;
+            _pin = prefix + KitNames.Pin;
         }
 
         public void Use(Transform window, Transform overlay, Transform keyboard)

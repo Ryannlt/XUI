@@ -1,4 +1,5 @@
 using System;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {

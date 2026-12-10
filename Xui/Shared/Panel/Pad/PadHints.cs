@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {

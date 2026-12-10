@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Xui.Shared.Panel.View
+namespace Xui.Shared.Panel.Kit
 {
     // WCAG 2 relative luminance and contrast ratio, computed here because IL2CPP strips Unity's rarely used color helpers.
     public static class LabelColor

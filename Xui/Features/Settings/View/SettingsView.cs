@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Features.Settings.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 using Xui.Shared.Panel.View;
 
@@ -13,14 +14,10 @@ namespace Xui.Features.Settings.View
     // The list keeps its scroll through a redraw; hovering redraws only the help column.
     public sealed class SettingsView : ILayoutView
     {
-        private const float BarHeight = 54f;
-        private const float StageHeight = 54f;
-        private const float SearchWidth = 260f;
+        private const string ListName = "List";
         private const float HelpWidth = 320f;
         private const float KeepWidth = 280f;
-        private const int BarPadding = 10;
         private const float HelpSpacing = 12f;
-        private const float BarSpacing = 8f;
 
         private static readonly (SettingKeep Keep, string Label, string Help)[] KeepChoices =
         {
@@ -28,121 +25,92 @@ namespace Xui.Features.Settings.View
             (SettingKeep.Rotation, "This rotation only", "Goes back to what it was when the next map loads."),
         };
 
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly SettingsPresenter _presenter;
-        private readonly Segments _segments;
-        private readonly SettingControls _controls;
         private readonly SettingsList _list;
         private readonly SettingsHelp _help;
-        private ScrollRect _scroll;
+        private readonly ScrollMemory _scrolls = new();
         private TextMeshProUGUI _waiting;
         private TextMeshProUGUI _applyLabel;
 
-        public SettingsView(Widgets widgets, Popup popup, SettingsPresenter presenter)
+        public SettingsView(UiKit kit, SettingsPresenter presenter)
         {
-            _w = widgets;
+            _kit = kit;
+            _w = kit.Parts;
             _presenter = presenter;
-            _segments = new Segments(widgets);
-            _help = new SettingsHelp(widgets, presenter);
-            _controls = new SettingControls(widgets, popup, presenter);
-            _list = new SettingsList(_controls, presenter, _help.Refresh);
+            _help = new SettingsHelp(kit, presenter);
+            _list = new SettingsList(new SettingControls(kit, presenter), kit, (presenter, _help.Refresh));
             presenter.QuietlyStaged += RefreshCount;
         }
 
         public void Build(Transform body, PanelPage page)
         {
-            float kept = _scroll != null ? _scroll.content.anchoredPosition.y : 0f;
             _presenter.Show(page);
-            GameObject screen = _w.Node("Settings", body);
-            Widgets.Size(screen, 0f, 0f).flexibleWidth = 1f;
-            _w.Column(screen, 0f).childForceExpandHeight = false;
-            TopBar(screen.transform);
-            Middle(screen.transform);
-            StageBar(screen.transform);
-            _scroll.content.anchoredPosition = new Vector2(0f, kept);
+            _scrolls.Begin(page.Tab);
+            Transform screen = _kit.Frames.Screen(body, "Settings");
+            TopBar(screen);
+            Middle(screen);
+            StageBar(screen);
+            _scrolls.Restore();
         }
 
         private void TopBar(Transform screen)
         {
-            GameObject bar = Line(screen, "Bar", (BarHeight, new RectOffset((int)Sizes.Pad, (int)(Sizes.Close + Sizes.Gap + Sizes.Group), BarPadding, BarPadding)));
-            bar.AddComponent<Image>().color = Palette.Rail;
-            _w.Edge(bar.transform, Palette.Line, Side.Bottom);
-            TMP_InputField search = _w.Field(bar.transform, "Find a setting, Enter", _presenter.SetSearch);
-            search.SetTextWithoutNotify(_presenter.Search);
-            Widgets.Size(search.gameObject, SearchWidth, Segments.Height).flexibleWidth = 0f;
+            Transform bar = _kit.Frames.Bar(screen);
+            _kit.Fields.Search(bar, new FieldSpec(_presenter.Search, "Find a setting, Enter"), _presenter.SetSearch);
             int fromConfig = _presenter.ConfigChangeCount();
-            _segments.Row(bar.transform, new List<ButtonSpec>
+            _kit.Choices.Segments(bar, new List<ButtonSpec>
             {
                 new(fromConfig > 0 ? $"Changed by config  {fromConfig}" : "Changed by config", _presenter.ToggleConfigOnly, _presenter.ConfigOnly),
                 new("Not default", _presenter.ToggleChangedOnly, _presenter.ChangedOnly),
             });
-            if (!_presenter.Data.IsRead) _w.Text(bar.transform, "Reading values...", TextStyle.SmallDim);
+            if (!_presenter.Data.IsRead) _w.Text(bar, "Reading values...", TextStyle.SmallDim);
         }
 
         private void Middle(Transform screen)
         {
-            GameObject middle = _w.Node("Middle", screen);
-            Widgets.Size(middle, 0f, 0f).flexibleHeight = 1f;
-            _w.Row(middle, 0f).childControlHeight = true;
-            middle.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
-            GameObject list = _w.Node("List", middle.transform);
-            Widgets.Size(list, 0f, 0f).flexibleWidth = 1f;
-            _scroll = _w.Scroll(list, 0f);
-            _w.Column(_scroll.content.gameObject, 0f, new RectOffset(0, 0, (int)Sizes.Gap, (int)Sizes.Gap));
-            _list.Build(_scroll.content);
-            GameObject help = _w.Node("Help", middle.transform);
-            Widgets.Size(help, HelpWidth, 0f);
-            _w.Edge(help.transform, Palette.Line, Side.Left);
-            ScrollRect helpScroll = _w.Scroll(help, 0f);
-            _w.Column(helpScroll.content.gameObject, HelpSpacing, Widgets.Even(Sizes.Pad));
-            _help.Build(helpScroll.content);
+            Transform middle = _kit.Frames.Split(screen);
+            GameObject list = _w.Node(ListName, middle);
+            KitParts.Grow(list);
+            ScrollRect scroll = _scrolls.Keep(ListName, _w.Scroll(list, 0f));
+            _w.Column(scroll.content.gameObject, 0f, new RectOffset(0, 0, (int)Sizes.Gap, (int)Sizes.Gap));
+            _list.Build(scroll.content);
+            ScrollRect help = _kit.Frames.Column(middle, new ColumnSpec("Help", HelpWidth));
+            help.content.GetComponent<VerticalLayoutGroup>().spacing = HelpSpacing;
+            _help.Build(help.content);
         }
 
         private void StageBar(Transform screen)
         {
-            GameObject bar = Line(screen, "Apply", (StageHeight, new RectOffset((int)Sizes.Pad, (int)Sizes.Pad, BarPadding, BarPadding)));
-            _w.Edge(bar.transform, Palette.Line, Side.Top);
-            _waiting = _w.Text(bar.transform, WaitingText(), TextStyle.SmallDim);
-            Widgets.Size(_waiting.gameObject, 0f, Segments.Height).flexibleWidth = 0f;
-            _waiting.GetComponent<LayoutElement>().preferredWidth = _waiting.GetPreferredValues(WaitingText()).x;
-            KeepDropdown(bar.transform);
-            Widgets.Size(_w.Node("Gap", bar.transform), 0f, 1f).flexibleWidth = 1f;
-            Button apply = _w.Press(bar.transform, new ButtonSpec(ApplyText(), _presenter.Apply, true));
-            _applyLabel = apply.GetComponentInChildren<TextMeshProUGUI>();
-            _w.Press(bar.transform, new ButtonSpec("Revert", _presenter.Revert));
+            var spec = new ApplySpec(WaitingText(), _presenter.StagedCount, (_presenter.Apply, _presenter.Revert));
+            (_waiting, _applyLabel) = _kit.Frames.ApplyBar(screen, spec, KeepDropdown);
         }
 
         private void KeepDropdown(Transform bar)
         {
-            var request = new PopupRequest { Current = KeyOf(_presenter.Keep), Picked = value => _presenter.SetKeep(value == KeyOf(SettingKeep.Keep) ? SettingKeep.Keep : SettingKeep.Rotation) };
+            var request = new PopupRequest
+            {
+                Current = KeyOf(_presenter.Keep), Width = KeepWidth, Height = Sizes.Segment,
+                Picked = value => _presenter.SetKeep(value == KeyOf(SettingKeep.Keep) ? SettingKeep.Keep : SettingKeep.Rotation),
+            };
             foreach ((SettingKeep keep, string label, string help) in KeepChoices) request.Choices.Add(new PanelChoice { Value = KeyOf(keep), Label = label, Description = help });
-            _controls.Dropdown(bar, (KeepWidth, Segments.Height), request);
+            _kit.Choices.Dropdown(bar, request);
         }
 
         // A slider staged a value without a rebuild, so the bar's words are brought up to date here.
         private void RefreshCount()
         {
             if (_waiting != null) _waiting.text = WaitingText();
-            if (_applyLabel != null) _applyLabel.text = ApplyText();
+            if (_applyLabel != null) _applyLabel.text = ApplySpec.LabelFor(_presenter.StagedCount);
         }
 
         private string WaitingText()
         {
             int count = _presenter.StagedCount;
-            return count == 0 ? "No changes. Keep for" : $"{count} change{(count == 1 ? string.Empty : "s")} waiting. Keep for";
+            return count == 0 ? "No changes. Keep for" : $"{ApplySpec.Changes(count)} waiting. Keep for";
         }
-
-        private string ApplyText() => _presenter.StagedCount == 0 ? "Apply" : $"Apply {_presenter.StagedCount}";
 
         private static string KeyOf(SettingKeep keep) => keep == SettingKeep.Keep ? SetLine.KeepWord : SetLine.RotationWord;
-
-        // A bar across the tab: its height, and the room inside its edges.
-        private GameObject Line(Transform parent, string name, (float Height, RectOffset Padding) shape)
-        {
-            GameObject row = _w.Node(name, parent);
-            Widgets.Size(row, 0f, shape.Height);
-            _w.Row(row, BarSpacing, shape.Padding).childAlignment = TextAnchor.MiddleLeft;
-            return row;
-        }
     }
 }

@@ -34,8 +34,6 @@ namespace Xui.Shared.Panel.Protocol
 
     public static class PanelWire
     {
-        public const int Version = 1;
-
         public const string Hello = "Panel.Hello";
         public const string Bye = "Panel.Bye";
         public const string Run = "Panel.Run";

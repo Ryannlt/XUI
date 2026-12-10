@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.View;
 using Object = UnityEngine.Object;
 
@@ -13,17 +14,17 @@ namespace Xui.Shared.Panel.Pad
     // Only the outline is Gold, never the text in the control; a row's own label beside its only control turns Gold.
     public sealed class PadFrame
     {
-        private const float RingWidth = 1f;
+        private const float PillRound = 1000f;
 
-        private readonly Widgets _w;
+        private readonly KitParts _w;
         private readonly List<TextMeshProUGUI> _tinted = new();
         private readonly List<Color> _tintedFrom = new();
         private Selectable _for;
         private GameObject _ring;
 
-        public PadFrame(Widgets widgets)
+        public PadFrame(KitParts parts)
         {
-            _w = widgets;
+            _w = parts;
         }
 
         public void Show(Selectable selected)
@@ -35,7 +36,7 @@ namespace Xui.Shared.Panel.Pad
             _for = selected;
             TintRowLabel(selected);
             Graphic shape = selected.targetGraphic != null ? selected.targetGraphic : selected.GetComponent<Graphic>();
-            _ring = shape is SlantedGraphic slanted ? SlantRing(slanted) : ImageRing(shape, selected.transform);
+            _ring = shape is SlantedGraphic slanted ? Ring(slanted.transform, outline => { outline.Lean = slanted.Lean; outline.Radius = slanted.Radius; }) : RoundRing(shape, selected.transform);
         }
 
         public void Hide()
@@ -46,28 +47,23 @@ namespace Xui.Shared.Panel.Pad
             _for = null;
         }
 
-        private GameObject SlantRing(SlantedGraphic shape)
+        // A pill or rounded box gets its ring as geometry too: a stretched one-pixel sprite landed on half pixels and lost its top edge (Ryan, 2026-12-10).
+        // The ring rounds the same corners as the control's own sprite, so a box rounded only at the bottom gets square top corners.
+        private GameObject RoundRing(Graphic shape, Transform fallback)
         {
-            GameObject ring = Node(shape.transform);
-            ring.AddComponent<CanvasRenderer>();
-            var outline = ring.AddComponent<SlantedGraphic>();
-            outline.Lean = shape.Lean;
-            outline.Radius = shape.Radius;
-            outline.Ring = RingWidth;
-            outline.color = Palette.Gold;
-            outline.raycastTarget = false;
-            return ring;
+            Sprite sprite = shape is Image image ? image.sprite : null;
+            float radius = sprite == _w.Shapes.Pill ? PillRound : Sizes.Corner - Sizes.Ring;
+            Corners corners = _w.Shapes.CornersOf(sprite);
+            return Ring(shape != null ? shape.transform : fallback, outline => { outline.Radius = radius; outline.Boxed = true; outline.Rounded = corners; });
         }
 
-        private GameObject ImageRing(Graphic shape, Transform fallback)
+        private GameObject Ring(Transform parent, System.Action<SlantedGraphic> shaped)
         {
-            var image = shape as Image;
-            bool pill = image != null && image.sprite == _w.Shapes.Pill;
-            GameObject ring = Node(shape != null ? shape.transform : fallback);
-            Image outline = ring.AddComponent<Image>();
-            outline.sprite = _w.Shapes.Ring(pill);
-            outline.type = Image.Type.Sliced;
-            if (pill) outline.pixelsPerUnitMultiplier = image.pixelsPerUnitMultiplier;
+            GameObject ring = Node(parent);
+            ring.AddComponent<CanvasRenderer>();
+            var outline = ring.AddComponent<SlantedGraphic>();
+            shaped(outline);
+            outline.Ring = Sizes.Ring;
             outline.color = Palette.Gold;
             outline.raycastTarget = false;
             return ring;
@@ -75,9 +71,7 @@ namespace Xui.Shared.Panel.Pad
 
         private GameObject Node(Transform parent)
         {
-            GameObject ring = _w.Node("PadRing", parent);
-            ring.AddComponent<LayoutElement>().ignoreLayout = true;
-            Widgets.Stretch((RectTransform)ring.transform, 0f);
+            GameObject ring = _w.Overlay("PadRing", parent);
             ring.transform.SetAsLastSibling();
             return ring;
         }

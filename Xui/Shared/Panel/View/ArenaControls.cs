@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
@@ -13,11 +13,6 @@ namespace Xui.Shared.Panel.View
     // Every toggle and check shows its number, so a choice never rests on the arena's color alone.
     public sealed class ArenaControls
     {
-        private const int HexLength = 7;
-        private const int RedShift = 16;
-        private const int GreenShift = 8;
-        private const int ByteMask = 0xFF;
-
         private const int ManyArenas = 8;
         private const int GridColumns = 4;
         private const int ShownSwatches = 6;
@@ -33,14 +28,16 @@ namespace Xui.Shared.Panel.View
         private const string PickArenas = "Pick arenas";
         private const float Half = 0.5f;
 
-        private readonly Widgets _w;
+        private readonly UiKit _kit;
+        private readonly KitParts _w;
         private readonly Popup _popup;
         private readonly PanelPresenter _presenter;
 
-        public ArenaControls(Widgets widgets, Popup popup, PanelPresenter presenter)
+        public ArenaControls(UiKit kit, PanelPresenter presenter)
         {
-            _w = widgets;
-            _popup = popup;
+            _kit = kit;
+            _w = kit.Parts;
+            _popup = kit.Popup;
             _presenter = presenter;
         }
 
@@ -48,18 +45,8 @@ namespace Xui.Shared.Panel.View
         public static Dictionary<int, Color> ColorsOf(PanelPage page)
         {
             var colors = new Dictionary<int, Color>();
-            foreach (PanelArena arena in page.Arenas) colors[arena.Number] = TryParseHex(arena.Color, out Color color) ? color : Palette.Dim;
+            foreach (PanelArena arena in page.Arenas) colors[arena.Number] = RichName.TryParseHex(arena.Color, out Color color) ? color : Palette.Dim;
             return colors;
-        }
-
-        // Read by hand, since the HBox server strips Color.HSVToRGB and the client may strip ColorUtility the same way.
-        private static bool TryParseHex(string text, out Color color)
-        {
-            color = Palette.Dim;
-            if (text == null || text.Length != HexLength || text[0] != '#' || !int.TryParse(text.Substring(1), NumberStyles.HexNumber, null, out int rgb)) return false;
-
-            color = new Color(((rgb >> RedShift) & ByteMask) / (float)ByteMask, ((rgb >> GreenShift) & ByteMask) / (float)ByteMask, (rgb & ByteMask) / (float)ByteMask);
-            return true;
         }
 
         public void Build(OptionContext ctx)
@@ -74,19 +61,19 @@ namespace Xui.Shared.Panel.View
             Transform control = picking.Ctx.Control;
             var flow = new Flow(_w, control, Sizes.OptionControl);
             foreach (PanelArena arena in picking.Ctx.Page.Arenas) flow.Add(Toggle(flow.Box, picking, arena.Number));
-            Widgets.Size(control.gameObject, 0f, flow.Height);
+            KitParts.Size(control.gameObject, 0f, flow.Height);
         }
 
         private GameObject Toggle(Transform parent, Picking picking, int number)
         {
             Button button = null;
             Image underline = null;
-            button = _w.Press(parent, new ButtonSpec(Text(number), () =>
+            button = _kit.Buttons.Press(parent, new ButtonSpec(NumberText.Of(number), () =>
             {
                 Commit(picking.Flip(number));
                 ShowToggle(button, underline, picking.FillOf(number));
             }));
-            Widgets.Size(button.gameObject, Sizes.Control + Sizes.Gap, Sizes.Control);
+            KitParts.Size(button.gameObject, Sizes.Control + Sizes.Gap, Sizes.Control);
             underline = Underline(button.transform, picking.ColorOf(number));
             ShowToggle(button, underline, picking.FillOf(number));
             return button.gameObject;
@@ -122,10 +109,10 @@ namespace Xui.Shared.Panel.View
         private void Face(Picking picking)
         {
             GameObject face = _w.Node("Dropdown", picking.Ctx.Control);
-            Widgets.Size(face, 0f, Sizes.Control).flexibleWidth = 1f;
+            KitParts.Grow(face, Sizes.Control);
             ChoiceFace shown = null;
             Transform strip = null;
-            shown = _w.DropdownFace(face, () => OpenGrid(picking, (RectTransform)face.transform, () => ShowFace(shown, strip, picking)));
+            shown = _kit.Choices.Face(face, () => OpenGrid(picking, (RectTransform)face.transform, () => ShowFace(shown, strip, picking)));
             strip = Strip(face.transform);
             ShowFace(shown, strip, picking);
         }
@@ -144,7 +131,7 @@ namespace Xui.Shared.Panel.View
         // The first few picked arenas' colors, then their numbers as ranges: "4-7, 9".
         private void ShowFace(ChoiceFace face, Transform strip, Picking picking)
         {
-            Widgets.Clear(strip);
+            KitParts.Clear(strip);
             int drawn = 0;
             foreach (int number in picking.Chosen)
             {
@@ -176,11 +163,11 @@ namespace Xui.Shared.Panel.View
         private void Tools(Transform content, Picking picking)
         {
             GameObject tools = _w.Node("Tools", content);
-            _w.Row(tools, Sizes.Gap, Widgets.Even(GridPad));
+            _w.Row(tools, Sizes.Gap, KitParts.Even(GridPad));
             _w.Edge(tools.transform, Palette.Line, Side.Bottom);
-            _w.Press(tools.transform, new ButtonSpec("All", () => SetAll(picking, true)));
-            _w.Press(tools.transform, new ButtonSpec("None", () => SetAll(picking, false)));
-            _w.Press(tools.transform, new ButtonSpec("Done", _popup.Close, true));
+            _kit.Buttons.Press(tools.transform, new ButtonSpec("All", () => SetAll(picking, true)));
+            _kit.Buttons.Press(tools.transform, new ButtonSpec("None", () => SetAll(picking, false)));
+            _kit.Buttons.Press(tools.transform, new ButtonSpec("Done", _popup.Close, true));
         }
 
         private void SetAll(Picking picking, bool on)
@@ -195,7 +182,7 @@ namespace Xui.Shared.Panel.View
         {
             GameObject grid = _w.Node("Grid", content);
             var layout = grid.AddComponent<GridLayoutGroup>();
-            layout.padding = Widgets.Even(GridPad);
+            layout.padding = KitParts.Even(GridPad);
             layout.spacing = new Vector2(GridGap, GridGap);
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = GridColumns;
@@ -214,17 +201,15 @@ namespace Xui.Shared.Panel.View
                 picking.Refresh();
             });
             GameObject box = _w.Node("Box", item.transform);
-            Widgets.Size(box, CheckBox, CheckBox);
+            KitParts.Size(box, CheckBox, CheckBox);
             Image fill = _w.Box(box, Color.clear, Palette.Dim);
             fill.raycastTarget = false;
-            _w.Text(item.transform, Text(number), TextStyle.Body);
+            _w.Text(item.transform, NumberText.Of(number), TextStyle.Body);
             fill.color = picking.CheckColor(number);
             return fill;
         }
 
         private void Commit(Picking picking) => _presenter.SetValue(picking.Ctx.Entry, picking.Ctx.Option, ArenaList.Join(picking.Chosen));
-
-        private static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
 
         // One arenas control's state while it is drawn: where it sits, the arenas picked, each arena's color, and the open grid's checks.
         private sealed class Picking

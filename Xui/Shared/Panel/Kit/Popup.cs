@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Xui.Shared.Panel.Protocol;
 
-namespace Xui.Shared.Panel.View
+namespace Xui.Shared.Panel.Kit
 {
     // A dropdown's list on the window's overlay layer, since a column's mask would clip it.
     // As in the mockup: Rail with a Dim border, each choice its label and a wrapped description, the current one in Accent, scrolling past 380.
@@ -16,15 +16,15 @@ namespace Xui.Shared.Panel.View
         private const float Half = 0.5f;
         private const int CornerCount = 4;
 
-        private readonly Widgets _w;
+        private readonly KitParts _w;
         private Transform _overlay;
         private RectTransform _list;
         private RectTransform _anchor;
         private RectTransform _content;
 
-        public Popup(Widgets widgets)
+        public Popup(KitParts parts)
         {
-            _w = widgets;
+            _w = parts;
         }
 
         public bool IsOpen => _overlay != null && _overlay.childCount > 0;
@@ -71,7 +71,7 @@ namespace Xui.Shared.Panel.View
         {
             if (!IsOpen || _anchor != anchor) return OpenBox(anchor);
 
-            Widgets.Clear(_content);
+            KitParts.Clear(_content);
             return _content;
         }
 
@@ -86,7 +86,7 @@ namespace Xui.Shared.Panel.View
         private void Catcher()
         {
             GameObject catcher = _w.Node("Catcher", _overlay);
-            Widgets.Stretch((RectTransform)catcher.transform, 0f);
+            KitParts.Stretch((RectTransform)catcher.transform, 0f);
             _w.Blocker(catcher, Close);
         }
 
@@ -104,7 +104,7 @@ namespace Xui.Shared.Panel.View
             _w.Row(head, Sizes.SwatchGap);
             if (request.Colors.TryGetValue(choice.Value, out Color color)) _w.Swatch(head.transform, color);
             TextMeshProUGUI label = _w.Paragraph(head.transform, choice.Label, TextStyle.Body.Colored(current ? Palette.Accent : Palette.Ink));
-            Widgets.Size(label.gameObject, 0f, 0f).flexibleWidth = 1f;
+            KitParts.Size(label.gameObject, 0f, 0f).flexibleWidth = 1f;
             if (choice.Description.Length > 0) _w.Paragraph(row.transform, choice.Description, TextStyle.SmallDim);
         }
 

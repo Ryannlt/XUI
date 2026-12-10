@@ -65,7 +65,7 @@ namespace Xui.Features.Bans
         private static BansPresenter ClientView(ModContext context)
         {
             var presenter = new BansPresenter(context.Panel.Presenter);
-            context.Panel.AddLayout(BansData.Layout, (widgets, popup) => new BansView(new BansCells(widgets, popup), presenter));
+            context.Panel.AddLayout(BansData.Layout, kit => new BansView(kit, presenter));
             context.Panel.FormAsked += presenter.OpenFromPlayers;
             return presenter;
         }
