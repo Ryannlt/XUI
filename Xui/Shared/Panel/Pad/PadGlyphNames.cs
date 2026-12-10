@@ -41,9 +41,9 @@ namespace Xui.Shared.Panel.Pad
                 case PadButton.Space: return "Button-North";
                 case PadButton.PreviousTab: return "Shoulder-Left";
                 case PadButton.NextTab: return "Shoulder-Right";
-                case PadButton.PreviousPage:
+                case PadButton.PreviousSection:
                 case PadButton.Shift: return "Trigger-Left";
-                case PadButton.NextPage: return "Trigger-Right";
+                case PadButton.NextSection: return "Trigger-Right";
                 case PadButton.Run: return "Start";
                 default: return DPad;
             }

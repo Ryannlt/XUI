@@ -43,7 +43,7 @@ Anyone can open the panel. What you see and can run depends on your rank.
 | A or Cross | Selects, opens a dropdown, or opens the pad keyboard on a field |
 | B or Circle | Closes a list or the keyboard, steps back, folds a group, then closes the panel |
 | LB and RB | Top tabs |
-| LT and RT | The page row |
+| LT and RT | The sections at the top of a tab: Logs, Bans, Players, Maps and a module's pages |
 | Y or Triangle | The tab's search field |
 | X or Square | Pins the selected row as a favorite |
 | Right stick | Scrolls |

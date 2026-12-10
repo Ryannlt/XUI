@@ -22,7 +22,7 @@ namespace Xui.Shared.Panel.Client
 
         public string Key => KeyOf(Module, Name);
 
-        public bool HasPageStrip => Pages.Count > 1;
+        public bool HasPageSections => Pages.Count > 1;
 
         public static string KeyOf(string module, string tab) => $"{module}|{tab}";
 

@@ -103,21 +103,32 @@ namespace Xui.Shared.Panel.Kit
 
         // Buttons joined edge to edge, rounded only on the outer ends, the one that is on underlined in Accent: a tab's modes.
         // A spec's Primary marks the segment that is on.
-        public GameObject Segments(Transform parent, IReadOnlyList<ButtonSpec> specs)
+        public GameObject Segments(Transform parent, IReadOnlyList<ButtonSpec> specs) => Joined(parent, specs, ("Segments", "Segment"));
+
+        // A tab's sections: drawn as segments, but named for L2 and R2 to find, with the Picked marker on the one that is on.
+        public GameObject Sections(Transform parent, IReadOnlyList<ButtonSpec> specs)
         {
-            GameObject group = _p.Node("Segments", parent);
+            GameObject group = Joined(parent, specs, (KitNames.Sections, KitNames.Section));
+            for (int i = 0; i < specs.Count; i++)
+                if (specs[i].Primary) _p.Overlay(KitNames.Picked, group.transform.GetChild(i));
+            return group;
+        }
+
+        private GameObject Joined(Transform parent, IReadOnlyList<ButtonSpec> specs, (string Group, string Item) names)
+        {
+            GameObject group = _p.Node(names.Group, parent);
             _p.Row(group, SegmentGap).childAlignment = TextAnchor.MiddleLeft;
-            for (int i = 0; i < specs.Count; i++) Segment(group.transform, specs[i], SegmentEnds(i, specs.Count));
+            for (int i = 0; i < specs.Count; i++) Segment(group.transform, specs[i], (names.Item, SegmentEnds(i, specs.Count)));
             return group;
         }
 
         public static Corners SegmentEnds(int index, int count) =>
             (index == 0 ? Corners.TopLeft | Corners.BottomLeft : Corners.None) | (index == count - 1 ? Corners.TopRight | Corners.BottomRight : Corners.None);
 
-        private void Segment(Transform group, ButtonSpec spec, Corners corners)
+        private void Segment(Transform group, ButtonSpec spec, (string Name, Corners Ends) shape)
         {
-            GameObject node = Toggle(group, spec, ("Segment", Sizes.Segment));
-            _p.Round(node, corners);
+            GameObject node = Toggle(group, spec, (shape.Name, Sizes.Segment));
+            _p.Round(node, shape.Ends);
             if (spec.Primary) _p.Strip(node.transform, Palette.Accent, (Side.Bottom, Sizes.Underline));
         }
 

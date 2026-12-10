@@ -86,9 +86,9 @@ namespace Xui.Shared.Panel.Pad
                 case PadButton.Back: return GamepadBinding.For(GamepadElement.ActionBottomRow2);
                 case PadButton.PreviousTab: return GamepadBinding.For(GamepadElement.LeftShoulder1);
                 case PadButton.NextTab: return GamepadBinding.For(GamepadElement.RightShoulder1);
-                case PadButton.PreviousPage:
+                case PadButton.PreviousSection:
                 case PadButton.Shift: return GamepadBinding.For(GamepadElement.LeftShoulder2);
-                case PadButton.NextPage: return GamepadBinding.For(GamepadElement.RightShoulder2);
+                case PadButton.NextSection: return GamepadBinding.For(GamepadElement.RightShoulder2);
                 case PadButton.Delete: return GamepadBinding.For(GamepadElement.ActionTopRow1);
                 case PadButton.Find:
                 case PadButton.Space: return GamepadBinding.For(GamepadElement.ActionTopRow2);

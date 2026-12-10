@@ -191,13 +191,6 @@ namespace Xui.Shared.Panel.Client
             Raise();
         }
 
-        public void CyclePage(int step)
-        {
-            PanelTab tab = CurrentTab();
-            if (tab == null || !tab.HasPageStrip) return;
-            SelectPage((PageIndex(tab) + step + tab.Pages.Count) % tab.Pages.Count);
-        }
-
         public void ToggleGroup(int group)
         {
             _groupOf[PageKey()] = OpenGroup() == group ? NoGroup : group;

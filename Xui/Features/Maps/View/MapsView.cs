@@ -51,7 +51,7 @@ namespace Xui.Features.Maps.View
             Transform bar = _kit.Frames.Bar(screen, KitNames.ModeBar);
             var modes = new List<ButtonSpec> { new("Rotations", () => _presenter.SetMode(MapsMode.Rotations), _presenter.Mode == MapsMode.Rotations) };
             if (_presenter.Data.May.Load) modes.Add(new ButtonSpec("All maps", () => _presenter.SetMode(MapsMode.AllMaps), _presenter.Mode == MapsMode.AllMaps));
-            _kit.Choices.Segments(bar, modes);
+            _kit.Choices.Sections(bar, modes);
             if (_presenter.Mode == MapsMode.AllMaps) _kit.Fields.Search(bar, new FieldSpec(_presenter.Search, "Find a map, Enter", SearchWidth), _presenter.SetSearch);
             _kit.Frames.Spacer(bar);
             Next(bar);

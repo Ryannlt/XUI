@@ -49,7 +49,7 @@ namespace Xui.Features.Bans.View
         private void Bar(Transform screen)
         {
             Transform bar = _kit.Frames.Bar(screen, KitNames.ModeBar);
-            _kit.Choices.Segments(bar, ModeSpecs());
+            _kit.Choices.Sections(bar, ModeSpecs());
             if (_presenter.Mode == BansMode.Rules) return;
 
             // The search takes the room up to New, which sits at the right end, so its hint is never cut short (Ryan, 2026-12-10).

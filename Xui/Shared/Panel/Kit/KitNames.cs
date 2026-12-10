@@ -13,7 +13,11 @@ namespace Xui.Shared.Panel.Kit
         // A marker under a list row that is picked, so the pad never picks it again (which would fold its options away).
         public const string Picked = "Picked";
 
-        // The bar of a tab's modes, for L2 and R2 to find in phase 13.
+        // The bar holding a tab's sections.
         public const string ModeBar = "ModeBar";
+
+        // A tab's sections, one per tab, which L2 and R2 step through: the group and each of its buttons.
+        public const string Sections = "Sections";
+        public const string Section = "Section";
     }
 }

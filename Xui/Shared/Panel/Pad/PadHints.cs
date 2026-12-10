@@ -20,18 +20,18 @@ namespace Xui.Shared.Panel.Pad
     // What the wire strip says the pad buttons do here; each word is what that press does at the current selection (Ryan, 2026-12-07).
     public readonly struct PadHintContext
     {
-        public PadHintContext(PadMode mode, PressKind press, BackAction back, bool hasPages)
+        public PadHintContext(PadMode mode, PressKind press, BackAction back, bool hasSections)
         {
             Mode = mode;
             Press = press;
             Back = back;
-            HasPages = hasPages;
+            HasSections = hasSections;
         }
 
         public PadMode Mode { get; }
         public PressKind Press { get; }
         public BackAction Back { get; }
-        public bool HasPages { get; }
+        public bool HasSections { get; }
     }
 
     // One hint: the buttons drawn side by side, then the word.
@@ -60,7 +60,7 @@ namespace Xui.Shared.Panel.Pad
             if (context.Mode == PadMode.Popup) return hints;
 
             hints.Add(new PadHint("Tabs", PadButton.PreviousTab, PadButton.NextTab));
-            if (context.HasPages) hints.Add(new PadHint("Pages", PadButton.PreviousPage, PadButton.NextPage));
+            if (context.HasSections) hints.Add(new PadHint("Sections", PadButton.PreviousSection, PadButton.NextSection));
             hints.Add(new PadHint("Find", PadButton.Find));
             return hints;
         }

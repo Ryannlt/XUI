@@ -33,6 +33,7 @@ namespace Xui.Shared.Panel.Pad
         private readonly Popup _popup;
         private readonly PadParts _parts;
         private readonly PadScope _scope;
+        private readonly PadSections _sections;
         private readonly PadZones _zones;
         private readonly PadFrame _frame;
         private readonly PadKeyboard _keyboard;
@@ -69,6 +70,7 @@ namespace Xui.Shared.Panel.Pad
             _parts = parts;
             string prefix = parts.Parts.Prefix;
             _scope = new PadScope(prefix);
+            _sections = new PadSections(prefix, (KitNames.Sections, KitNames.Picked));
             _zones = new PadZones(prefix);
             _frame = new PadFrame(parts.Parts);
             _keyboard = new PadKeyboard(parts.Parts);
@@ -151,6 +153,7 @@ namespace Xui.Shared.Panel.Pad
             if (_mode == PadMode.Keyboard) _scope.Gather(_keyboard.Root, _parts.Overlay);
             else if (_mode == PadMode.Popup) _scope.Gather(_parts.Overlay, null);
             else _scope.Gather(_parts.Window, null);
+            _sections.Use(_scope.Sections);
         }
 
         // Leaving the window for a list or the keyboard keeps the spot to come back to.
@@ -243,12 +246,19 @@ namespace Xui.Shared.Panel.Pad
             else if (_mode == PadMode.Popup) return false;
             else if (_pad.Pressed(PadButton.PreviousTab)) _presenter.CycleTab(-1);
             else if (_pad.Pressed(PadButton.NextTab)) _presenter.CycleTab(1);
-            else if (_pad.Pressed(PadButton.PreviousPage)) _presenter.CyclePage(-1);
-            else if (_pad.Pressed(PadButton.NextPage)) _presenter.CyclePage(1);
+            else if (_pad.Pressed(PadButton.PreviousSection)) StepSection(-1);
+            else if (_pad.Pressed(PadButton.NextSection)) StepSection(1);
             else if (_pad.Pressed(PadButton.Find)) Select(_scope.FirstField() ?? _selected);
             else if (_pad.Pressed(PadButton.Delete)) PressPin();
             else return false;
             return true;
+        }
+
+        // The same press a click on that section makes, so L2 and R2 reach only the sections this player was drawn.
+        private void StepSection(int step)
+        {
+            Selectable next = _sections.Next(step);
+            if (next != null) Submit(next);
         }
 
         private bool HandleKeyboard()
@@ -416,9 +426,9 @@ namespace Xui.Shared.Panel.Pad
             if (_selected != null && !_selected.isActiveAndEnabled) return;
             PanelTab tab = _presenter.State == PanelState.Loaded ? _presenter.CurrentTab() : null;
             BackAction back = BackStep.Decide(Layers());
-            var context = new PadHintContext(_mode, PressOf(_selected), back, tab != null && tab.HasPageStrip);
+            var context = new PadHintContext(_mode, PressOf(_selected), back, tab != null && _sections.CanStep);
             bool canPin = _mode == PadMode.Window && _selected != null && _zones.PinOf(_selected) != null;
-            string key = $"{_mode}/{context.Press}/{back}/{context.HasPages}/{canPin}";
+            string key = $"{_mode}/{context.Press}/{back}/{context.HasSections}/{canPin}";
             if (key == _hintKey) return;
             _hintKey = key;
             List<PadHint> hints = PadHints.For(context);

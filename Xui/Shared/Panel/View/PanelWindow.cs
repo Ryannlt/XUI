@@ -20,7 +20,6 @@ namespace Xui.Shared.Panel.View
         private const int SortingOrder = 30000;
         private const string GameCanvas = "Main Canvas";
         private const int TabPadding = 14;
-        private const int PagePadding = 16;
         private const float Half = 0.5f;
         private const int FramesAfterLetGo = 2;
 
@@ -189,7 +188,7 @@ namespace Xui.Shared.Panel.View
 
         private void Loaded(PanelTab tab)
         {
-            if (tab.HasPageStrip) PageStrip(tab);
+            if (tab.HasPageSections) PageSections(tab);
             PanelPage page = tab.PageAt(_presenter.PageIndex(tab));
             if (Compat.IsNewer(page.Version))
             {
@@ -204,28 +203,17 @@ namespace Xui.Shared.Panel.View
             else _page.Build(columns.transform, page);
         }
 
-        // Smaller than the top tabs and underlined rather than raised, so a module's own pages never look like another module.
-        private void PageStrip(PanelTab tab)
+        // A module's pages are the tab's sections, in the same mode bar as Logs' modes, so L2 and R2 step them like any tab's.
+        private void PageSections(PanelTab tab)
         {
-            GameObject strip = _w.Node("Pages", _body);
-            strip.AddComponent<Image>().color = Palette.Rail;
-            _w.Edge(strip.transform, Palette.Line, Side.Bottom);
-            _w.Row(strip, 0f, new RectOffset((int)Sizes.Pad, (int)(Sizes.Close + Sizes.Group), 0, 0));
-            KitParts.Size(strip, 0f, Sizes.PageStrip);
-            for (int i = 0; i < tab.Pages.Count; i++) PageTab(strip.transform, tab, i);
-        }
-
-        private void PageTab(Transform strip, PanelTab tab, int index)
-        {
-            bool current = index == _presenter.PageIndex(tab);
-            string name = tab.Pages[index].Page;
-            GameObject node = _w.Node("Page", strip);
-            KitParts.Size(node, 0f, Sizes.PageStrip);
-            node.AddComponent<Image>().color = Color.clear;
-            _w.Hoverable(node, () => _presenter.SelectPage(index));
-            _w.Row(node, 0f, new RectOffset(PagePadding, PagePadding, 0, 0)).childForceExpandHeight = true;
-            _w.Text(node.transform, name, current ? TextStyle.Small : TextStyle.SmallDim);
-            if (current) _w.Strip(node.transform, Palette.Accent, (Side.Bottom, Sizes.Underline));
+            var specs = new List<ButtonSpec>();
+            int current = _presenter.PageIndex(tab);
+            for (int i = 0; i < tab.Pages.Count; i++)
+            {
+                int index = i;
+                specs.Add(new ButtonSpec(tab.Pages[i].Page, () => _presenter.SelectPage(index), i == current));
+            }
+            _kit.Choices.Sections(_kit.Frames.Bar(_body, KitNames.ModeBar), specs);
         }
 
         // A panel with nothing usable shows one view explaining how to get access (holdfast-ui-design).

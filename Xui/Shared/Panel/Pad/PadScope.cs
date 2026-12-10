@@ -2,11 +2,12 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {
     // The controls a press may land on: only the panel's own, so the selection never wanders into the game's menus.
-    // The tabs, the page row, the X and the favorite stars are left out: the shoulders, the triggers, the back button and Square do their jobs (Ryan, 2026-12-07).
+    // The tabs, the sections, the X and the favorite stars are left out: the shoulders, the triggers, the back button and Square do their jobs (Ryan, 2026-12-07).
     public sealed class PadScope
     {
         private const int CornerCount = 4;
@@ -15,11 +16,12 @@ namespace Xui.Shared.Panel.Pad
 
         private readonly List<Selectable> _found = new();
         private readonly List<NavBox> _boxes = new();
+        private readonly List<Selectable> _sections = new();
         private readonly Vector3[] _corners = new Vector3[CornerCount];
         private readonly string _catcher;
         private readonly string _close;
         private readonly string _tab;
-        private readonly string _page;
+        private readonly string _section;
         private readonly string _pin;
 
         public PadScope(string prefix)
@@ -27,17 +29,21 @@ namespace Xui.Shared.Panel.Pad
             _catcher = prefix + "Catcher";
             _close = prefix + "Close";
             _tab = prefix + "Tab";
-            _page = prefix + "Page";
+            _section = prefix + KitNames.Section;
             _pin = prefix + "Pin";
         }
 
         public IReadOnlyList<Selectable> Found => _found;
         public IReadOnlyList<NavBox> Boxes => _boxes;
 
+        // Left out of reach, but kept for L2 and R2.
+        public IReadOnlyList<Selectable> Sections => _sections;
+
         public void Gather(Transform first, Transform second)
         {
             _found.Clear();
             _boxes.Clear();
+            _sections.Clear();
             Add(first);
             Add(second);
         }
@@ -73,12 +79,14 @@ namespace Xui.Shared.Panel.Pad
             if (root == null) return;
             foreach (Selectable selectable in root.GetComponentsInChildren<Selectable>(false))
             {
-                if (!selectable.IsInteractable() || !selectable.isActiveAndEnabled || IsLeftOut(selectable.name)) continue;
+                if (!selectable.IsInteractable() || !selectable.isActiveAndEnabled) continue;
+                if (selectable.name == _section) _sections.Add(selectable);
+                if (IsLeftOut(selectable.name)) continue;
                 _found.Add(selectable);
                 _boxes.Add(BoxOf(selectable));
             }
         }
 
-        private bool IsLeftOut(string name) => name == _catcher || name == _close || name == _tab || name == _page || name == _pin;
+        private bool IsLeftOut(string name) => name == _catcher || name == _close || name == _tab || name == _section || name == _pin;
     }
 }

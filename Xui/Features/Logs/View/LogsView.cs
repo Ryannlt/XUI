@@ -67,7 +67,7 @@ namespace Xui.Features.Logs.View
             Transform bar = _kit.Frames.Bar(screen, KitNames.ModeBar);
             var specs = new List<ButtonSpec>();
             foreach (LogMode mode in _presenter.Modes()) specs.Add(new ButtonSpec(Labels[mode], () => _presenter.SetMode(mode), _presenter.Mode == mode));
-            _kit.Choices.Segments(bar, specs);
+            _kit.Choices.Sections(bar, specs);
             _kit.Frames.Spacer(bar);
             if (_presenter.Mode != LogMode.Setup) Live(bar);
         }

@@ -98,7 +98,7 @@ member <AGS id> moderator # Hal
   "players": [ { "id": 4, "name": "Bot 2", "tag": "45e", "faction": "British", "playerClass": "Officer" } ] }
 ```
 
-- A tab with `pageCount` above 1 gets a row of page tabs. Send each page as its own message.
+- A tab with `pageCount` above 1 shows its pages as the tab's sections, in the mode bar at the top, and L2 and R2 step through them on a pad. Send each page as its own message.
 - `layout: "blocks"` draws the page from its `blocks` (see Blocks), and a module may use it from v2. Any other layout
   (`groups`, `players`, `bans`, `logs`, `maps`, `settings`) is one of XUI's own tabs, drawn from `data`; a module
   leaves `data` out.

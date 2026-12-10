@@ -60,7 +60,7 @@ namespace Xui.Features.Players.View
             Transform bar = _kit.Frames.Bar(screen, KitNames.ModeBar);
             var modes = new List<ButtonSpec>();
             foreach ((RosterMode mode, string label) in Modes) modes.Add(new ButtonSpec($"{label} {_presenter.CountIn(mode)}", () => _presenter.SetMode(mode), _presenter.Mode == mode));
-            _kit.Choices.Segments(bar, modes);
+            _kit.Choices.Sections(bar, modes);
             _kit.Fields.Text(bar, new FieldSpec(_presenter.Search, "Search: name, tag, class, side (french cav, 45e), Enter"), _presenter.SetSearch);
             if (_presenter.Mode != RosterMode.Players) return;
 
