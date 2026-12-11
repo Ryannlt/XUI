@@ -16,11 +16,32 @@ namespace Xui.Shared.Panel.Kit
             _swatch = swatch;
         }
 
+        // Where a theme strip is drawn; the kit's Choices sets it, and a face built elsewhere has none.
+        public Transform Strip { get; set; }
+
+        public KitParts Parts { get; set; }
+
         public void Show(string label, bool isDefault, Color? swatch)
         {
+            ClearStrip();
             _swatch.gameObject.SetActive(swatch.HasValue);
             if (swatch.HasValue) _swatch.color = swatch.Value;
             Write(label, isDefault, swatch.HasValue ? Sizes.Swatch : 0f);
+        }
+
+        public void ShowStrip(string label, bool isDefault, Color[] colors)
+        {
+            _swatch.gameObject.SetActive(false);
+            ClearStrip();
+            if (Strip == null || Parts == null) return;
+            Parts.ColorStrip(Strip, colors);
+            ((RectTransform)Strip).sizeDelta = new Vector2(KitParts.StripWidth(colors.Length), Sizes.Swatch);
+            Write(label, isDefault, KitParts.StripWidth(colors.Length));
+        }
+
+        private void ClearStrip()
+        {
+            if (Strip != null) KitParts.Clear(Strip);
         }
 
         // The caller draws its own strip of swatches this wide at the face's left, as the many-arenas face does.

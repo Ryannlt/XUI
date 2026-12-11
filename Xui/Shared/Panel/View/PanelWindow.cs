@@ -38,6 +38,8 @@ namespace Xui.Shared.Panel.View
         private readonly GameSheets _sheets = new();
         private readonly PadNavigator _pad;
         private int _framesLetGo = -1;
+        private int _placedSpot = -1;
+        private bool _spotPending;
         private GameObject _root;
         private GameObject _window;
         private Transform _tabs;
@@ -60,6 +62,7 @@ namespace Xui.Shared.Panel.View
             _finder = controls.Players;
             _page = new PageView(_kit, presenter, controls);
             _layouts[BlockTypes.Layout] = new BlocksView(_kit, presenter, _page);
+            _layouts[LockedView.Layout] = new LockedView(_kit, presenter, () => presenter.Unlock(host.Unlock));
             _place = new WindowPlace(prefix);
             _padParts.Popup = _popup;
             _padParts.Parts = _w;
@@ -68,6 +71,7 @@ namespace Xui.Shared.Panel.View
             _presenter.Changed += Redraw;
             _presenter.ValueChanged += _page.RefreshStaged;
             _presenter.FocusChanged += _page.RefreshDetail;
+            Look.Changed += Restyle;
         }
 
         public Fonts Font { get; }
@@ -80,6 +84,8 @@ namespace Xui.Shared.Panel.View
             _presenter.Changed -= Redraw;
             _presenter.ValueChanged -= _page.RefreshStaged;
             _presenter.FocusChanged -= _page.RefreshDetail;
+            Look.Changed -= Restyle;
+            Look.Reset();
             _pad.Dispose();
             _kit.Dispose();
             _focus.Reset();
@@ -95,6 +101,7 @@ namespace Xui.Shared.Panel.View
         public void Step()
         {
             if (Font.TryFind() && _root != null) Redraw();
+            PlaceSpot();
             if (!_presenter.IsOpen)
             {
                 ReleaseAfterLetGo();
@@ -128,6 +135,42 @@ namespace Xui.Shared.Panel.View
             DrawTabs();
             DrawBody();
             DrawWire();
+        }
+
+        // A new look recolors and resizes everything, the frame included, so the window is built again; the presenter's state, scrolls and the pad's spot carry over.
+        private void Restyle()
+        {
+            LookValues look = Look.Current;
+            Font.Want(look.TextFace, look.HeadingFace);
+            _spotPending |= look.Spot >= 0 && look.Spot != _placedSpot;
+            if (_root == null) return;
+
+            Transform events = OwnEvents();
+            _popup.Close();
+            _w.ReleaseAllListeners();
+            Object.Destroy(_root);
+            _root = null;
+            _pad.Refresh();
+            EnsureBuilt();
+            if (events != null) events.SetParent(_root.transform, false);
+            if (_presenter.IsOpen) Redraw();
+            else _window.SetActive(false);
+        }
+
+        // An event system the panel made for itself lives under its root, and must outlive the old root.
+        private Transform OwnEvents()
+        {
+            EventSystem events = EventSystem.current;
+            return events != null && events.transform.IsChildOf(_root.transform) ? events.transform : null;
+        }
+
+        // Waits for a laid-out canvas, since a root built this frame has no size yet.
+        private void PlaceSpot()
+        {
+            if (!_spotPending || _root == null || ((RectTransform)_root.transform).rect.width <= 0f) return;
+            _spotPending = false;
+            _placedSpot = Look.Current.Spot;
+            _place.PlaceAt((RectTransform)_window.transform, (RectTransform)_root.transform, _placedSpot);
         }
 
         private void Hide()
@@ -217,11 +260,7 @@ namespace Xui.Shared.Panel.View
         }
 
         // A panel with nothing usable shows one view explaining how to get access (holdfast-ui-design).
-        private void Locked()
-        {
-            GameObject box = Note("Admin tools are locked. If you are an admin, Unlock proves your login to the server. Otherwise log in with rc login first.");
-            _kit.Buttons.Press(box.transform, new ButtonSpec("Unlock", () => _presenter.Unlock(_host.Unlock), true));
-        }
+        private void Locked() => _layouts[LockedView.Layout].Build(_body, null);
 
         private GameObject Note(string text)
         {
@@ -241,7 +280,7 @@ namespace Xui.Shared.Panel.View
         private static Color WireColor(WireState state) => state switch
         {
             WireState.Ok => Palette.Ok,
-            WireState.Refused => Palette.Accent,
+            WireState.Refused => Palette.Refused,
             WireState.Sent => Palette.Dim,
             _ => Palette.Dim,
         };

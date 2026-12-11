@@ -44,7 +44,7 @@ namespace Xui.Shared.Panel.Kit
         // Hex's inverse, "#RRGGBB" only, read by hand for the same reason; a module's swatches and MDS's arena colors come this way.
         public static bool TryParseHex(string text, out Color color)
         {
-            color = Palette.Dim;
+            color = default;
             if (text == null || text.Length != HexLength || text[0] != '#' || !int.TryParse(text.Substring(1), NumberStyles.HexNumber, null, out int rgb)) return false;
 
             color = new Color(((rgb >> RedShift) & ByteMask) / (float)ByteMask, ((rgb >> GreenShift) & ByteMask) / (float)ByteMask, (rgb & ByteMask) / (float)ByteMask);

@@ -59,6 +59,9 @@ namespace Xui.Shared.Panel.Pad
         private bool _savedNavigation;
         private bool _moved;
 
+        // A grabbed two-way control (the color square, the spot grid) takes the d-pad until A or B lets go.
+        private bool _grabbed;
+
         // The hold that opened the panel is still down when it appears, so moves wait for a let-go first.
         private bool _waitForLetGo = true;
 
@@ -114,6 +117,9 @@ namespace Xui.Shared.Panel.Pad
             _glyphs.Dispose();
         }
 
+        // The window's frame was built again (a new look), so the hints are drawn afresh on its new wire strip; the selection finds its way back by key.
+        public void Refresh() => _hintKey = string.Empty;
+
         // Hands navigation back to the game and takes the outline away: on close, when the mouse is picked up, and on unload.
         public void Release()
         {
@@ -126,6 +132,7 @@ namespace Xui.Shared.Panel.Pad
             _trail.Clear();
             _pageKey = string.Empty;
             _waitForLetGo = true;
+            _grabbed = false;
             ClearHints();
         }
 
@@ -240,7 +247,8 @@ namespace Xui.Shared.Panel.Pad
 
         private bool HandleButtons()
         {
-            if (_pad.Pressed(PadButton.Back)) Back();
+            if (_grabbed && (_pad.Pressed(PadButton.Back) || _pad.Pressed(PadButton.Press))) LetGo();
+            else if (_pad.Pressed(PadButton.Back)) Back();
             else if (_pad.Pressed(PadButton.Press)) Press();
             else if (_mode == PadMode.Keyboard) return HandleKeyboard();
             else if (_mode == PadMode.Popup) return false;
@@ -311,6 +319,11 @@ namespace Xui.Shared.Panel.Pad
         private void Press()
         {
             if (_selected == null || _keyboard.TryPress(_selected.gameObject)) return;
+            if (_parts.Parts.TryPlaneOf(_selected.gameObject, out _))
+            {
+                _grabbed = true;
+                return;
+            }
 
             TMP_InputField field = _selected.GetComponent<TMP_InputField>();
             if (field != null)
@@ -340,7 +353,7 @@ namespace Xui.Shared.Panel.Pad
 
             int dx = direction == (int)PadButton.Left ? -1 : direction == (int)PadButton.Right ? 1 : 0;
             int dy = direction == (int)PadButton.Up ? 1 : direction == (int)PadButton.Down ? -1 : 0;
-            if (dx != 0 && TrySlide(dx)) return;
+            if (TryPlane(dx, dy) || dx != 0 && TrySlide(dx)) return;
             Move((dx, dy));
         }
 
@@ -391,6 +404,26 @@ namespace Xui.Shared.Panel.Pad
             return index >= 0 ? _scope.Found[index] : null;
         }
 
+        // A grabbed plane takes every direction; an ungrabbed one that steps takes left and right, and up and down still move on.
+        private bool TryPlane(int dx, int dy)
+        {
+            if (!_parts.Parts.TryPlaneOf(_selected.gameObject, out PlaneSpec plane)) return false;
+            if (_grabbed)
+            {
+                plane.Moved?.Invoke(dx, dy);
+                return true;
+            }
+            if (dx == 0 || plane.Stepped == null) return false;
+            plane.Stepped(dx);
+            return true;
+        }
+
+        private void LetGo()
+        {
+            _grabbed = false;
+            if (_selected != null && _parts.Parts.TryPlaneOf(_selected.gameObject, out PlaneSpec plane)) plane.Released?.Invoke();
+        }
+
         // Left and right change a slider, as under the game's own menus; a step the slider snaps back from is pushed further until it moves.
         private bool TrySlide(int dx)
         {
@@ -409,7 +442,9 @@ namespace Xui.Shared.Panel.Pad
             if (next == null || next == _selected) return;
             _selected = next;
             string zone = _zones.ZoneOf(next);
-            _spot = new PadSpot(_zones.KeyOf(next), _zones.SlotOf(next), zone, CenterOf(next));
+            string key = _zones.KeyOf(next);
+            if (key != _spot.Key) _grabbed = false;
+            _spot = new PadSpot(key, _zones.SlotOf(next), zone, CenterOf(next));
             _remembered[zone] = _spot.Key;
             _moved = true;
             next.GetComponentInParent<PointerRelay>()?.Entered?.Invoke();
@@ -426,7 +461,7 @@ namespace Xui.Shared.Panel.Pad
             if (_selected != null && !_selected.isActiveAndEnabled) return;
             PanelTab tab = _presenter.State == PanelState.Loaded ? _presenter.CurrentTab() : null;
             BackAction back = BackStep.Decide(Layers());
-            var context = new PadHintContext(_mode, PressOf(_selected), back, tab != null && _sections.CanStep);
+            var context = new PadHintContext(_mode, _grabbed ? PressKind.Held : PressOf(_selected), back, tab != null && _sections.CanStep);
             bool canPin = _mode == PadMode.Window && _selected != null && _zones.PinOf(_selected) != null;
             string key = $"{_mode}/{context.Press}/{back}/{context.HasSections}/{canPin}";
             if (key == _hintKey) return;
@@ -436,9 +471,10 @@ namespace Xui.Shared.Panel.Pad
             _hints.Show(_parts.HintBar, hints);
         }
 
-        private static PressKind PressOf(Selectable selected)
+        private PressKind PressOf(Selectable selected)
         {
             if (selected == null) return PressKind.Press;
+            if (_parts.Parts.TryPlaneOf(selected.gameObject, out _)) return PressKind.Grab;
             if (selected.GetComponent<Slider>() != null) return PressKind.Slide;
             return selected.GetComponent<TMP_InputField>() != null ? PressKind.Type : PressKind.Press;
         }

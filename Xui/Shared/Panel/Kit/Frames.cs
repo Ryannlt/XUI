@@ -10,10 +10,11 @@ namespace Xui.Shared.Panel.Kit
     // Every bar is the same height and leaves room for the X on its right, so tabs line up when switching between them.
     public sealed class Frames
     {
+        private const float HalfOf = 0.5f;
         private const float BarSpacing = 8f;
 
         // A control is 40 tall and a bar 54, so a bar holds buttons, fields and dropdowns at their own height and the 34 segments centered.
-        private const float BarPadding = (Sizes.Bar - Sizes.Control) / 2f;
+        private static float BarPadding => (Sizes.Bar - Sizes.Control) * HalfOf;
         private const float EmptyPad = 24f;
         private const float FactLabel = 96f;
         private const float CalloutPad = 9f;

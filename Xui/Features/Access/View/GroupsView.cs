@@ -17,7 +17,7 @@ namespace Xui.Features.Access.View
     {
         private const float MembersWidth = 300f;
         private const float RestrictWidth = 360f;
-        private const float Spacing = Sizes.Gap * 2f;
+        private static float Spacing => Sizes.Gap + Sizes.Gap;
 
         // The bar has no room for a name field, so the group's name is edited in the members column instead.
         private const float GroupPick = 200f;
@@ -25,7 +25,7 @@ namespace Xui.Features.Access.View
         private const float ImmunityLabel = 84f;
 
         // The member buttons wrap inside the members column's padding.
-        private const float MembersInner = MembersWidth - Sizes.Pad - Sizes.Pad;
+        private static float MembersInner => MembersWidth - Sizes.Pad - Sizes.Pad;
         private const float ShortLabel = 64f;
         private const string MembersName = "Members";
         private const string AccessName = "Access";

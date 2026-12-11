@@ -14,7 +14,7 @@ namespace Xui.Features.Maps.View
     public sealed class MapsView : ILayoutView
     {
         private const float SideWidth = 360f;
-        private const float SideInner = SideWidth - Sizes.Pad - Sizes.Pad;
+        private static float SideInner => SideWidth - Sizes.Pad - Sizes.Pad;
         private const float SearchWidth = 220f;
         private const float NoteSpace = 10f;
 
@@ -74,7 +74,7 @@ namespace Xui.Features.Maps.View
             GameObject strip = _w.Node("Note", screen);
             _w.Column(strip, 0f, KitParts.Sides(Sizes.Pad, NoteSpace));
             _w.Edge(strip.transform, Palette.Line, Side.Bottom);
-            _kit.Frames.Note(strip.transform, text, TextStyle.Small.Colored(isWarning ? Palette.Accent : Palette.Ink));
+            _kit.Frames.Note(strip.transform, text, TextStyle.Small.Colored(isWarning ? Palette.Refused : Palette.Ink));
         }
 
         private void Content(Transform screen)

@@ -173,6 +173,9 @@ namespace Xui.Shared.Panel.Kit
 
         // A swatch per choice value that has a color, as the arenas do; the default row ("") takes arena 1's.
         public Dictionary<string, Color> Colors { get; set; } = new();
+
+        // A strip of a few colors per choice value, drawn in place of the single swatch: a theme's window, panels, text and accent (phase 14).
+        public Dictionary<string, Color[]> Strips { get; set; } = new();
         public string Current { get; set; } = string.Empty;
         public Action<string> Picked { get; set; }
 

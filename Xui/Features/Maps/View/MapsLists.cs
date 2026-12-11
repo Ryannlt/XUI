@@ -70,7 +70,7 @@ namespace Xui.Features.Maps.View
             _kit.Tables.Cell(row.transform, new CellSpec(MapsRules.TitleOf(rotation), 0f, TextStyle.Small));
             if (rotation.Number == data.Current) _cells.Mark(row.transform, "Now", Palette.Accent);
             if (rotation.Number == data.Queued.Number) _cells.Mark(row.transform, "Queued", Palette.Gold);
-            if (MapNames.Resolve(rotation.Map).Length == 0) _cells.Mark(row.transform, "Unknown map", Palette.Accent);
+            if (MapNames.Resolve(rotation.Map).Length == 0) _cells.Mark(row.transform, "Unknown map", Palette.Refused);
             _kit.Tables.Cell(row.transform, new CellSpec(MapsTexts.Words(rotation.Mode), ModeWidth, TextStyle.SmallDim));
             _cells.Sides(row.transform, MapsRules.SidesOf(rotation, data.IsFrontlines), SidesWidth);
         }

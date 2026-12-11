@@ -43,11 +43,18 @@ namespace Xui.Shared.Panel.Kit
         private const float ChevronTip = 25f;
         private const float ChevronEnd = 4f;
 
+        // The color picker's ramps, wide enough that bilinear filtering shows no steps across a 240-unit square.
+        private const int RampSize = 256;
+        private const float FullTurn = 360f;
+
         private readonly List<Object> _made = new();
         private readonly Dictionary<(Corners, bool), Sprite> _boxes = new();
         private Sprite _star;
         private Sprite _starOutline;
         private Sprite _chevron;
+        private Sprite _whiteAcross;
+        private Sprite _blackUp;
+        private Sprite _hues;
 
         public Shapes()
         {
@@ -66,6 +73,15 @@ namespace Xui.Shared.Panel.Kit
         public Sprite Chevron => _chevron ??= MakeChevron();
 
         public Sprite Fill(Corners corners) => Box(corners, false);
+
+        // White fading to clear from left to right: laid over a hue, it gives the picker's saturation.
+        public Sprite WhiteAcross => _whiteAcross ??= Ramp(true, at => new Color(1f, 1f, 1f, 1f - at));
+
+        // Black at the bottom fading to clear at the top: laid over that, it gives the brightness.
+        public Sprite BlackUp => _blackUp ??= Ramp(false, at => new Color(0f, 0f, 0f, 1f - at));
+
+        // Every hue from red round to red, left to right: the picker's hue strip.
+        public Sprite Hues => _hues ??= Ramp(true, at => ColorMath.FromHsv(new Hsv(at * FullTurn, 1f, 1f)));
 
         // Which corners a box sprite rounds, so the pad's ring can copy the shape; a sprite the kit didn't make reads as square.
         public Corners CornersOf(Sprite sprite)
@@ -116,6 +132,18 @@ namespace Xui.Shared.Panel.Kit
             texture.Apply();
             var border = new Vector4(radius, radius, radius, radius);
             Sprite sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit, 0, SpriteMeshType.FullRect, border);
+            _made.Add(texture);
+            _made.Add(sprite);
+            return sprite;
+        }
+
+        private Sprite Ramp(bool across, Func<float, Color> colorAt)
+        {
+            int width = across ? RampSize : 1, height = across ? 1 : RampSize;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            for (int i = 0; i < RampSize; i++) texture.SetPixel(across ? i : 0, across ? 0 : i, colorAt(i / (RampSize - 1f)));
+            texture.Apply();
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit);
             _made.Add(texture);
             _made.Add(sprite);
             return sprite;

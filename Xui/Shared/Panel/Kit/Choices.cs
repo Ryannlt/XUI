@@ -77,7 +77,13 @@ namespace Xui.Shared.Panel.Kit
         public static void Show(ChoiceFace face, PopupRequest request)
         {
             (string label, bool isDefault) = DropdownText.Of(request);
-            Color? swatch = request.Colors.TryGetValue(request.Current ?? string.Empty, out Color color) ? color : null;
+            string current = request.Current ?? string.Empty;
+            if (request.Strips.TryGetValue(current, out Color[] strip))
+            {
+                face.ShowStrip(label, isDefault, strip);
+                return;
+            }
+            Color? swatch = request.Colors.TryGetValue(current, out Color color) ? color : null;
             face.Show(label, isDefault, swatch);
         }
 
@@ -98,7 +104,19 @@ namespace Xui.Shared.Panel.Kit
             RectTransform caret = _p.Chevron(face.transform, false);
             caret.anchorMin = caret.anchorMax = new Vector2(1f, Half);
             caret.anchoredPosition = new Vector2(-(CaretRight + Sizes.Caret * Half), 0f);
-            return new ChoiceFace(value, chip);
+            return new ChoiceFace(value, chip) { Strip = StripSlot(face.transform), Parts = _p };
+        }
+
+        // The face's place for a theme strip, filled when the picked choice has one.
+        private Transform StripSlot(Transform face)
+        {
+            GameObject slot = _p.Node("StripSlot", face);
+            var rect = (RectTransform)slot.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, Half);
+            rect.anchoredPosition = new Vector2(Sizes.FaceInset, 0f);
+            slot.AddComponent<LayoutElement>().ignoreLayout = true;
+            _p.Row(slot, 0f).childForceExpandWidth = false;
+            return slot.transform;
         }
 
         // Buttons joined edge to edge, rounded only on the outer ends, the one that is on underlined in Accent: a tab's modes.

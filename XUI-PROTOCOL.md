@@ -144,6 +144,9 @@ so your tab looks and works like theirs with no client code. Every press sends i
 it as you would any run, then send the page again with the change. XUI keeps only a table's filter text, its folded
 sections, scroll and confirm arming on the client.
 
+Blocks take the player's own look (Settings > Appearance: theme, accent, text size, compact mode) for free. Send no
+colors or sizes for XUI's own parts; a swatch or arena color is the only color a page carries.
+
 ```json
 { "v": 2, "rev": 0, "module": "mds", "tab": "MDS", "page": "Fights", "layout": "blocks",
   "blocks": [

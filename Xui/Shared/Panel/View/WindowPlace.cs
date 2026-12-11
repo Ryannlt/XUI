@@ -1,4 +1,5 @@
 using UnityEngine;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.View
 {
@@ -7,6 +8,7 @@ namespace Xui.Shared.Panel.View
     public sealed class WindowPlace
     {
         private const float Half = 0.5f;
+        private const float Edge = 24f;
 
         private readonly string _x;
         private readonly string _y;
@@ -27,6 +29,15 @@ namespace Xui.Shared.Panel.View
             Vector2 room = (screen.rect.size - window.rect.size) * Half;
             Vector2 next = window.anchoredPosition + delta;
             window.anchoredPosition = new Vector2(Mathf.Clamp(next.x, -room.x, room.x), Mathf.Clamp(next.y, -room.y, room.y));
+        }
+
+        // One of nine spots in reading order, an Edge in from the screen's sides, then kept like a dragged spot.
+        public void PlaceAt(RectTransform window, RectTransform screen, int spot)
+        {
+            Vector2 room = (screen.rect.size - window.rect.size) * Half - new Vector2(Edge, Edge);
+            int column = spot % Pickers.SpotColumns, row = spot / Pickers.SpotColumns;
+            window.anchoredPosition = new Vector2((column - 1) * Mathf.Max(0f, room.x), (1 - row) * Mathf.Max(0f, room.y));
+            Save(window);
         }
 
         public void Save(RectTransform window)

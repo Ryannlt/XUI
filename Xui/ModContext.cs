@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Holdfast.Modding;
 using Xui.Features.Access;
+using Xui.Features.Appearance;
 using Xui.Features.Bans;
 using Xui.Features.Core;
 using Xui.Features.Logs;
@@ -156,6 +157,7 @@ namespace Xui
             var logs = new LogsFeature(this, access.Store);
             _features.Add(logs);
             _features.Add(new SettingsFeature(this));
+            _features.Add(new AppearanceFeature(this));
             _features.Add(new MapsFeature(this, logs));
         }
 

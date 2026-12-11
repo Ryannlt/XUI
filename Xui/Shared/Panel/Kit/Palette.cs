@@ -5,37 +5,47 @@ namespace Xui.Shared.Panel.Kit
 {
     public static class Palette
     {
-        public static readonly Color Ink = new(0.949f, 0.925f, 0.937f);
-        public static readonly Color Dim = new(0.604f, 0.561f, 0.588f);
-        public static readonly Color Faint = new(0.42f, 0.384f, 0.416f);
-        public static readonly Color Accent = new(1f, 0.235f, 0.235f);
-        public static readonly Color AccentFill = new(1f, 0.235f, 0.235f, 0.16f);
+        private const float WindowAlpha = 0.97f;
+        private const float AccentFillAlpha = 0.16f;
+        private const float SelectionAlpha = 0.35f;
+
+        public static Color Ink => Look.Current.Theme.Ink;
+        public static Color Dim => Look.Current.Theme.Dim;
+        public static Color Faint => Look.Current.Theme.Faint;
+        public static Color Accent => Look.Current.Theme.Accent;
+        public static Color AccentFill => Faded(Accent, AccentFillAlpha);
         public static readonly Color Ok = new(0.498f, 0.82f, 0.545f);
         public static readonly Color Gold = new(0.851f, 0.702f, 0.396f);
-        public static readonly Color Window = new(0.11f, 0.09f, 0.106f, 0.97f);
-        public static readonly Color Rail = new(0.071f, 0.055f, 0.067f);
-        public static readonly Color Raised = new(0.149f, 0.125f, 0.153f);
-        public static readonly Color Line = new(0.227f, 0.188f, 0.22f);
+
+        // A refused answer is red in every theme, so a blue accent never hides a refusal.
+        public static readonly Color Refused = new(1f, 0.302f, 0.302f);
+        public static Color Window => Faded(Look.Current.Theme.Window, WindowAlpha);
+        public static Color Rail => Look.Current.Theme.Rail;
+        public static Color Raised => Look.Current.Theme.Raised;
+        public static Color Line => Look.Current.Theme.Line;
         public static readonly Color Hover = new(1f, 1f, 1f, 0.06f);
 
         // Selected text in a field: Accent, light enough to read the letters through.
-        public static readonly Color Selection = new(1f, 0.235f, 0.235f, 0.35f);
+        public static Color Selection => Faded(Accent, SelectionAlpha);
 
-        // The dark label on a solid Accent button (the mockup's #1c171b).
-        public static readonly Color OnAccent = new(0.11f, 0.09f, 0.106f);
+        // The dark label on a solid Accent button: the theme's own Window, opaque.
+        public static Color OnAccent => Look.Current.Theme.Window;
+
+        private static Color Faded(Color color, float alpha) => new(color.r, color.g, color.b, alpha);
     }
 
     public static class Sizes
     {
-        public const float Heading = 22f;
-        public const float Body = 18f;
+        public static float Heading => Look.Current.Text.Heading;
+        public static float Body => Look.Current.Text.Body;
 
-        // The floor: no kit text is smaller (Ryan, 2026-12-09).
-        public const float Small = 16f;
+        // The floor: no kit text is smaller in any look (Ryan, 2026-12-09).
+        public const float Floor = 16f;
+        public static float Small => Look.Current.Text.Small;
 
-        public const float Gap = 6f;
-        public const float Group = 16f;
-        public const float Pad = 16f;
+        public static float Gap => Look.Current.Density.Gap;
+        public static float Group => Look.Current.Density.Group;
+        public static float Pad => Look.Current.Density.Pad;
 
         public static readonly Vector2 Reference = new(2560f, 1440f);
         public static readonly Vector2 Window = new(1100f, 700f);
@@ -43,22 +53,24 @@ namespace Xui.Shared.Panel.Kit
         public const float Tab = 32f;
         public const float Icon = 22f;
         public const float PageStrip = 32f;
-        public const float Row = 32f;
+        public static float Row => Look.Current.Density.Row;
 
-        // A list group's pill, inset from the list's sides, with a small gap below; its ends are half its height round, which the 16-radius pill sprite reaches at 16 / 19.
-        public const float PillRow = 38f;
+        // A list group's pill, inset from the list's sides, with a small gap below; its ends are half its height round, which the 16-radius pill sprite reaches at 16 over half the pill's height.
+        private const float PillSpriteRadius = 16f;
+        private const float Half = 0.5f;
+        public static float PillRow => Look.Current.Density.PillRow;
         public const float PillInset = 10f;
         public const float PillGap = 4f;
-        public const float PillCornerScale = 16f / 19f;
-        public const float Control = 40f;
+        public static float PillCornerScale => PillSpriteRadius / (PillRow * Half);
+        public static float Control => Look.Current.Density.Control;
         public const float ButtonMin = 120f;
         public const float ListColumn = 300f;
         public const float OptionColumn = 460f;
         public const float Label = 130f;
 
         // The option column inside its padding, and an option's control beside its label: what a wrapping row of buttons or toggles may fill.
-        public const float OptionInner = OptionColumn - Pad * 2f;
-        public const float OptionControl = OptionInner - Label - Group;
+        public static float OptionInner => OptionColumn - Pad - Pad;
+        public static float OptionControl => OptionInner - Label - Group;
         public const float Wire = 36f;
         public const float Corner = 8f;
         public const float Close = 26f;
@@ -70,6 +82,11 @@ namespace Xui.Shared.Panel.Kit
 
         // A swatch's corners are half the house corner (the mockup's r / 2), so its sprite is drawn at twice the density.
         public const float SwatchCornerScale = 2f;
+
+        // A theme strip's bars, narrower than a swatch, with smaller corners.
+        public const float StripBar = 8f;
+        public const float StripGap = 2f;
+        public const float StripCornerScale = 2f;
         public const float FaceInset = 12f;
         public const float SwatchGap = 8f;
         public const float Thumb = 20f;
@@ -86,11 +103,11 @@ namespace Xui.Shared.Panel.Kit
         public const float ValueSlider = BubbleLane + Thumb + EndsHeight + BubbleGap * 2f + SliderMargin * 2f;
 
         // The bars across a tab (modes, search, Apply), the same on every tab (survey 2026-12-09: one tab had 64).
-        public const float Bar = 54f;
+        public static float Bar => Look.Current.Density.Bar;
 
         // A band under a bar (filters, a find field): one control with a gap above and below.
-        public const float Band = Control + Gap + Gap;
-        public const float Segment = 34f;
+        public static float Band => Control + Gap + Gap;
+        public static float Segment => Look.Current.Density.Segment;
         public const float Chip = 26f;
         public const float Search = 260f;
         public const float Header = 30f;

@@ -87,7 +87,7 @@ namespace Xui.Features.Logs.View
                 GameObject line = _kit.Tables.Line(list, Sizes.Row, KitNames.Row);
                 // Only a kill has a dropdown (Ryan, 2026-12-02); the other logs are for reading.
                 if (row.Kind == LogKind.Kill) _kit.Tables.Pickable(line, picked, () => _presenter.Pick(key));
-                if (row.Has(LogMarks.Teamkill)) _kit.Tables.Stripe(line.transform, Palette.Accent);
+                if (row.Has(LogMarks.Teamkill)) _kit.Tables.Stripe(line.transform, Palette.Refused);
                 Cells(line.transform, row);
                 if (picked) _drop.Build(list, row, key);
             }
@@ -141,7 +141,7 @@ namespace Xui.Features.Logs.View
             _kit.Tables.Name(line, new CellSpec(row.Actor.Name, 0f, TextStyle.Small.Aligned(TextAlignmentOptions.Left)), row.Actor.IsBot);
             bool died = row.Has(LogMarks.Died);
             _kit.Tables.Cell(line, new CellSpec(died ? "Died" : string.Empty, Died, TextStyle.SmallDim));
-            _kit.Tables.Cell(line, new CellSpec(row.Number.ToString(CultureInfo.InvariantCulture), Lost, died ? TextStyle.Small.Colored(Palette.Accent) : TextStyle.Small));
+            _kit.Tables.Cell(line, new CellSpec(row.Number.ToString(CultureInfo.InvariantCulture), Lost, died ? TextStyle.Small.Colored(Palette.Refused) : TextStyle.Small));
             _kit.Tables.Cell(line, new CellSpec(row.Text, 0f, TextStyle.Small));
         }
 
@@ -165,7 +165,7 @@ namespace Xui.Features.Logs.View
         {
             (string kind, string reply) = AdminKinds.Parts(row.Detail);
             _kit.Tables.Name(line, new CellSpec(row.Actor.Name, AdminName, TextStyle.Small.Aligned(TextAlignmentOptions.Left)), row.Actor.IsBot);
-            _kit.Tables.Cell(line, new CellSpec(kind, AdminKind, kind == AdminKinds.Refused ? TextStyle.Small.Colored(Palette.Accent) : TextStyle.SmallDim));
+            _kit.Tables.Cell(line, new CellSpec(kind, AdminKind, kind == AdminKinds.Refused ? TextStyle.Small.Colored(Palette.Refused) : TextStyle.SmallDim));
             string what = row.Target.IsKnown ? $"{row.Text}: {row.Target.Name}" : row.Text;
             _kit.Tables.Cell(line, new CellSpec(what, 0f, TextStyle.Small, WhatWeight));
             _kit.Tables.Cell(line, new CellSpec(reply.Length > 0 ? reply : "-", 0f, kind == AdminKinds.Refused ? TextStyle.Small : TextStyle.SmallDim, ReplyWeight));
@@ -217,7 +217,7 @@ namespace Xui.Features.Logs.View
         private void Badge(Transform area, char mark)
         {
             string text = mark == LogMarks.Teamkill ? "TK" : mark == LogMarks.Melee ? "Melee" : "Spacing";
-            Color ink = mark == LogMarks.Teamkill ? Palette.Accent : mark == LogMarks.Melee ? Palette.Dim : Palette.Ink;
+            Color ink = mark == LogMarks.Teamkill ? Palette.Refused : mark == LogMarks.Melee ? Palette.Dim : Palette.Ink;
             _kit.Tables.Badge(area, (text, ink), BadgeWidth);
         }
 

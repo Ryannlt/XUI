@@ -20,6 +20,7 @@ namespace Xui.Shared.Panel.Kit
             Lists = new Lists(parts);
             Tables = new Tables(parts);
             Frames = new Frames(parts, Buttons, Choices);
+            Pickers = new Pickers(parts, Fields, Buttons);
         }
 
         public KitParts Parts { get; }
@@ -32,10 +33,15 @@ namespace Xui.Shared.Panel.Kit
         public Lists Lists { get; }
         public Tables Tables { get; }
         public Frames Frames { get; }
+        public Pickers Pickers { get; }
 
         // The game's sprites, set once the window knows its host; null answers until then.
         public GameSprites Sprites { get; set; } = new(null, null);
 
-        public void Dispose() => Confirms.Dispose();
+        public void Dispose()
+        {
+            Confirms.Dispose();
+            Pickers.Dispose();
+        }
     }
 }

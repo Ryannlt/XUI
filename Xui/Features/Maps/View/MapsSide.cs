@@ -53,7 +53,7 @@ namespace Xui.Features.Maps.View
             _kit.Frames.Facts(column, Facts(rotation));
             if (MapNames.Resolve(rotation.Map).Length == 0)
             {
-                _kit.Frames.Note(column, "The game doesn't know this map name, so going to this rotation would fail.", TextStyle.Small.Colored(Palette.Accent));
+                _kit.Frames.Note(column, "The game doesn't know this map name, so going to this rotation would fail.", TextStyle.Small.Colored(Palette.Refused));
                 return;
             }
             if (rotation.Mode.Length > 0 && (_presenter.Data.May.Go || _presenter.Data.May.Queue)) SidePicks(column, rotation);

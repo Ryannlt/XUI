@@ -102,7 +102,8 @@ namespace Xui.Shared.Panel.Kit
             bool current = choice.Value == request.Current;
             GameObject head = _w.Node("Head", row.transform);
             _w.Row(head, Sizes.SwatchGap);
-            if (request.Colors.TryGetValue(choice.Value, out Color color)) _w.Swatch(head.transform, color);
+            if (request.Strips.TryGetValue(choice.Value, out Color[] strip)) _w.ColorStrip(head.transform, strip);
+            else if (request.Colors.TryGetValue(choice.Value, out Color color)) _w.Swatch(head.transform, color);
             TextMeshProUGUI label = _w.Paragraph(head.transform, choice.Label, TextStyle.Body.Colored(current ? Palette.Accent : Palette.Ink));
             KitParts.Size(label.gameObject, 0f, 0f).flexibleWidth = 1f;
             if (choice.Description.Length > 0) _w.Paragraph(row.transform, choice.Description, TextStyle.SmallDim);

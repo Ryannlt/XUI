@@ -15,6 +15,10 @@ namespace Xui.Shared.Panel.Pad
         Press,
         Slide,
         Type,
+
+        // A two-way control: A grabs it, then the d-pad steers it until A or B lets go.
+        Grab,
+        Held,
     }
 
     // What the wire strip says the pad buttons do here; each word is what that press does at the current selection (Ryan, 2026-12-07).
@@ -50,11 +54,15 @@ namespace Xui.Shared.Panel.Pad
     public static class PadHints
     {
         public const string FavoriteWord = "Favorite";
+        public const string LetGoWord = "Let go";
 
         public static List<PadHint> For(PadHintContext context)
         {
             if (context.Mode == PadMode.Keyboard)
                 return new List<PadHint> { new("Delete", PadButton.Delete), new("Space", PadButton.Space), new("Shift", PadButton.Shift), new("Done", PadButton.Run), new(BackWord(context.Back), PadButton.Back) };
+
+            if (context.Press == PressKind.Held)
+                return new List<PadHint> { new("Move", PadButton.Up, PadButton.Down, PadButton.Left, PadButton.Right), new(LetGoWord, PadButton.Press, PadButton.Back) };
 
             var hints = new List<PadHint> { PressHint(context.Press), new(BackWord(context.Back), PadButton.Back) };
             if (context.Mode == PadMode.Popup) return hints;
@@ -80,6 +88,7 @@ namespace Xui.Shared.Panel.Pad
         private static PadHint PressHint(PressKind press)
         {
             if (press == PressKind.Slide) return new PadHint("Change", PadButton.Left, PadButton.Right);
+            if (press == PressKind.Grab) return new PadHint("Grab", PadButton.Press);
             return new PadHint(press == PressKind.Type ? "Type" : "Select", PadButton.Press);
         }
     }

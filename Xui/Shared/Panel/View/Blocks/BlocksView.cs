@@ -88,7 +88,7 @@ namespace Xui.Shared.Panel.View.Blocks
         {
             "dim" => style.Colored(Palette.Dim),
             "ok" => style.Colored(Palette.Ok),
-            "refused" => style.Colored(Palette.Accent),
+            "refused" => style.Colored(Palette.Refused),
             "staged" => style.Colored(Palette.Gold),
             _ => style,
         };

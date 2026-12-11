@@ -30,6 +30,7 @@ namespace Xui.Shared.Panel.Kit
         private static readonly Dictionary<string, float> Widths = new();
         private readonly List<UnityEventBase> _listened = new();
         private readonly List<UnityEventBase> _frameListened = new();
+        private readonly Dictionary<GameObject, PlaneSpec> _planes = new();
 
         public KitParts(Shapes shapes, Fonts fonts, string prefix)
         {
@@ -48,12 +49,26 @@ namespace Xui.Shared.Panel.Kit
         public bool BuildingFrame { get; set; }
 
         // Every uGUI listener the kit adds is remembered and removed before its control is destroyed (HF0010).
-        public void ReleaseContentListeners() => Release(_listened);
+        public void ReleaseContentListeners()
+        {
+            Release(_listened);
+            _planes.Clear();
+        }
+
+        // Marks a control the pad can grab and steer both ways; the registry lives as long as the content it belongs to.
+        public void Plane(GameObject control, PlaneSpec spec) => _planes[control] = spec;
+
+        public bool TryPlaneOf(GameObject control, out PlaneSpec spec)
+        {
+            spec = null;
+            return control != null && _planes.TryGetValue(control, out spec);
+        }
 
         public void ReleaseAllListeners()
         {
             Release(_listened);
             Release(_frameListened);
+            _planes.Clear();
         }
 
         public GameObject Node(string name, Transform parent)
@@ -146,7 +161,7 @@ namespace Xui.Shared.Panel.Kit
             label.overflowMode = TextOverflowModes.Ellipsis;
             label.richText = style.Marked;
             label.raycastTarget = false;
-            Fonts.Apply(label);
+            Fonts.Apply(label, style.Bold);
             return label;
         }
 
@@ -383,6 +398,26 @@ namespace Xui.Shared.Panel.Kit
         public static void OnHover(GameObject node, Action entered) => node.AddComponent<Xui.Shared.Panel.View.PointerRelay>().Entered = entered;
 
         // A small rounded chip of a color: an arena's or a faction's.
+        // A few colors side by side, each a narrow swatch outlined in Dim so a dark one still shows on a dark face: a theme at a glance.
+        public GameObject ColorStrip(Transform parent, IReadOnlyList<Color> colors)
+        {
+            GameObject strip = Node("Strip", parent);
+            Size(strip, StripWidth(colors.Count), Sizes.Swatch);
+            Row(strip, Sizes.StripGap).childForceExpandWidth = false;
+            foreach (Color color in colors)
+            {
+                GameObject bar = Node("Bar", strip.transform);
+                Size(bar, Sizes.StripBar, Sizes.Swatch);
+                Image chip = Box(bar, color, Color.clear);
+                chip.raycastTarget = false;
+                chip.pixelsPerUnitMultiplier = Sizes.SwatchCornerScale * Sizes.StripCornerScale;
+                Border(bar.transform, Palette.Dim).pixelsPerUnitMultiplier = chip.pixelsPerUnitMultiplier;
+            }
+            return strip;
+        }
+
+        public static float StripWidth(int count) => count <= 0 ? 0f : count * Sizes.StripBar + (count - 1) * Sizes.StripGap;
+
         public GameObject Swatch(Transform parent, Color color)
         {
             GameObject swatch = Node("Swatch", parent);
