@@ -54,6 +54,27 @@ namespace Xui.Shared.Panel.View
             _scrolls.Restore();
         }
 
+        // A form block (2.1): one entry's rows and buttons in a column of its own, with no list or help column.
+        // On a staged page the apply block holds Apply and Revert, so a form keeps only the entry's own actions.
+        public void Form(Transform parent, PanelPage page, PanelEntry entry)
+        {
+            foreach (PanelOption option in entry.Options)
+            {
+                if (_presenter.Shows(entry, option)) OptionRow(parent, new OptionContext(null, page, entry, option));
+            }
+            Actions(parent, page, entry, true);
+        }
+
+        // The apply block (2.1): the staged page's Apply and Revert, then the page's own buttons after them.
+        public void ApplyButtons(Transform parent, IReadOnlyList<ButtonSpec> extra)
+        {
+            GameObject box = _w.Node("Actions", parent);
+            _w.Column(box, 0f);
+            var flow = new Flow(_w, box.transform, Sizes.OptionInner);
+            StagedButtons(flow);
+            foreach (ButtonSpec spec in extra) Add(flow, spec);
+        }
+
         // Called when only a value changed, so the Apply button can count staged rows without a rebuild.
         public void RefreshStaged()
         {
@@ -90,37 +111,43 @@ namespace Xui.Shared.Panel.View
         {
             PanelEntry parent = _presenter.ParentOf(entry);
             if (parent != null) _w.Text(options, parent.Label, TextStyle.SmallDim);
-            _w.Text(options, entry.Label, TextStyle.Heading);
+            _w.Text(options, _presenter.LabelOf(entry), TextStyle.Heading);
             foreach (PanelOption option in entry.Options)
             {
-                if (_presenter.Shows(entry, option)) OptionRow(options, new OptionContext(null, page, entry, option));
+                if (_presenter.Shows(entry, option)) OptionRow(options, new OptionContext(null, _presenter.PageOf(entry), entry, option));
             }
-            Actions(options, page, entry);
+            Actions(options, page, entry, false);
         }
 
         // The buttons wrap onto new lines inside the column, never past it into the help.
         // An entry with no command and no actions only informs, as the Groups tab's superadmin row does, so it gets no Run button.
-        private void Actions(Transform options, PanelPage page, PanelEntry entry)
+        private void Actions(Transform options, PanelPage page, PanelEntry entry, bool inForm)
         {
+            bool runs = entry.Actions.Count > 0 || entry.More.Count > 0 || (!page.Staged && (entry.Template.Length > 0 || entry.Command.Length > 0));
+            if (inForm && !runs) return;
+
             GameObject box = _w.Node("Actions", options);
             _w.Column(box, 0f, new RectOffset(0, 0, (int)Sizes.Group, 0));
             var flow = new Flow(_w, box.transform, Sizes.OptionInner);
-            if (page.Staged) StagedButtons(flow);
-            else if (entry.Actions.Count > 0) entry.Actions.ForEach(a => Add(flow, ActionSpec(a, entry.Actions.IndexOf(a) == 0)));
-            else if (entry.Template.Length > 0 || entry.Command.Length > 0) RunButtons(flow, entry);
-            entry.More.ForEach(a => Add(flow, ActionSpec(a, false)));
+            if (page.Staged && !inForm) StagedButtons(flow);
+            else if (entry.Actions.Count > 0) entry.Actions.ForEach(a => Add(flow, ActionSpec(a, entry.Actions.IndexOf(a) == 0, entry)));
+            else if (!page.Staged && (entry.Template.Length > 0 || entry.Command.Length > 0)) RunButtons(flow, entry);
+            entry.More.ForEach(a => Add(flow, ActionSpec(a, false, entry)));
         }
 
         // The label wraps in its 130 px, as in the mockup, and the row grows with it; hovering shows the option's help.
+        // The color square needs the whole width, so its label goes on a line above.
         private void OptionRow(Transform options, OptionContext ctx)
         {
+            bool isWide = ctx.Option.Type == OptionTypes.Color;
+            if (isWide && ctx.Option.Label.Length > 0) _w.Text(options, ctx.Option.Label, TextStyle.BodyDim);
             GameObject row = _w.Node("Option", options);
             _w.Row(row, Sizes.Group).childAlignment = TextAnchor.MiddleLeft;
             KitParts.Size(row, 0f, 0f).minHeight = Sizes.Control;
             row.AddComponent<Image>().color = Color.clear;
             KitParts.OnHover(row, () => _presenter.Focus(ctx.Option));
             Color ink = _presenter.IsStaged(ctx.Entry) && ctx.Page.Staged ? Palette.Gold : Palette.Dim;
-            KitParts.Size(_w.Paragraph(row.transform, ctx.Option.Label, TextStyle.Body.Colored(ink)).gameObject, Sizes.Label, 0f);
+            if (!isWide && ctx.Option.Label.Length > 0) KitParts.Size(_w.Paragraph(row.transform, ctx.Option.Label, TextStyle.Body.Colored(ink)).gameObject, Sizes.Label, 0f);
             GameObject control = _w.Node("Control", row.transform);
             _w.Row(control, Sizes.Gap);
             KitParts.Grow(control, Sizes.Control);
@@ -146,8 +173,8 @@ namespace Xui.Shared.Panel.View
 
         private void Add(Flow flow, ButtonSpec spec) => flow.Add(_kit.Buttons.Press(flow.Box, spec).gameObject);
 
-        private ButtonSpec ActionSpec(PanelAction action, bool primary) =>
-            new(action.Label, () => _presenter.RunAction(action), primary, ConfirmKey(action.Confirm, action.Label));
+        private ButtonSpec ActionSpec(PanelAction action, bool primary, PanelEntry entry = null) =>
+            new(action.Label, () => _presenter.RunAction(action, entry), primary, ConfirmKey(action.Confirm, action.Label));
 
         // The pick plus the label, so the same label on another entry never shares an arming.
         private string ConfirmKey(bool confirms, string label) => confirms ? $"{_presenter.PickedKey}|{label}" : string.Empty;
@@ -156,6 +183,7 @@ namespace Xui.Shared.Panel.View
         private void BuildDetail(PanelEntry entry)
         {
             if (entry.Help.Length > 0) _w.Paragraph(_detail, entry.Help, TextStyle.Body);
+            _kit.Frames.Facts(_detail, _presenter.FactsOf(entry));
             PanelOption focused = entry.Options.Find(o => o.Name == _presenter.FocusedOption);
             if (focused != null && _presenter.Shows(entry, focused)) Info(entry, focused);
             PanelEntry parent = _presenter.ParentOf(entry);

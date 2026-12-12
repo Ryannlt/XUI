@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Bans
 {
-    // The Bans tab's page data (mockup Mockups\XUI\bans.html), built per viewer: what they may see and do, and the rows to show.
+    // The Bans tab's page data, built per viewer: what they may see and do, and the rows to show.
     // Nothing here is a position, so it may go to any group member.
     public sealed class BansData
     {

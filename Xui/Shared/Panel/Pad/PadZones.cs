@@ -23,6 +23,7 @@ namespace Xui.Shared.Panel.Pad
         private readonly string _groupSlot;
         private readonly string _pill;
         private readonly string _pin;
+        private readonly string _divider;
         private readonly Vector3[] _corners = new Vector3[CornerCount];
         private Transform _window;
         private Transform _overlay;
@@ -33,6 +34,7 @@ namespace Xui.Shared.Panel.Pad
             _groupSlot = prefix + KitNames.Group;
             _pill = prefix + KitNames.Pill;
             _pin = prefix + KitNames.Pin;
+            _divider = prefix + KitNames.Divider;
         }
 
         public void Use(Transform window, Transform overlay, Transform keyboard)
@@ -97,8 +99,9 @@ namespace Xui.Shared.Panel.Pad
             if (control.name != _pill) return string.Empty;
             Transform slot = RowInList(control.transform);
             if (slot == null) return string.Empty;
-            int next = slot.GetSiblingIndex() + 1;
-            bool open = next < slot.parent.childCount && slot.parent.GetChild(next).gameObject.activeSelf && slot.parent.GetChild(next).name != _groupSlot;
+            int after = slot.GetSiblingIndex() + 1;
+            Transform next = after < slot.parent.childCount ? slot.parent.GetChild(after) : null;
+            bool open = next != null && next.gameObject.activeSelf && next.name != _groupSlot && next.name != _divider;
             return open ? GroupZone(control.GetComponentInParent<ScrollRect>(), control) : string.Empty;
         }
 

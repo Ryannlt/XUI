@@ -9,10 +9,10 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Settings.View
 {
-    // The Settings tab (mockup Mockups\XUI\settings.html): a top bar of search and two filter buttons, and the category pills with Favorites first.
+    // The Settings tab: search and two filter buttons beside the sections, and the category pills with Favorites first.
     // The hovered setting's help sits on the right, and the Apply bar with Keep for at the bottom.
     // The list keeps its scroll through a redraw; hovering redraws only the help column.
-    public sealed class SettingsView : ILayoutView
+    public sealed class SettingsView : IBarView
     {
         private const string ListName = "List";
         private const float HelpWidth = 320f;
@@ -46,18 +46,16 @@ namespace Xui.Features.Settings.View
 
         public void Build(Transform body, PanelPage page)
         {
-            _presenter.Show(page);
             _scrolls.Begin(page.Tab);
             Transform screen = _kit.Frames.Screen(body, "Settings");
-            TopBar(screen);
             Middle(screen);
             StageBar(screen);
             _scrolls.Restore();
         }
 
-        private void TopBar(Transform screen)
+        public void BuildBar(Transform bar, PanelPage page)
         {
-            Transform bar = _kit.Frames.Bar(screen);
+            _presenter.Show(page);
             _kit.Fields.Search(bar, new FieldSpec(_presenter.Search, "Find a setting, Enter"), _presenter.SetSearch);
             int fromConfig = _presenter.ConfigChangeCount();
             _kit.Choices.Segments(bar, new List<ButtonSpec>

@@ -77,11 +77,15 @@ namespace Xui.Shared.Panel.Kit
 
         // One look for every section heading: 28 tall, uppercase, Dim and bold; with a fold action it takes clicks and shows the chevron.
         // The caller may add an icon or swatch to the line it gets back, which sits after the chevron and before the words.
-        public Transform Heading(Transform parent, HeadingSpec spec, IconSpec? icon = null)
+        public Transform Heading(Transform parent, HeadingSpec spec, IconSpec? icon = null) => Heading(_p.Node("Section", parent), spec, icon);
+
+        // A heading between pills; named apart from a section, so the pad never takes it for the rows of the folded pill above it.
+        public void Divider(Transform list, string text) => Heading(_p.Node(KitNames.Divider, list), new HeadingSpec(text), null);
+
+        private Transform Heading(GameObject line, HeadingSpec spec, IconSpec? icon)
         {
-            GameObject line = _p.Node("Section", parent);
             KitParts.Size(line, 0f, Sizes.Section);
-            int inset = (int)HeadingInset(parent, spec);
+            int inset = (int)HeadingInset(line.transform.parent, spec);
             _p.Row(line, Sizes.Gap, new RectOffset(inset, inset, 0, 0));
             if (spec.Fold != null)
             {

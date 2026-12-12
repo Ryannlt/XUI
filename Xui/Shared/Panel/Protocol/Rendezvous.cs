@@ -22,12 +22,18 @@ namespace Xui.Shared.Panel.Protocol
 
         public void Announce(string entryName)
         {
+            Withdraw();
+            _entry = NewEntry(entryName);
+        }
+
+        public static GameObject NewEntry(string name)
+        {
             GameObject root = GameObject.Find(RootName);
             if (root == null) root = new GameObject(RootName);
 
-            Withdraw();
-            _entry = new GameObject(entryName);
-            _entry.transform.SetParent(root.transform, false);
+            var entry = new GameObject(name);
+            entry.transform.SetParent(root.transform, false);
+            return entry;
         }
 
         public bool TryFindHost(out uint id) => TryFindId(HostRole, out id);

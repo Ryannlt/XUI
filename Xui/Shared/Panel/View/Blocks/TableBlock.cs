@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 
@@ -19,10 +20,37 @@ namespace Xui.Shared.Panel.View.Blocks
             foreach (PanelBlock column in block.Columns) ctx.Kit.Tables.HeaderCell(header.transform, column.Label, SizeOf(column));
             Transform rows = KitParts.IsPadded(parent) ? parent : ctx.Scrolls.Keep(block.Id.Length > 0 ? block.Id : $"{BlockTypes.Table}{parent.childCount}", ctx.Kit.Frames.List(parent)).content;
             string filter = ctx.Filters.TryGetValue(ctx.Scoped(block.Id), out string text) ? text : string.Empty;
-            foreach (PanelBlock section in block.Items) Section(ctx, rows, (block, section, filter));
+            var lines = new List<(GameObject Line, Transform Actions)>();
+            foreach (PanelBlock section in block.Items) Section(ctx, rows, (block, section, filter), lines);
+            AlignActions(ctx, header, lines);
         }
 
-        private static void Section(BlockContext ctx, Transform rows, (PanelBlock Table, PanelBlock Section, string Filter) at)
+        // Rows with buttons and rows without them must share one width for the buttons, or the cells after a weighted column shift (preview, 2026-12-11).
+        // Each button already holds its own preferred width, so the widest row is known before layout.
+        private static void AlignActions(BlockContext ctx, GameObject header, List<(GameObject Line, Transform Actions)> lines)
+        {
+            float widest = 0f;
+            foreach ((GameObject _, Transform actions) in lines) widest = Mathf.Max(widest, WidthOf(actions));
+            if (widest <= 0f) return;
+
+            ctx.Kit.Tables.Actions(header.transform, widest);
+            foreach ((GameObject line, Transform actions) in lines)
+            {
+                if (actions != null) KitParts.Size(actions.gameObject, widest, Sizes.Row);
+                else ctx.Kit.Tables.Actions(line.transform, widest);
+            }
+        }
+
+        private static float WidthOf(Transform actions)
+        {
+            if (actions == null) return 0f;
+
+            float width = Sizes.ActionGap * Mathf.Max(0, actions.childCount - 1);
+            foreach (Transform button in actions) width += button.GetComponent<LayoutElement>() is { } size ? size.preferredWidth : 0f;
+            return width;
+        }
+
+        private static void Section(BlockContext ctx, Transform rows, (PanelBlock Table, PanelBlock Section, string Filter) at, List<(GameObject Line, Transform Actions)> lines)
         {
             List<PanelBlock> shown = at.Filter.Length == 0 ? at.Section.Items : at.Section.Items.FindAll(row => Matches(row, at.Filter));
             if (at.Filter.Length > 0 && shown.Count == 0) return;
@@ -31,7 +59,7 @@ namespace Xui.Shared.Panel.View.Blocks
             if (at.Section.Label.Length > 0) Heading(ctx, rows, (at.Table.Id, at.Section, open));
             if (!open) return;
 
-            foreach (PanelBlock row in shown) Row(ctx, rows, (at.Table, row));
+            foreach (PanelBlock row in shown) lines.Add(Row(ctx, rows, (at.Table, row)));
         }
 
         private static bool Open(BlockContext ctx, string table, PanelBlock section) =>
@@ -51,14 +79,15 @@ namespace Xui.Shared.Panel.View.Blocks
             ctx.Kit.Lists.Heading(rows, new HeadingSpec(at.Section.Label, Fold, at.Open), icon);
         }
 
-        private static void Row(BlockContext ctx, Transform rows, (PanelBlock Table, PanelBlock Row) at)
+        private static (GameObject Line, Transform Actions) Row(BlockContext ctx, Transform rows, (PanelBlock Table, PanelBlock Row) at)
         {
             GameObject line = ctx.Kit.Tables.Line(rows, Sizes.Row);
             for (int i = 0; i < at.Row.Items.Count; i++) Cell(ctx, line.transform, (at.Row.Items[i], ColumnAt(at.Table, i)));
-            if (at.Row.Actions.Count == 0) return;
+            if (at.Row.Actions.Count == 0) return (line, null);
 
             Transform area = ctx.Kit.Tables.Actions(line.transform, 0f);
             foreach (PanelAction action in at.Row.Actions) ctx.Kit.Buttons.Row(area, ctx.ButtonOf(action));
+            return (line, area);
         }
 
         // A cell takes its column's width or weight; a row with more cells than columns shares out the rest.

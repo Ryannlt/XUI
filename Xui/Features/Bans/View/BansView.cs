@@ -7,7 +7,7 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Bans.View
 {
-    // The Bans tab (mockup Mockups\XUI\bans.html): a top bar of modes, search and New, then one list, with a picked row's details or the form sliding in on the right.
+    // The Bans tab: a top bar of modes, search and New, then one list, with a picked row's details or the form sliding in on the right.
     // It draws what the presenter holds and sends every click back to it; the list keeps its scroll through a redraw.
     public sealed class BansView : ILayoutView
     {

@@ -22,16 +22,18 @@ namespace Xui.Features.Panel
         private readonly PanelServer _server;
         private readonly PanelClient _client;
         private readonly RosterPresenter _roster;
+        private readonly RightsBoard _rights;
 
         public PanelFeature(ModContext context)
         {
             if (context.IsServer)
             {
                 _modules = new ModuleRegistry(context.Networking, context.Routines, context.Log.For("Modules"));
+                _rights = new RightsBoard(context);
                 var access = new CoreAccess(context.CommandRules, context.Access, context.Players);
                 Access = access;
                 Runner = new CoreRunner(access, context);
-                _server = new PanelServer(new CorePages(context, access), Runner, context);
+                _server = new PanelServer(new CorePages(context, access, _modules), Runner, context);
                 AddMoves(context, access, Runner);
                 AddCombat(context, access);
                 context.AdminWords.Add(new MenuWord(_server));
@@ -90,6 +92,19 @@ namespace Xui.Features.Panel
             }
         }
 
+        // A run a player sent to a module, server side: player id, the module's key, the command.
+        public event Action<int, string, string> ModuleRunHeard
+        {
+            add
+            {
+                if (_server != null) _server.ModuleRunHeard += value;
+            }
+            remove
+            {
+                if (_server != null) _server.ModuleRunHeard -= value;
+            }
+        }
+
         // A view of another feature for pages that name this layout, as Groups does; a server draws nothing.
         public void AddLayout(string layout, Func<UiKit, ILayoutView> make) => _client?.AddLayout(layout, make);
 
@@ -104,6 +119,7 @@ namespace Xui.Features.Panel
         public void Dispose()
         {
             _server?.Dispose();
+            _rights?.Dispose();
             _modules?.Dispose();
             if (_roster != null) _roster.FormAsked -= AskForm;
             _client?.Dispose();

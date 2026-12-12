@@ -10,7 +10,7 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Appearance.View
 {
-    // Settings' Appearance section (mockup Mockups\XUI\appearance.html): the picks on the left, their help, the custom colors and a sample on the right.
+    // Settings' Appearance section: the picks on the left, their help, the custom colors and a sample on the right.
     // Every pick redraws the whole window through the new look, so nothing here holds a value of its own.
     public sealed class AppearanceView : ILayoutView
     {

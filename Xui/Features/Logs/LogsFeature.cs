@@ -206,7 +206,7 @@ namespace Xui.Features.Logs
         private void OnLogged(LogRow row)
         {
             _changed.Add(LogBook.ModeOf(row.Kind));
-            if (_parts.Rules().Writes(row.Kind)) _parts.Days.Add(row);
+            if (_parts.Rules().Writes(row)) _parts.Days.Add(row);
         }
 
         private void OnRulesChanged()

@@ -13,6 +13,8 @@ namespace Xui.Shared.Runtime
 
         ISettingsStore CreatePrefsStore();
 
+        IRightsPosts CreateRightsPosts();
+
         // Null on a client, and on a server until the mod's [ServerOnly] part has loaded.
         IServerFiles ServerFiles { get; }
     }

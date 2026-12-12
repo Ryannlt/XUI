@@ -72,6 +72,9 @@ namespace Xui.Shared.Panel.Kit
 
         public void Dispose() => _marks.Dispose();
 
+        // The square, the hue strip under it and the gap between, for a row that must hold the whole picker.
+        public static float ColorHeight => SquareHeight + Sizes.Group + Sizes.Thumb;
+
         public void Color(Transform parent, ColorSpec spec)
         {
             GameObject picker = _p.Node("ColorPicker", parent);

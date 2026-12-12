@@ -8,7 +8,7 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Logs.View
 {
-    // The Logs tab (mockup Mockups\XUI\logs.html): a top bar of modes and Live, a band of search and round, the mode's chips, then the mode's list.
+    // The Logs tab: a top bar of modes and Live, a band of search and round, the mode's chips, then the mode's list.
     // It draws what the presenter holds and sends every click back to it; the list keeps its scroll through a redraw of the same mode.
     public sealed class LogsView : ILayoutView
     {

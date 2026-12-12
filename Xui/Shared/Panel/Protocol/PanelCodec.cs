@@ -31,6 +31,7 @@ namespace Xui.Shared.Panel.Protocol
             PutList(json, "arenas", page.Arenas, WriteArena);
             PutList(json, "players", page.Players, WritePlayer);
             Put(json, "layout", page.Layout);
+            Put(json, "place", page.Place);
             Put(json, "data", page.Data);
             PutList(json, "blocks", page.Blocks, BlockCodec.Write);
         }
@@ -48,7 +49,7 @@ namespace Xui.Shared.Panel.Protocol
                 Denied = Flag(json, "denied"), Empty = Str(json, "empty"), Staged = Flag(json, "staged"),
                 Status = Obj(json, "status") is { } status ? ReadStatus(status) : null,
                 Groups = ReadList(json, "groups", g => ReadGroup(g, shared)), Arenas = ReadList(json, "arenas", ReadArena),
-                Players = ReadList(json, "players", ReadPlayer), Layout = Str(json, "layout"), Data = Str(json, "data"),
+                Players = ReadList(json, "players", ReadPlayer), Layout = Str(json, "layout"), Place = Str(json, "place"), Data = Str(json, "data"),
             };
             return page.Module.Length > 0 && page.Tab.Length > 0;
         }
@@ -78,6 +79,7 @@ namespace Xui.Shared.Panel.Protocol
         private static void WriteEntry(JsonWriter json, PanelEntry entry, SharedOptions shared)
         {
             json.BeginObject().Name("label").String(entry.Label);
+            Put(json, "id", entry.Id);
             Put(json, "meta", entry.Meta);
             Put(json, "help", entry.Help);
             Put(json, "command", entry.Command);
@@ -142,6 +144,8 @@ namespace Xui.Shared.Panel.Protocol
             Put(json, "setting", o.Setting);
             Put(json, "settingValue", o.SettingValue);
             Put(json, "defaultLabel", o.DefaultLabel);
+            Put(json, "configValue", o.ConfigValue);
+            Put(json, "unit", o.Unit);
             Put(json, "placeholder", o.Placeholder);
             Put(json, "hereValue", o.HereValue);
         }
@@ -154,6 +158,8 @@ namespace Xui.Shared.Panel.Protocol
             Put(json, "free", o.Free);
             Put(json, "stepper", o.Stepper);
             Put(json, "typed", o.Typed);
+            Put(json, "segments", o.Segments);
+            Put(json, "clock", o.Clock);
         }
 
         private static void WriteWhen(JsonWriter json, Dictionary<string, List<string>> when)
@@ -174,7 +180,7 @@ namespace Xui.Shared.Panel.Protocol
         internal static void WriteChoice(JsonWriter json, PanelChoice c)
         {
             json.BeginObject().Name("value").String(c.Value);
-            if (c.Label != c.Value) json.Name("label").String(c.Label);
+            if (c.Label != c.Value) Put(json, "label", c.Label);
             Put(json, "description", c.Description);
             WriteWhen(json, c.When);
             json.EndObject();
@@ -221,7 +227,7 @@ namespace Xui.Shared.Panel.Protocol
 
         private static PanelEntry ReadEntry(Dictionary<string, object> json, List<PanelOption> shared) => new()
         {
-            Label = Str(json, "label"), Meta = Str(json, "meta"), Help = Str(json, "help"), Command = Str(json, "command"),
+            Id = Str(json, "id"), Label = Str(json, "label"), Meta = Str(json, "meta"), Help = Str(json, "help"), Command = Str(json, "command"),
             Template = Str(json, "template"), Run = Str(json, "run"), Confirm = Flag(json, "confirm"),
             Secondary = Obj(json, "secondary") is { } secondary ? ReadAction(secondary) : null,
             More = ReadList(json, "more", ReadAction), Actions = ReadList(json, "actions", ReadAction),
@@ -242,9 +248,9 @@ namespace Xui.Shared.Panel.Protocol
             Name = Str(json, "name"), Label = Str(json, "label"), Description = Str(json, "description"),
             Type = Str(json, "type"), Value = Str(json, "value"), Min = Num(json, "min"), Max = Num(json, "max"),
             HardMax = Num(json, "hardMax"), Step = Num(json, "step"), Values = ReadList(json, "values", ReadChoice),
-            Setting = Str(json, "setting"), SettingValue = Str(json, "settingValue"), DefaultLabel = Str(json, "defaultLabel"),
+            Setting = Str(json, "setting"), SettingValue = Str(json, "settingValue"), DefaultLabel = Str(json, "defaultLabel"), ConfigValue = Str(json, "configValue"), Unit = Str(json, "unit"),
             Placeholder = Str(json, "placeholder"), Positional = Flag(json, "positional"), Word = Flag(json, "word"),
-            Optional = Flag(json, "optional"), Free = Flag(json, "free"), HereValue = Str(json, "hereValue"), Stepper = Flag(json, "stepper"), Typed = Flag(json, "typed"), When = ReadWhen(json),
+            Optional = Flag(json, "optional"), Free = Flag(json, "free"), HereValue = Str(json, "hereValue"), Stepper = Flag(json, "stepper"), Typed = Flag(json, "typed"), Segments = Flag(json, "segments"), Clock = Flag(json, "clock"), When = ReadWhen(json),
         };
 
         private static Dictionary<string, List<string>> ReadWhen(Dictionary<string, object> json)

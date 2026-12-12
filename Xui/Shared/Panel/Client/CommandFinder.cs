@@ -6,7 +6,7 @@ using Xui.Shared.Players;
 
 namespace Xui.Shared.Panel.Client
 {
-    // The Commands tab's player finder and list filters (mockup Mockups\XUI\players.html, Commands view).
+    // The Commands tab's player finder and list filters.
     // One picked player fills every command's own Player option, so the panel never lists every player: a few typed letters bring up who matches.
     public sealed class CommandFinder
     {
@@ -21,6 +21,9 @@ namespace Xui.Shared.Panel.Client
 
         public bool PlayerCommandsOnly { get; private set; }
 
+        // The Mods chip: only the mods' own pills, which otherwise sit below XUI's twelve.
+        public bool ModsOnly { get; private set; }
+
         // The name goes with the id, since a player who leaves frees their id for the next one to join.
         public void Pick(int playerId, string name)
         {
@@ -33,6 +36,8 @@ namespace Xui.Shared.Panel.Client
         public void SetSearch(string text) => Search = (text ?? string.Empty).Trim();
 
         public void TogglePlayerCommandsOnly() => PlayerCommandsOnly = !PlayerCommandsOnly;
+
+        public void ToggleModsOnly() => ModsOnly = !ModsOnly;
 
         // The picked player while the page still offers them; one who left, or whom the viewer may no longer act on, drops out.
         public PanelPlayer PlayerOn(PanelPage page) =>

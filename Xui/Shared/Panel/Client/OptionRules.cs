@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.Client
@@ -27,6 +28,14 @@ namespace Xui.Shared.Panel.Client
         public bool Shows(PanelEntry entry, PanelChoice choice) => Passes(entry, choice.When, 0);
 
         public string ValueOf(PanelEntry entry, PanelOption option) => Value(entry, option, 0);
+
+        // Whether two values of an option say the same: a switch is off whatever isn't On, and 5 is 5.0.
+        public static bool Same(PanelOption option, string a, string b)
+        {
+            if (option.Type == OptionTypes.Flag) return a == CommandText.On == (b == CommandText.On);
+            if (option.Type != OptionTypes.Number) return string.Equals(a, b, StringComparison.Ordinal);
+            return NumberText.TryRead(a, out double left) && NumberText.TryRead(b, out double right) ? left.Equals(right) : a == b;
+        }
 
         // Changes whenever an option or choice of the entry appears or disappears, so the view knows to draw the entry again.
         public string Signature(PanelEntry entry)

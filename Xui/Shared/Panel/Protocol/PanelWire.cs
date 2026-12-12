@@ -62,6 +62,9 @@ namespace Xui.Shared.Panel.Protocol
         // A module writes its rc command names here, one per line, so XUI's Groups tab can grant them one by one.
         // Names only: the store reaches every client.
         public const string CommandsKey = "Panel.Commands";
+
+        // A module's ModuleManifest as JSON (2.2), which XUI reads instead of CommandsKey when both are there.
+        public const string ManifestKey = "Panel.Manifest";
         public const string NoHost = "none";
 
         public const string Ok = "ok";

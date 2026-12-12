@@ -4,7 +4,7 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Players
 {
-    // The Players tab's page data (mockup Mockups\XUI\players.html): every player with what this viewer may run on each, and the action list once.
+    // The Players tab's page data: every player with what this viewer may run on each, and the action list once.
     // Nothing here is a position, so it may go to any group member.
     public sealed class RosterData
     {

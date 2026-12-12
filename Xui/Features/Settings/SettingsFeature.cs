@@ -6,6 +6,7 @@ using Xui.Features.Settings.Client;
 using Xui.Features.Settings.View;
 using Xui.Shared.Commands;
 using Xui.Shared.Game;
+using Xui.Shared.Panel.Client;
 
 namespace Xui.Features.Settings
 {
@@ -62,6 +63,7 @@ namespace Xui.Features.Settings
             var favorites = new FavoriteList(context.Runtime.CreatePrefsStore(), FavoritesName);
             var presenter = new SettingsPresenter(context.Panel.Presenter, index, favorites);
             context.Panel.AddLayout(SettingsData.Layout, kit => new SettingsView(kit, presenter));
+            context.Panel.AddLayout(SharedPlaces.ModSettingsLayout, kit => new ModSettingsView(kit, context.Panel.Presenter, new ModSettingsPresenter(context.Panel.Presenter)));
         }
 
         // The config's set lines for this rotation run before the first frame, so the window closes there.

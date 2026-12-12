@@ -4,7 +4,7 @@ using Xui.Shared.Panel.Protocol;
 namespace Xui.Shared.Panel.Client
 {
     // Turns an entry and the values picked for its options into the text an admin would type after rc.
-    // The same rules as the agreed mockup (D:\Holdfast\Mockups\XUI), so the panel sends what the mockup showed.
+    // The same rules as the agreed mockup, so the panel sends what the mockup showed.
     public static class CommandText
     {
         public const string On = "true";

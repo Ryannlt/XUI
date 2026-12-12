@@ -491,7 +491,10 @@ namespace Xui.Shared.Panel.Pad
         {
             if (selected == null || selected.name != _entryRow || selected.transform.parent.name != _entrySlot) return;
             if (selected.transform.Find(_picked) != null) return;
-            Submit(selected);
+
+            Action landed = selected.GetComponent<PointerRelay>()?.Landed;
+            if (landed != null) landed();
+            else Submit(selected);
         }
     }
 

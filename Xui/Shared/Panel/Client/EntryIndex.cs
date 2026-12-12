@@ -4,7 +4,7 @@ using Xui.Shared.Panel.Protocol;
 namespace Xui.Shared.Panel.Client
 {
     // Names every entry on a page, children included, so picks, folds and typed values survive the page being sent again.
-    // A top-level entry goes by its group and label, which stay while its settings change: the Settings page repeats labels such as "Line distance" in each drill's group.
+    // A top-level entry goes by its group and its id, or its label without one, which stay while its settings change: the Settings page repeats labels such as "Line distance" in each drill's group.
     // A child goes by its place under its parent, since a drill's label changes when it is edited.
     public sealed class EntryIndex
     {
@@ -29,10 +29,12 @@ namespace Xui.Shared.Panel.Client
 
             foreach (PanelGroup group in page.Groups)
             {
-                foreach (PanelEntry entry in group.Entries) index.Add(entry, null, group.Name + Separator + entry.Label);
+                foreach (PanelEntry entry in group.Entries) index.Add(entry, null, group.Name + Separator + NameOf(entry));
             }
             return index;
         }
+
+        public static string NameOf(PanelEntry entry) => entry.Id.Length > 0 ? entry.Id : entry.Label;
 
         public string KeyOf(PanelEntry entry) => _keys.TryGetValue(entry, out string key) ? key : entry.Label;
 

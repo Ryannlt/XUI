@@ -18,7 +18,8 @@ namespace Xui.Shared.Panel.View
         private const double DecimalSpan = 10;
         private const double Tenth = 0.1;
         private const double Whole = 1;
-        private const string WhereIStand = "Where I stand";
+        private const string SetToMyLocation = "Set to My Location";
+        private const string MyLocation = "My location";
         private const string TypeIt = "Type it";
         private const string AxisX = "x";
         private const string AxisZ = "z";
@@ -48,6 +49,8 @@ namespace Xui.Shared.Panel.View
                 case OptionTypes.Arenas: _arenas.Build(ctx); break;
                 case OptionTypes.Point: Point(ctx); break;
                 case OptionTypes.Set when ctx.Option.Stepper: ChoiceStepper(ctx); break;
+                case OptionTypes.Set when ctx.Option.Segments: SegmentChoice(ctx); break;
+                case OptionTypes.Color: ColorOption(ctx); break;
                 case OptionTypes.Set:
                 case OptionTypes.Arena: Choice(ctx); break;
                 case OptionTypes.Player: Players.Option(ctx); break;
@@ -60,7 +63,8 @@ namespace Xui.Shared.Panel.View
         private void Number(OptionContext ctx)
         {
             NumberRange range = RangeOf(ctx.Option);
-            if (ctx.Option.Max == null) _kit.Fields.Number(ctx.Control, NumberBox(ctx, range), Corners.All);
+            if (ctx.Option.Clock) ClockSlider(ctx, range);
+            else if (ctx.Option.Max == null) _kit.Fields.Number(ctx.Control, NumberBox(ctx, range), Corners.All);
             else if (ctx.Option.Typed) SliderWithBox(ctx, range);
             else if (range.IsWhole && range.Max - range.Min <= SmallCountSpan) CountStepper(ctx, range);
             else SliderFor(ctx, range);
@@ -87,6 +91,43 @@ namespace Xui.Shared.Panel.View
             }
             var box = new BoxSpec(_presenter.ValueOf(ctx.Entry, ctx.Option), hint, null);
             _kit.Numbers.Stepper(ctx.Control, new StepperSpec(box, Next, value => _presenter.SetValue(ctx.Entry, ctx.Option, value)));
+        }
+
+        // Segments show which choice is on, so a pick draws the entry again, where a dropdown face updates itself.
+        private void SegmentChoice(OptionContext ctx)
+        {
+            string now = _presenter.ValueOf(ctx.Entry, ctx.Option);
+            List<PanelChoice> shown = ctx.Option.Values.FindAll(c => _presenter.Shows(ctx.Entry, c));
+            void Pick(string value)
+            {
+                _presenter.SetValue(ctx.Entry, ctx.Option, value);
+                _presenter.Refresh();
+            }
+            _kit.Choices.Segments(ctx.Control, shown.ConvertAll(c => new ButtonSpec(c.Label.Length > 0 ? c.Label : c.Value, () => Pick(c.Value), string.Equals(c.Value, now, StringComparison.OrdinalIgnoreCase))));
+        }
+
+        // Was is the color the option started from, so the player sees what Revert gives back; a wall color has no readability fence.
+        private void ColorOption(OptionContext ctx)
+        {
+            Color was = RgbText.TryRead(ctx.Option.SettingValue, out Color start) ? start : Palette.Accent;
+            Color now = RgbText.TryRead(_presenter.ValueOf(ctx.Entry, ctx.Option), out Color typed) ? typed : was;
+            void Changed(Hsv hsv) => _presenter.SetValue(ctx.Entry, ctx.Option, RgbText.Of(ColorMath.FromHsv(hsv)));
+            KitParts.Size(ctx.Control.gameObject, 0f, Pickers.ColorHeight);
+            _kit.Pickers.Color(ctx.Control, new ColorSpec(ColorMath.ToHsv(now), was, (Changed, _ => true)));
+        }
+
+        // The slider and the box both read m:ss; the value sent is seconds, and a typed time draws the slider again at its place.
+        private void ClockSlider(OptionContext ctx, NumberRange range)
+        {
+            double seconds = Parse(_presenter.ValueOf(ctx.Entry, ctx.Option), Parse(ctx.Option.SettingValue, range.Min));
+            void Typed(string text)
+            {
+                if (!ClockText.TryRead(text, out double typed)) return;
+                _presenter.SetValue(ctx.Entry, ctx.Option, range.Text(typed));
+                _presenter.Refresh();
+            }
+            var slider = new SliderSpec(range, (float)seconds, value => ClockText.Of(value), slid => _presenter.SetValue(ctx.Entry, ctx.Option, range.Text(slid)));
+            _kit.Numbers.Boxed(ctx.Control, slider, new BoxSpec(ClockText.Of(seconds), string.Empty, Typed));
         }
 
         private void SliderWithBox(OptionContext ctx, NumberRange range)
@@ -141,30 +182,56 @@ namespace Xui.Shared.Panel.View
         {
             KitParts.Clear(ctx.Control);
             string value = _presenter.ValueOf(ctx.Entry, ctx.Option);
-            bool canStand = ctx.Option.HereValue.Length > 0;
-            if (canStand && value == ctx.Option.HereValue) Standing(ctx);
-            else TypedPoint(ctx, value, canStand);
+            if (ctx.Option.HereValue.Length == 0)
+            {
+                TypedPoint(ctx, ctx.Control, value);
+                return;
+            }
+
+            (Transform where, Transform toggle) = PointLines(ctx.Control);
+            bool standing = value == ctx.Option.HereValue;
+            if (standing) Standing(where);
+            else TypedPoint(ctx, where, value);
+            string next = standing ? string.Empty : ctx.Option.HereValue;
+            _kit.Buttons.Press(toggle, new ButtonSpec(standing ? TypeIt : SetToMyLocation, () => Repoint(ctx, next)));
         }
 
-        private void Standing(OptionContext ctx)
+        // Two boxes and the button overflowed the option column in game (Ryan, 2026-12-11), so the button takes a line under the location.
+        private (Transform Where, Transform Toggle) PointLines(Transform control)
         {
-            GameObject here = _kit.Parts.Node("Here", ctx.Control);
+            float twoLines = Sizes.Control + Sizes.Gap + Sizes.Control;
+            KitParts.Size(control.gameObject, 0f, twoLines);
+            GameObject lines = _kit.Parts.Node("Lines", control);
+            _kit.Parts.Column(lines, Sizes.Gap);
+            KitParts.Grow(lines, twoLines);
+            return (PointLine(lines, "Where"), PointLine(lines, "Toggle"));
+        }
+
+        private Transform PointLine(GameObject lines, string name)
+        {
+            GameObject line = _kit.Parts.Node(name, lines.transform);
+            _kit.Parts.Row(line, Sizes.Gap);
+            KitParts.Grow(line, Sizes.Control);
+            return line.transform;
+        }
+
+        private void Standing(Transform line)
+        {
+            GameObject here = _kit.Parts.Node("Here", line);
             _kit.Parts.Box(here, Palette.AccentFill, Color.clear);
             KitParts.Grow(here, Sizes.Control);
-            KitParts.Inset(_kit.Parts.Text(here.transform, WhereIStand, TextStyle.Body).rectTransform, Sizes.FaceInset);
-            _kit.Buttons.Press(ctx.Control, new ButtonSpec(TypeIt, () => Repoint(ctx, string.Empty)));
+            KitParts.Inset(_kit.Parts.Text(here.transform, MyLocation, TextStyle.Body).rectTransform, Sizes.FaceInset);
         }
 
         // Both boxes are needed: with either left empty the option sends nothing, as an rc without the point would.
-        private void TypedPoint(OptionContext ctx, string value, bool canStand)
+        private void TypedPoint(OptionContext ctx, Transform line, string value)
         {
             string[] parts = value.Trim('(', ')').Split(',');
             bool hasPoint = parts.Length == PointParts;
             TMPro.TMP_InputField xBox = null, zBox = null;
             void Commit(string _) => _presenter.SetValue(ctx.Entry, ctx.Option, xBox.text.Length > 0 && zBox.text.Length > 0 ? $"({xBox.text},{zBox.text})" : string.Empty);
-            xBox = _kit.Fields.Text(ctx.Control, new FieldSpec(hasPoint ? parts[0] : string.Empty, AxisX, AxisWidth), Commit);
-            zBox = _kit.Fields.Text(ctx.Control, new FieldSpec(hasPoint ? parts[1] : string.Empty, AxisZ, AxisWidth), Commit);
-            if (canStand) _kit.Buttons.Press(ctx.Control, new ButtonSpec(WhereIStand, () => Repoint(ctx, ctx.Option.HereValue)));
+            xBox = _kit.Fields.Text(line, new FieldSpec(hasPoint ? parts[0] : string.Empty, AxisX, AxisWidth), Commit);
+            zBox = _kit.Fields.Text(line, new FieldSpec(hasPoint ? parts[1] : string.Empty, AxisZ, AxisWidth), Commit);
         }
 
         private void Repoint(OptionContext ctx, string value)

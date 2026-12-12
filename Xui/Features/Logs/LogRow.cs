@@ -81,6 +81,9 @@ namespace Xui.Features.Logs
 
         public string Marks { get; set; } = string.Empty;
 
+        // The game never hears of it, as a run sent to a mod, so its own log files can't have it.
+        public bool IsOursAlone { get; set; }
+
         public bool Has(char mark) => Marks.IndexOf(mark) >= 0;
     }
 

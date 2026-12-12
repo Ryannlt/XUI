@@ -11,6 +11,9 @@ namespace Xui.Shared.Panel.View
     {
         public Action Entered;
 
+        // Set only on a row the pad should pick without pressing it, such as a parent that a press would open.
+        public Action Landed;
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             try

@@ -9,7 +9,7 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Maps.View
 {
-    // The Maps tab (mockup Mockups\XUI\maps.html): a mode bar of Rotations and All maps with the next rotation on the right, then the list and the picked rotation's or map's side column.
+    // The Maps tab: a mode bar of Rotations and All maps with the next rotation on the right, then the list and the picked rotation's or map's side column.
     // It draws what the presenter holds and sends every click back to it; the list keeps its scroll through a redraw of the same mode.
     public sealed class MapsView : ILayoutView
     {

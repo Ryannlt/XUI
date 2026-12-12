@@ -13,7 +13,7 @@ namespace Xui.Features.Logs
         ToRegiment,
     }
 
-    // The Logs tab's page data (mockup Mockups\XUI\logs.html), built per viewer for the mode and round they look at.
+    // The Logs tab's page data, built per viewer for the mode and round they look at.
     // Rows carry no positions or IPs, so they may go to any group member allowed the log.
     public sealed class LogsData
     {

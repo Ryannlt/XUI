@@ -26,7 +26,7 @@ namespace Xui.Shared.Panel.View.Blocks
         {
             _ctx = new BlockContext(kit, presenter, this) { Entries = entries };
             var text = new TextBlocks();
-            foreach (IBlockBuilder builder in new IBlockBuilder[] { new BarBlock(), new ColumnsBlock(), new EntriesBlock(), new TableBlock(), text.Heading, text.Note, text.Status, text.Facts })
+            foreach (IBlockBuilder builder in new IBlockBuilder[] { new BarBlock(), new ColumnsBlock(), new EntriesBlock(), new TableBlock(), text.Heading, text.Note, text.Status, text.Facts, new FormBlock(), new ApplyBlock(), new SwatchesBlock() })
             {
                 _builders[builder.Type] = builder;
             }
@@ -80,6 +80,14 @@ namespace Xui.Shared.Panel.View.Blocks
         }
 
         public void Redraw() => _presenter.Refresh();
+
+        // A heading after other blocks in a column starts a new group, so it gets the group's room above it.
+        public void GapAbove(Transform parent)
+        {
+            if (parent.childCount == 0) return;
+
+            KitParts.Size(Kit.Parts.Node("Gap", parent), 0f, Sizes.Group - Sizes.Gap);
+        }
 
         // A table id within this page, so two modules' tables of the same id never share a filter or a fold.
         public string Scoped(string id) => $"{Page.Module}|{Page.Tab}|{Page.PageIndex}|{id}";

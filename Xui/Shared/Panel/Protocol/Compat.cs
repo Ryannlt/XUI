@@ -9,7 +9,9 @@ namespace Xui.Shared.Panel.Protocol
     public static class Compat
     {
         public const int Version = 2;
-        public const int Revision = 0;
+        public const int Revision = 2;
+        private const int FormsRevision = 1;
+        private const int PlacesRevision = 2;
         private const char Dot = '.';
 
         public static string Text => Of(Version, Revision);
@@ -38,5 +40,14 @@ namespace Xui.Shared.Panel.Protocol
 
         // A module sends blocks only to an XUI whose Hello says it reads them; anything older gets list pages.
         public static bool ReadsBlocks(string hello) => TryParse(hello, out int major, out _) && major >= Version;
+
+        // Forms, apply, swatches, the color option and segments came in 2.1; an older XUI skips them and would draw a page that can't be used.
+        public static bool ReadsForms(string hello) => IsAtLeast(hello, FormsRevision);
+
+        // Shared placement, entry ids, manifests and posted rights came in 2.2; an older XUI draws a placed page as a tab of its own.
+        public static bool ReadsPlaces(string hello) => IsAtLeast(hello, PlacesRevision);
+
+        private static bool IsAtLeast(string hello, int revision) =>
+            TryParse(hello, out int major, out int minor) && (major > Version || (major == Version && minor >= revision));
     }
 }

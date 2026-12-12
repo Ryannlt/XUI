@@ -9,7 +9,7 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Players.View
 {
-    // The Players tab (mockup Mockups\XUI\players.html): a top bar of modes, search and layout, the chips, then one list, the two sides, the regiments or the unspawned.
+    // The Players tab: a top bar of modes, search and layout, the chips, then one list, the two sides, the regiments or the unspawned.
     // It draws what the presenter holds and sends every click back to it; each list keeps its scroll through a redraw.
     public sealed class RosterView : ILayoutView
     {

@@ -61,6 +61,10 @@ namespace Xui.Features.Panel
         // Each part of a panel run once it is done: player id, the command, whether it ran, and what the player was told.
         public event Action<int, string, bool, string> PartRan;
 
+        // A run meant for a module, which hears it on this channel itself: player id, the module's key, the command.
+        // Its answer goes straight to the player, so nothing here knows whether it ran.
+        public event Action<int, string, string> ModuleRunHeard;
+
         // Another feature's tabs, sent after the ones added before it.
         public void AddPages(IPageSource source) => _sources.Add(source);
 
@@ -82,8 +86,14 @@ namespace Xui.Features.Panel
 
         private void Run(int playerId, byte[] data)
         {
-            if (!PanelWire.TryReadRun(data, out PanelRun run) || run.Module != CorePages.Module) return;
+            if (!PanelWire.TryReadRun(data, out PanelRun run)) return;
 
+            if (run.Module == CorePages.Module) RunOwn(playerId, run);
+            else ModuleRunHeard?.Invoke(playerId, run.Module, run.Command);
+        }
+
+        private void RunOwn(int playerId, PanelRun run)
+        {
             var answers = new List<string>();
             bool ok = true;
             foreach (string part in run.Command.Split(Separator))

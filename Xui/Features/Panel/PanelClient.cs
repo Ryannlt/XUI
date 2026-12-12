@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Holdfast.Modding;
 using Xui.Features.Core;
 using Xui.Shared.Logging;
@@ -17,7 +16,6 @@ namespace Xui.Features.Panel
         private const string QuietUnlock = "rc admin menu";
         private const string Prefix = "Xui";
         private const string CommandFavorites = "Favorites.Commands";
-        private const string CommandsTab = "Commands";
 
         private readonly ModContext _context;
         private readonly IModNetworking _networking;
@@ -25,7 +23,7 @@ namespace Xui.Features.Panel
         private readonly PanelPresenter _presenter;
         private readonly PanelWindow _window;
         private readonly PanelHotkey _hotkey;
-        private readonly HashSet<uint> _modules = new();
+        private readonly ModuleChannels _channels = new();
         private readonly PageParts _parts = new();
 
         public PanelClient(ModContext context)
@@ -34,7 +32,7 @@ namespace Xui.Features.Panel
             _networking = context.Networking;
             _log = context.Log.For("Panel");
             _presenter = new PanelPresenter(this, context.Clock);
-            _presenter.UseFavorites(new FavoriteList(context.Runtime.CreatePrefsStore(), CommandFavorites), CorePages.Module, CommandsTab);
+            _presenter.UseFavorites(new FavoriteList(context.Runtime.CreatePrefsStore(), CommandFavorites), CorePages.Module, SharedPlaces.CommandsTab);
             _window = new PanelWindow(_presenter, this, Prefix);
             _hotkey = new PanelHotkey(context.ClientQueries);
             context.FrameTicked += OnFrame;
@@ -70,8 +68,8 @@ namespace Xui.Features.Panel
 
         public void OnMessage(uint modId, string messageName, byte[] data)
         {
-            if (messageName == PanelWire.Page) ReadPage(PanelWire.Text(data));
-            else if (messageName == PanelWire.PagePart && _parts.TryAdd(modId, data, out string json)) ReadPage(json);
+            if (messageName == PanelWire.Page) ReadPage(modId, PanelWire.Text(data));
+            else if (messageName == PanelWire.PagePart && _parts.TryAdd(modId, data, out string json)) ReadPage(modId, json);
             else if (messageName == PanelWire.Reply && PanelWire.TryReadReply(data, out PanelReply reply)) _presenter.OnReply(reply.Seq, reply.Ok, reply.Text);
         }
 
@@ -82,7 +80,7 @@ namespace Xui.Features.Panel
             foreach (string line in PanelWire.Text(value).Split('\n'))
             {
                 int split = line.IndexOf('=');
-                if (split > 0 && uint.TryParse(line.Substring(split + 1), out uint id) && _modules.Add(id)) Listen(line.Substring(0, split), id);
+                if (split > 0 && uint.TryParse(line.Substring(split + 1), out uint id) && _channels.TryLearn(id, line.Substring(0, split))) Listen(line.Substring(0, split), id);
             }
         }
 
@@ -93,10 +91,22 @@ namespace Xui.Features.Panel
             if (_presenter.IsOpen) SendHello();
         }
 
-        private void ReadPage(string json)
+        private void ReadPage(uint modId, string json)
         {
-            if (PanelCodec.TryRead(json, out PanelPage page)) _presenter.OnPage(page);
-            else _log.Warning("A panel page could not be read and was skipped.");
+            string owner = _channels.OwnerOf(modId);
+            if (!PanelCodec.TryRead(json, out PanelPage page)) _log.Warning($"A panel page from {owner} could not be read and was skipped.");
+            else if (!_channels.MaySend(modId, page)) _log.Warning($"A panel page from {owner} says it is {page.Module}'s and was skipped.");
+            else
+            {
+                if (SharedPlaces.IsPlaced(page)) LearnManifest(modId, page.Module);
+                _presenter.OnPage(page);
+            }
+        }
+
+        private void LearnManifest(uint modId, string module)
+        {
+            if (!_networking.SessionDataStore.TryGetValue(modId, PanelWire.ManifestKey, out byte[] value)) return;
+            if (ModuleManifest.TryRead(PanelWire.Text(value), out ModuleManifest manifest)) _presenter.Book.Learn(module, manifest);
         }
 
         private void OnFrame()

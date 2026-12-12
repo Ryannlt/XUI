@@ -12,6 +12,8 @@ namespace Xui.Shared.Runtime
 
         public ISettingsStore CreatePrefsStore() => new PrefsStore();
 
+        public IRightsPosts CreateRightsPosts() => new SceneRightsPosts();
+
         public IServerFiles ServerFiles => ServerFilesSeam.Current;
     }
 }

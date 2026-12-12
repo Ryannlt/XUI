@@ -55,6 +55,11 @@ namespace Xui.Shared.Panel.Protocol
         public const string Heading = "heading";
         public const string Note = "note";
         public const string Status = "status";
+
+        // 2.1: one entry of the page's groups drawn as option rows with its buttons, no list; the staged Apply and Revert; named swatches, each a press.
+        public const string Form = "form";
+        public const string Apply = "apply";
+        public const string Swatches = "swatches";
     }
 
     // A block's run text with the player's value put in: newlines, ";" and double quotes are taken out first, so one value can never become two commands or close a quoted argument.

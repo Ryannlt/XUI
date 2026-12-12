@@ -65,6 +65,9 @@ namespace Xui.Features.Logs
             return kind != LogKind.Admin || FileOf(GameLog.Admin).Length == 0;
         }
 
+        // What only XUI knows is kept in its day file whatever files the game writes.
+        public bool Writes(LogRow row) => Writes(row.Kind) || (row.IsOursAlone && WriteSwitch(row.Kind));
+
         public bool WriteSwitch(LogKind kind) => _writes.TryGetValue(kind, out bool on) && on;
 
         // A list, not yield: uMod's code scan refuses an iterator method (holdfast-mod-code-security).

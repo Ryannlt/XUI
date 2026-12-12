@@ -11,7 +11,7 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Access.View
 {
-    // The one-screen Groups tab (mockup Mockups\XUI\groups.html): the group bar on top, members left, access pills in the middle, restrictions on the right.
+    // The one-screen Groups tab: the group bar on top, members left, access pills in the middle, restrictions on the right.
     // It draws what the presenter holds and sends every click back to it; each column keeps its scroll through a redraw.
     public sealed class GroupsView : ILayoutView
     {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Xui.Features.Modules;
 using Xui.Shared.Panel;
 using Xui.Shared.Access;
 using Xui.Shared.Panel.Protocol;
@@ -18,10 +19,12 @@ namespace Xui.Features.Core
         private readonly CoreAccess _access;
         private readonly PanelPage _commands;
         private readonly RoundChoices _choices;
+        private readonly ModuleRegistry _modules;
         private readonly Dictionary<string, EntryCover> _covers = new();
 
-        public CorePages(ModContext context, CoreAccess access)
+        public CorePages(ModContext context, CoreAccess access, ModuleRegistry modules)
         {
+            _modules = modules;
             _players = context.Players;
             _gate = context.Access;
             _access = access;
@@ -57,10 +60,20 @@ namespace Xui.Features.Core
                 allowed.Entries.AddRange(group.Entries.FindAll(entry => MayUse(playerId, group.Name, entry)));
                 if (allowed.Entries.Count > 0) page.Groups.Add(allowed);
             }
-            if (page.Groups.Count == 0) return PanelPages.Denied(Module, _commands.Tab, _commands.Icon, _commands.Order);
+            if (page.Groups.Count == 0) return NoCommands();
 
             page.Players = PlayerList(player => _access.MayTarget(playerId, player.PlayerId));
             return page;
+        }
+
+        // A mod may still have a command for this player, and its Player options need names to pick from, so those come along with no side or class.
+        private PanelPage NoCommands()
+        {
+            PanelPage denied = PanelPages.Denied(Module, _commands.Tab, _commands.Icon, _commands.Order);
+            if (_modules.Modules.Count == 0) return denied;
+
+            foreach (IPlayer player in _players.All) denied.Players.Add(new PanelPlayer { Id = player.PlayerId, Name = player.Name, Tag = player.RegimentTag });
+            return denied;
         }
 
         private bool MayUse(int playerId, string category, PanelEntry entry) =>

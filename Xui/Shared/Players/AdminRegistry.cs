@@ -25,6 +25,9 @@ namespace Xui.Shared.Players
         // A player found on the admin list, at their join or once the panel adds them.
         public event Action<int> Listed;
 
+        // A player who gained either admin rank just now.
+        public event Action<int> Proved;
+
         public void OnPlayerJoined(int playerId, bool isServerAdmin)
         {
             if (isServerAdmin) List(playerId, "on the admin list");
@@ -50,7 +53,10 @@ namespace Xui.Shared.Players
 
         private void Grant(HashSet<int> set, int playerId, string why)
         {
-            if (set.Add(playerId)) _log.Debug($"Player {playerId} is an admin: {why}.");
+            if (!set.Add(playerId)) return;
+
+            _log.Debug($"Player {playerId} is an admin: {why}.");
+            Proved?.Invoke(playerId);
         }
 
         // Player ids are reused network slots, so the next player on this id starts out as no admin, even when the one before was never tracked.

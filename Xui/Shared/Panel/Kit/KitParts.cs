@@ -14,7 +14,7 @@ namespace Xui.Shared.Panel.Kit
         Left,
     }
 
-    // What every kit element is built from, drawn to the agreed mockups' CSS (D:\Holdfast\Mockups\XUI): nodes, rounded boxes, text, hover overlays, scrolling and layout.
+    // What every kit element is built from, drawn to the agreed mockups' CSS: nodes, rounded boxes, text, hover overlays, scrolling and layout.
     // Layout groups size rows to their content; nothing is measured by hand.
     // A label is only ever inset sideways: TMP hides a whole line whose box is shorter than the line, which once blanked every button and number box.
     public sealed class KitParts
@@ -396,6 +396,8 @@ namespace Xui.Shared.Panel.Kit
 
         // Runs when the pointer comes onto the node, and when the pad selects a control in it: a row's help, a button's caption.
         public static void OnHover(GameObject node, Action entered) => node.AddComponent<Xui.Shared.Panel.View.PointerRelay>().Entered = entered;
+
+        public static void OnLand(GameObject node, Action landed) => node.AddComponent<Xui.Shared.Panel.View.PointerRelay>().Landed = landed;
 
         // A small rounded chip of a color: an arena's or a faction's.
         // A few colors side by side, each a narrow swatch outlined in Dim so a dark one still shows on a dark face: a theme at a glance.

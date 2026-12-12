@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xui.Shared.Game;
 using Xui.Shared.Panel.Protocol;
 
@@ -39,7 +40,8 @@ namespace Xui.Shared.Panel.Client
         // The Favorites pill's group number, kept apart from the page's own groups.
         public const int FavoritesGroup = -2;
         public const int NoGroup = -1;
-        private const string CommandSeparator = ";";
+        // The option a stored item takes its name from, as MDS's programs do.
+        private const string NameOption = "name";
 
         private readonly IPanelChannel _channel;
         private readonly IClock _clock;
@@ -146,13 +148,24 @@ namespace Xui.Shared.Panel.Client
 
         public bool HasFavorites(PanelPage page) => Favorites != null && page != null && $"{page.Module}|{page.Tab}" == _favoritesTab;
 
-        public bool IsFavorite(PanelEntry entry) => Favorites != null && Favorites.Has(entry.Label);
+        public bool IsFavorite(PanelEntry entry) => Favorites != null && Favorites.Has(PinOf(entry));
 
         public void ToggleFavorite(PanelEntry entry)
         {
-            Favorites?.Toggle(entry.Label);
+            Favorites?.Toggle(PinOf(entry));
             Raise();
         }
+
+        // XUI's own pins go by label, as players have saved them since phase 6; a mod's by its key and id, so two mods never share one.
+        private string PinOf(PanelEntry entry) => Book.PageOf(entry) is { } page ? $"{page.Module}/{EntryIndex.NameOf(entry)}" : entry.Label;
+
+        // The mod whose entry this is, as players know it; empty for an entry of the tab's own.
+        public string ModOf(PanelEntry entry) => Book.PageOf(entry)?.Tab ?? string.Empty;
+
+        // The page whose players and arenas an entry's options pick from.
+        public PanelPage PageOf(PanelEntry entry) => Book.PageOf(entry) ?? CurrentPage();
+
+        private string ModuleOf(PanelEntry entry) => Book.PageOf(entry)?.Module ?? CurrentTab()?.Module;
 
         public PanelEntry PickedEntry() => PickedKey.Length == 0 ? null : Index().Find(PickedKey);
 
@@ -195,6 +208,14 @@ namespace Xui.Shared.Panel.Client
         {
             _groupOf[PageKey()] = OpenGroup() == group ? NoGroup : group;
             PickedKey = string.Empty;
+            Raise();
+        }
+
+        // The pad passing over a parent picks it and leaves it folded (Ryan, 2026-12-11); a press then opens it through Pick.
+        public void Land(PanelEntry entry)
+        {
+            PickedKey = Index().KeyOf(entry);
+            FocusedOption = string.Empty;
             Raise();
         }
 
@@ -268,9 +289,26 @@ namespace Xui.Shared.Panel.Client
             Raise();
         }
 
+        public void ToggleModsOnly()
+        {
+            Finder.ToggleModsOnly();
+            Raise();
+        }
+
+        // The facts under a small mod's command; none for an entry of the tab's own.
+        public List<(string Key, string Value)> FactsOf(PanelEntry entry) =>
+            Book.PageOf(entry) is { } page ? ModFacts.Of(entry, page, Book.ManifestOf(page.Module)) : new List<(string Key, string Value)>();
+
         public bool IsStaged(PanelEntry entry) => _staged.Contains(EntryKey(entry));
 
-        public int StagedCount => _staged.Count;
+        // Each page counts, applies and reverts its own changes; another page's keep waiting there.
+        public int StagedCount => StagedHere().Count;
+
+        private List<string> StagedHere()
+        {
+            string page = $"{PageKey()}|";
+            return _staged.Where(key => key.StartsWith(page, StringComparison.Ordinal)).ToList();
+        }
 
         // A value that shows or hides another option or choice draws the entry again; any other only updates in place.
         public void SetValue(PanelEntry entry, PanelOption option, string value)
@@ -279,9 +317,9 @@ namespace Xui.Shared.Panel.Client
             string shownBefore = _rules.Signature(entry);
             if (!_values.TryGetValue(key, out Dictionary<string, string> values)) _values[key] = values = new Dictionary<string, string>();
             values[option.Name] = value ?? string.Empty;
-            if (CurrentPage() is { Staged: true }) _staged.Add(key);
+            if (CurrentPage() is { Staged: true }) Stage(entry, key);
             FocusedOption = option.Name;
-            if (_rules.Signature(entry) != shownBefore)
+            if (_rules.Signature(entry) != shownBefore || option.Name == NameOption)
             {
                 Raise();
                 return;
@@ -290,7 +328,29 @@ namespace Xui.Shared.Panel.Client
             FocusChanged?.Invoke();
         }
 
+        // A value put back to what the server has is no change to send.
+        private void Stage(PanelEntry entry, string key)
+        {
+            if (entry.Options.Exists(option => !OptionRules.Same(option, Stored(entry, option), option.Value))) _staged.Add(key);
+            else _staged.Remove(key);
+        }
+
         public string CommandOf(PanelEntry entry) => CommandText.Build(entry, ValuesOf(entry));
+
+        // A saved item's row follows the name being typed for it, in Gold until Save, so a rename shows in the list at once (Ryan, 2026-12-11).
+        public string LabelOf(PanelEntry entry) => IsRenamed(entry) ? TypedName(entry) : entry.Label;
+
+        public bool IsRenamed(PanelEntry entry)
+        {
+            string typed = TypedName(entry);
+            return entry.Kind != EntryKinds.Add && typed.Length > 0 && typed != entry.Label;
+        }
+
+        private string TypedName(PanelEntry entry)
+        {
+            PanelOption name = entry.Options.Find(o => o.Name == NameOption);
+            return name == null ? string.Empty : ValueOf(entry, name);
+        }
 
         // A stored item's typed values are dropped once the server takes the change, since the page it sends back holds them.
         // A command whose player nobody has found yet goes nowhere, and the wire says how to find one.
@@ -298,38 +358,40 @@ namespace Xui.Shared.Panel.Client
         {
             PanelOption missing = entry.Options.Find(o => o.Type == OptionTypes.Player && !o.Optional && Shows(entry, o) && ValueOf(entry, o).Length == 0);
             if (missing != null) ShowWire($"Find a player for {missing.Label} first: type part of a name, a tag or an id.", WireState.Refused);
-            else Send(CommandOf(entry), Index().IsStoredItem(entry) ? EntryKey(entry) : string.Empty);
+            else Send(CommandOf(entry), ModuleOf(entry), Index().IsStoredItem(entry) ? new Typed(new[] { EntryKey(entry) }, false) : default);
         }
 
-        public void RunSecondary(PanelEntry entry) => Send(CommandText.WithPrefix(entry.Secondary.Text, CommandOf(entry)));
+        public void RunSecondary(PanelEntry entry) => Send(CommandText.WithPrefix(entry.Secondary.Text, CommandOf(entry)), ModuleOf(entry));
 
-        public void RunAction(PanelAction action) => Send(action.Text);
+        // entry is the one whose button it is; a button of the page itself has none and goes to the tab's own module.
+        public void RunAction(PanelAction action, PanelEntry entry = null) => Send(action.Text, ModuleOf(entry));
 
         // For a view that keeps state of its own, as the Groups tab does: the window draws again.
         public void Refresh() => Raise();
 
-        // Staged settings go as one message holding every changed line, since the server drops bursts over its per-player rate cap.
+        // Staged settings go as few messages as fit, since the server drops bursts over its per-player rate cap.
         public void Apply()
         {
             PanelPage page = CurrentPage();
-            if (page == null || _staged.Count == 0) return;
+            List<string> keys = StagedHere();
+            if (page == null || keys.Count == 0) return;
 
-            var lines = new List<string>();
-            foreach (PanelGroup group in page.Groups)
+            var runs = new StagedRuns();
+            foreach (PanelEntry entry in page.Groups.SelectMany(group => group.Entries))
             {
-                foreach (PanelEntry entry in group.Entries)
-                {
-                    if (_staged.Contains(EntryKey(entry))) lines.Add(CommandOf(entry));
-                }
+                if (_staged.Contains(EntryKey(entry))) runs.Add(ModuleOf(entry), EntryKey(entry), CommandOf(entry));
             }
-            _staged.Clear();
-            Send(string.Join(CommandSeparator, lines));
+            _staged.ExceptWith(keys);
+            foreach (StagedRun run in runs.All) Send(run.Command, run.Module, new Typed(run.Keys, true));
         }
 
         public void Revert()
         {
-            foreach (string key in _staged) _values.Remove(key);
-            _staged.Clear();
+            foreach (string key in StagedHere())
+            {
+                _values.Remove(key);
+                _staged.Remove(key);
+            }
             Raise();
         }
 
@@ -356,7 +418,8 @@ namespace Xui.Shared.Panel.Client
             if (!_pending.TryGetValue(seq, out Pending pending)) return;
 
             _pending.Remove(seq);
-            if (ok && pending.ClearKey.Length > 0) _values.Remove(pending.ClearKey);
+            if (ok) Drop(pending.Typed);
+            else Restage(pending.Typed);
             ShowWire(text, ok ? WireState.Ok : WireState.Refused);
         }
 
@@ -367,6 +430,7 @@ namespace Xui.Shared.Panel.Client
             {
                 if (now - pending.Value.SentAt < ReplyTimeoutSeconds) continue;
                 _pending.Remove(pending.Key);
+                Restage(pending.Value.Typed);
                 ShowWire($"No answer from {pending.Value.Module}.", WireState.Refused);
             }
             if (_armedKey.Length > 0 && now > _armedUntil) Disarm();
@@ -394,18 +458,33 @@ namespace Xui.Shared.Panel.Client
             ConfirmEnded?.Invoke();
         }
 
-        private void Send(string command, string clearKey = "")
+        // What was typed again while the answer was on its way is newer than what the server took, so it stays.
+        private void Drop(Typed typed)
         {
-            PanelTab tab = CurrentTab();
-            if (tab == null || command.Length == 0) return;
+            foreach (string key in typed.Keys)
+            {
+                if (!_staged.Contains(key)) _values.Remove(key);
+            }
+        }
+
+        // Changes the server didn't take wait again, so Apply can send them once more.
+        private void Restage(Typed typed)
+        {
+            if (typed.IsStaged) _staged.UnionWith(typed.Keys);
+        }
+
+        private void Send(string command, string module, Typed typed = default)
+        {
+            if (module == null || command.Length == 0) return;
 
             int seq = _nextSeq++;
-            if (!_channel.SendRun(tab.Module, seq, command))
+            if (!_channel.SendRun(module, seq, command))
             {
+                Restage(typed);
                 ShowWire("Not sent: the command is too long or the server can't be reached.", WireState.Refused);
                 return;
             }
-            _pending[seq] = new Pending(tab.Module, _clock.RealSeconds, clearKey);
+            _pending[seq] = new Pending(module, _clock.RealSeconds, typed);
             ShowWire($"rc {command}", WireState.Sent);
         }
 
@@ -443,18 +522,33 @@ namespace Xui.Shared.Panel.Client
 
         private void Raise() => Changed?.Invoke();
 
+        // The entries whose typed values a command carries, dropped once the server takes it.
+        private readonly struct Typed
+        {
+            private readonly IReadOnlyList<string> _keys;
+
+            public Typed(IReadOnlyList<string> keys, bool isStaged)
+            {
+                _keys = keys;
+                IsStaged = isStaged;
+            }
+
+            public IReadOnlyList<string> Keys => _keys ?? Array.Empty<string>();
+            public bool IsStaged { get; }
+        }
+
         private readonly struct Pending
         {
-            public Pending(string module, float sentAt, string clearKey)
+            public Pending(string module, float sentAt, Typed typed)
             {
                 Module = module;
                 SentAt = sentAt;
-                ClearKey = clearKey;
+                Typed = typed;
             }
 
             public string Module { get; }
             public float SentAt { get; }
-            public string ClearKey { get; }
+            public Typed Typed { get; }
         }
     }
 }

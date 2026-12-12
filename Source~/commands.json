@@ -87,7 +87,9 @@
   "combat explode": "The game refuses it for anyone not logged in with rc; XUI's own strike, explode and hit replace it.",
   "combat damageplayer": "The game refuses it for anyone not logged in with rc; XUI's own strike, explode and hit replace it.",
   "vehiclesDespawn": "Needs a horse id nobody can see in game.",
-  "vehiclesManager listVehicles": "Only lists ids for Remove horses, which XUI dropped."
+  "vehiclesManager listVehicles": "Only lists ids for Remove horses, which XUI dropped.",
+  "serverAdmin quietBroadcastMessage": "Only other mods hear it; players see nothing. Broadcast and Private message reach them.",
+  "serverAdmin quietPrivateMessage": "Only other mods hear it; players see nothing. Broadcast and Private message reach them."
  },
  "labels": {
   "ChampsdAmbre": "Champs d'Ambre",
@@ -4742,28 +4744,6 @@
   {
    "category": "Chat",
    "covers": [
-    "serverAdmin quietBroadcastMessage"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Quiet broadcast",
-   "meta": "serverAdmin",
-   "help": "Sends a message to every player without the admin name on it.",
-   "template": "serverAdmin quietBroadcastMessage {message}",
-   "run": "Send",
-   "options": [
-    {
-     "name": "message",
-     "label": "Message",
-     "description": "What every player sees.",
-     "type": "text",
-     "placeholder": "Message to everyone"
-    }
-   ]
-  },
-  {
-   "category": "Chat",
-   "covers": [
     "serverAdmin say"
    ],
    "delegable": true,
@@ -4794,34 +4774,6 @@
    "meta": "serverAdmin",
    "help": "Sends a message only one player sees.",
    "template": "serverAdmin privateMessage {player} {message}",
-   "run": "Send",
-   "options": [
-    {
-     "name": "player",
-     "label": "Player",
-     "description": "Who gets the message.",
-     "type": "player"
-    },
-    {
-     "name": "message",
-     "label": "Message",
-     "description": "What they see.",
-     "type": "text",
-     "placeholder": "Message"
-    }
-   ]
-  },
-  {
-   "category": "Chat",
-   "covers": [
-    "serverAdmin quietPrivateMessage"
-   ],
-   "delegable": true,
-   "safeOutput": true,
-   "label": "Quiet private message",
-   "meta": "serverAdmin",
-   "help": "Sends a message only one player sees, without the admin name on it. Bots can't receive one.",
-   "template": "serverAdmin quietPrivateMessage {player} {message}",
    "run": "Send",
    "options": [
     {

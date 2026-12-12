@@ -4,7 +4,7 @@ using Xui.Shared.Panel.Client;
 namespace Xui.Shared.Panel.Kit
 {
     // The one surface every tab view and the block renderer draw through, so each element is built one way everywhere.
-    // A new element is a method on its family and a spec; a new family is a class and a property here (memory xui-ui-kit).
+    // A new element is a method on its family and a spec; a new family is a class and a property here.
     // Views arrange with the Parts primitives (nodes, rows, columns, plain text) and take every control from a family.
     public sealed class UiKit : IDisposable
     {

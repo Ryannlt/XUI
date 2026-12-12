@@ -25,6 +25,10 @@ namespace Xui.Shared.Panel.View
         private readonly PanelPresenter _presenter;
         private bool _finding;
         private bool _pins;
+        private bool _modsOnly;
+
+        // Pins from every pill stand together there, so a mod's says whose it is.
+        private bool _inFavorites;
         private PanelPlayer _target;
 
         public EntryList(UiKit kit, PanelPresenter presenter)
@@ -41,17 +45,31 @@ namespace Xui.Shared.Panel.View
             _finding = CommandFinder.Serves(page);
             _target = _finding ? _presenter.Target() : null;
             _pins = _presenter.HasFavorites(page);
-            if (_finding) FilterChip(list);
-            if (_finding && !page.Groups.Exists(g => g.Entries.Exists(_presenter.Finder.Lists))) NoMatch(list);
+            _modsOnly = _finding && _presenter.Finder.ModsOnly && page.Groups.Exists(_presenter.Book.IsMod);
+            if (_finding) FilterChips(list, page);
+            if (_finding && !page.Groups.Exists(Lists)) NoMatch(list);
             else if (page.Groups.Count == 1) Entries(list, page.Groups[0]);
             else Groups(list, page);
         }
 
         private void Groups(Transform list, PanelPage page)
         {
-            if (_pins) Favorites(list, page);
-            for (int g = 0; g < page.Groups.Count; g++) Group(list, page.Groups[g], g);
+            if (_pins && !_modsOnly) Favorites(list, page);
+            bool hasDivider = false;
+            for (int g = 0; g < page.Groups.Count; g++)
+            {
+                if (!Lists(page.Groups[g])) continue;
+
+                if (!hasDivider && _presenter.Book.IsMod(page.Groups[g]))
+                {
+                    _kit.Lists.Divider(list, SharedPlaces.ModsSection);
+                    hasDivider = true;
+                }
+                Group(list, page.Groups[g], g);
+            }
         }
+
+        private bool Lists(PanelGroup group) => group.Entries.Exists(Lists) && (!_modsOnly || _presenter.Book.IsMod(group));
 
         // The pinned commands from every group, in a pill of their own at the top (Ryan, 2026-12-03).
         private void Favorites(Transform list, PanelPage page)
@@ -64,8 +82,10 @@ namespace Xui.Shared.Panel.View
             bool open = _presenter.OpenGroup() == PanelPresenter.FavoritesGroup || searching;
             PillRow(list, (FavoritesName, PanelPresenter.FavoritesGroup), open);
             if (!open) return;
+            _inFavorites = true;
             if (pinned.Entries.Count == 0) Note(list, "Pin a command with the star after its name to keep it here. Your pins stay on this computer.");
             else Entries(list, pinned);
+            _inFavorites = false;
             _kit.Lists.GroupEnd(list);
         }
 
@@ -76,17 +96,19 @@ namespace Xui.Shared.Panel.View
             _kit.Frames.Note(note.transform, text, TextStyle.SmallDim);
         }
 
-        // Off by default, so every command stays listed, Bot control included (Ryan, 2026-11-29).
-        private void FilterChip(Transform list)
+        // Both off by default, so every command stays listed, Bot control included (Ryan, 2026-11-29); Mods is there only when a mod has commands.
+        private void FilterChips(Transform list, PanelPage page)
         {
             GameObject row = _w.Node("Filter", list);
             _w.Row(row, 0f, new RectOffset((int)Sizes.PillInset, (int)Sizes.PillInset, 0, (int)Sizes.Gap)).childAlignment = TextAnchor.MiddleLeft;
-            _kit.Choices.Chip(row.transform, new ButtonSpec(OnlyPlayers, _presenter.TogglePlayerCommandsOnly, _presenter.Finder.PlayerCommandsOnly));
+            var chips = new List<ButtonSpec> { new(OnlyPlayers, _presenter.TogglePlayerCommandsOnly, _presenter.Finder.PlayerCommandsOnly) };
+            if (page.Groups.Exists(_presenter.Book.IsMod)) chips.Add(new ButtonSpec(SharedPlaces.ModsSection, _presenter.ToggleModsOnly, _modsOnly));
+            _kit.Choices.Chips(row.transform, chips, Sizes.ListColumn - Sizes.PillInset - Sizes.PillInset);
         }
 
         private void NoMatch(Transform list)
         {
-            _kit.Frames.Empty(list, "No command matches. Clear the search, or turn off Player commands only.");
+            _kit.Frames.Empty(list, "No command matches. Clear the search, or turn off the chips above.");
         }
 
         private bool Lists(PanelEntry entry) => !_finding || _presenter.Finder.Lists(entry);
@@ -95,8 +117,6 @@ namespace Xui.Shared.Panel.View
         // While a command search is on, every group with a match is open.
         private void Group(Transform list, PanelGroup group, int index)
         {
-            if (!group.Entries.Exists(Lists)) return;
-
             bool open = _presenter.OpenGroup() == index || (_finding && _presenter.Finder.Search.Length > 0);
             PillRow(list, (group.Name, index), open);
             if (!open) return;
@@ -138,13 +158,15 @@ namespace Xui.Shared.Panel.View
         private void Row(Transform list, PanelEntry entry, int depth)
         {
             GameObject row = _kit.Lists.EntryRow(list, _presenter.IsPicked(entry), () => _presenter.Pick(entry));
+            if (entry.Children.Count > 0) KitParts.OnLand(row, () => _presenter.Land(entry));
             float mark = MarkWidth(entry);
             float indent = EntryIndent + (depth + entry.Indent) * ChildIndent - (depth == 0 && mark > 0f ? mark + Sizes.Gap : 0f) - Sizes.RowInset;
             _w.Row(row, Sizes.Gap, new RectOffset((int)Mathf.Max(Sizes.Gap, indent), (int)Sizes.Pad, 0, 0));
             if (depth == 0 && entry.Kind == EntryKinds.Add) _w.Edge(row.transform, Palette.Line, Side.Bottom);
             Mark(row.transform, entry, mark);
-            KitParts.Grow(_w.Text(row.transform, entry.Label, LabelStyle(entry, depth)).gameObject, Sizes.Row);
+            KitParts.Grow(_w.Text(row.transform, _presenter.LabelOf(entry), LabelStyle(entry, depth)).gameObject, Sizes.Row);
             if (_target != null && entry.Options.Exists(CommandFinder.Fills)) _w.Text(row.transform, _target.Name, TextStyle.SmallDim);
+            else if (_inFavorites && _presenter.ModOf(entry).Length > 0) _w.Text(row.transform, _presenter.ModOf(entry), TextStyle.SmallDim);
             if (_pins && depth == 0) _kit.Choices.Pin(row.transform, _presenter.IsFavorite(entry), () => _presenter.ToggleFavorite(entry));
         }
 
@@ -174,7 +196,7 @@ namespace Xui.Shared.Panel.View
         {
             TextStyle style = depth > 0 ? TextStyle.Small : TextStyle.Body;
             if (entry.Kind == EntryKinds.Add) style = style.Colored(Palette.Dim);
-            if (_presenter.IsStaged(entry)) style = style.Colored(Palette.Gold);
+            if (_presenter.IsStaged(entry) || _presenter.IsRenamed(entry)) style = style.Colored(Palette.Gold);
             return entry.Children.Count > 0 && depth == 0 ? style.Strong() : style;
         }
     }

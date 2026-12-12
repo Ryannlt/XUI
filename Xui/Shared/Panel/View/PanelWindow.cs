@@ -97,7 +97,7 @@ namespace Xui.Shared.Panel.View
         }
 
         // Every frame while open: the game resets the cursor whenever its own state changes, and Escape closes a dropdown only.
-        // The player stands still while the panel is up: the game has no state with a free cursor and live movement (Walk mode was dropped 2026-11-18; the ask for one is drafted in Tools\reports\hbox-discord-bug-reports.md).
+        // The player stands still while the panel is up: the game has no state with a free cursor and live movement.
         public void Step()
         {
             if (Font.TryFind() && _root != null) Redraw();
@@ -193,32 +193,38 @@ namespace Xui.Shared.Panel.View
             _focus.Release();
         }
 
+        // Ten tabs with their letters overran the window and every name ended in an ellipsis (preview, 2026-12-11), so the letters go first.
         private void DrawTabs()
         {
             PanelTab current = _presenter.CurrentTab();
-            foreach (PanelTab tab in _presenter.Book.Visible()) Tab(tab, tab == current);
+            var icons = new List<GameObject>();
+            float width = 0f;
+            foreach (PanelTab tab in _presenter.Book.Visible()) width += Tab(tab, tab == current, icons);
+            if (width > Sizes.Window.x) icons.ForEach(icon => icon.SetActive(false));
         }
 
         // The mockup's pop-out tabs: Rail with a Line border, the current one taller, Window-colored and Dim-bordered, joined to the body.
         // Each runs a corner's height below the bar, where the bar's mask cuts it off, so only its top corners are rounded.
-        private void Tab(PanelTab tab, bool current)
+        private float Tab(PanelTab tab, bool current, List<GameObject> icons)
         {
             GameObject node = _w.Node("Tab", _tabs);
             KitParts.Size(node, 0f, (current ? Sizes.TabBar : Sizes.Tab) + Sizes.Corner);
             _w.Box(node, current ? Palette.Window : Palette.Rail, current ? Palette.Dim : Palette.Line);
             _w.Hoverable(node, () => _presenter.SelectTab(tab));
             _w.Row(node, Sizes.Gap + Sizes.Gap, new RectOffset(TabPadding, TabPadding, 0, (int)Sizes.Corner)).childForceExpandHeight = true;
-            TabIcon(node.transform, tab.Icon);
-            _w.Text(node.transform, tab.Name, current ? TextStyle.Small : TextStyle.SmallDim);
+            icons.Add(TabIcon(node.transform, tab.Icon));
+            TextMeshProUGUI label = _w.Text(node.transform, tab.Name, current ? TextStyle.Small : TextStyle.SmallDim);
+            return TabPadding + TabPadding + Sizes.Icon + Sizes.Gap + Sizes.Gap + KitParts.WidthOf(label, tab.Name);
         }
 
         // The tab's row stretches its children to full height so every label sits on one line; the icon keeps its square in a slot of its own.
-        private void TabIcon(Transform tab, string letter)
+        private GameObject TabIcon(Transform tab, string letter)
         {
             GameObject slot = _w.Node("IconSlot", tab);
             KitParts.Size(slot, Sizes.Icon, 0f);
             GameObject icon = _w.Icon(slot.transform, new IconSpec(null, letter));
             KitParts.Centered((RectTransform)icon.transform, new Vector2(Sizes.Icon, Sizes.Icon));
+            return slot;
         }
 
         private void DrawBody()
@@ -231,23 +237,25 @@ namespace Xui.Shared.Panel.View
 
         private void Loaded(PanelTab tab)
         {
-            if (tab.HasPageSections) PageSections(tab);
+            Transform bar = tab.HasPageSections ? PageSections(tab) : null;
             PanelPage page = tab.PageAt(_presenter.PageIndex(tab));
             if (Compat.IsNewer(page.Version))
             {
                 Note(Compat.NewerNote(page.Version));
                 return;
             }
-            if (!_layouts.ContainsKey(page.Layout)) _finder.Bar(_body, page);
+            _layouts.TryGetValue(page.Layout, out ILayoutView layout);
+            if (layout == null) _finder.Bar(_body, page);
+            else if (layout is IBarView barred) barred.BuildBar(bar != null ? bar : _kit.Frames.Bar(_body, KitNames.ModeBar), page);
             GameObject columns = _w.Node("Columns", _body);
             _w.Row(columns, 0f).childForceExpandHeight = true;
             KitParts.Size(columns, 0f, 0f).flexibleHeight = 1f;
-            if (_layouts.TryGetValue(page.Layout, out ILayoutView layout)) layout.Build(columns.transform, page);
+            if (layout != null) layout.Build(columns.transform, page);
             else _page.Build(columns.transform, page);
         }
 
         // A module's pages are the tab's sections, in the same mode bar as Logs' modes, so L2 and R2 step them like any tab's.
-        private void PageSections(PanelTab tab)
+        private Transform PageSections(PanelTab tab)
         {
             var specs = new List<ButtonSpec>();
             int current = _presenter.PageIndex(tab);
@@ -256,7 +264,9 @@ namespace Xui.Shared.Panel.View
                 int index = i;
                 specs.Add(new ButtonSpec(tab.Pages[i].Page, () => _presenter.SelectPage(index), i == current));
             }
-            _kit.Choices.Sections(_kit.Frames.Bar(_body, KitNames.ModeBar), specs);
+            Transform bar = _kit.Frames.Bar(_body, KitNames.ModeBar);
+            _kit.Choices.Sections(bar, specs);
+            return bar;
         }
 
         // A panel with nothing usable shows one view explaining how to get access (holdfast-ui-design).

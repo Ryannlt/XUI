@@ -4,7 +4,7 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Settings
 {
-    // The Settings tab's page data (mockup Mockups\XUI\settings.html), built per viewer.
+    // The Settings tab's page data, built per viewer.
     // Labels, ranges and help are in the catalog both sides compile, so only this map's values travel.
     public sealed class SettingsData
     {

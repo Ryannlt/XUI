@@ -5,6 +5,7 @@ using Xui.Features.Modules;
 using Xui.Features.Settings;
 using Xui.Shared.Access;
 using Xui.Shared.Groups;
+using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Access
 {
@@ -50,7 +51,7 @@ namespace Xui.Features.Access
             var categories = new List<GrantCategory>();
             foreach (string name in _categories) categories.Add(CoreCategory(name));
             categories.Add(_settings);
-            foreach (string module in _modules.Modules.Keys) categories.Add(ModuleCategory(module));
+            foreach (string module in _modules.Modules.Keys) categories.Add(ModuleCategory(module, categories));
             return categories;
         }
 
@@ -79,22 +80,41 @@ namespace Xui.Features.Access
             }
         }
 
-        private GrantCategory ModuleCategory(string module)
+        // A pill opens by its name, so a module titled like another pill has its key added.
+        private GrantCategory ModuleCategory(string module, List<GrantCategory> before)
         {
-            var category = new GrantCategory { Name = module.ToUpperInvariant(), Key = module };
-            foreach (string command in _modules.CommandsOf(module)) category.Commands.Add(new GrantCommand { Label = command, Access = $"{module}.{command}" });
+            string title = _modules.TitleOf(module);
+            bool isTaken = before.Exists(category => string.Equals(category.Name, title, StringComparison.OrdinalIgnoreCase));
+            var category = new GrantCategory { Name = isTaken ? $"{title} ({module})" : title, Key = module };
+            category.Commands.AddRange(ModuleCommands(module));
             return category;
+        }
+
+        // A manifest says which commands a group may have; a module without one lists names only.
+        private List<GrantCommand> ModuleCommands(string module)
+        {
+            ModuleManifest manifest = _modules.ManifestOf(module);
+            if (manifest == null) return _modules.CommandsOf(module).ConvertAll(name => new GrantCommand { Label = name, Access = $"{module}.{name}" });
+
+            return manifest.Commands.FindAll(command => command.Access == ModuleAccess.Granted)
+                .ConvertAll(command => new GrantCommand { Label = command.Label.Length > 0 ? command.Label : command.Name, Access = $"{module}.{command.Name}" });
         }
 
         private bool IsCategory(string rest) =>
             rest.StartsWith(CategoryMark, StringComparison.Ordinal) && _categories.Exists(c => string.Equals(c, rest.Substring(1), StringComparison.OrdinalIgnoreCase));
 
-        private static bool IsModuleGrant(string access, out string error)
+        private bool IsModuleGrant(string access, out string error)
         {
             int dot = access.IndexOf('.');
             bool valid = dot > 0 && dot < access.Length - 1;
             error = valid ? string.Empty : "A grant reads core.<command>, core.@<category>, <module>.<command>, <module>.* or *.";
-            return valid;
+            if (!valid) return false;
+
+            ManifestCommand command = _modules.ManifestOf(access.Substring(0, dot))?.Find(access.Substring(dot + 1));
+            if (command == null || command.Access == ModuleAccess.Granted) return true;
+
+            error = command.Access == ModuleAccess.Everyone ? $"Everyone may already use {access}." : $"{access} stays with admins. The mod doesn't let a group have it.";
+            return false;
         }
     }
 }

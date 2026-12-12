@@ -1,5 +1,7 @@
 using System;
 using Xui.Features.Core;
+using Xui.Features.Modules;
+using Xui.Shared.Access;
 using Xui.Shared.Game;
 using Xui.Shared.Players;
 using Xui.Shared.Rounds;
@@ -33,6 +35,7 @@ namespace Xui.Features.Logs
             context.Feed.RcLoggedIn += OnLogin;
             context.Feed.RoundEnded += OnRoundEnded;
             context.Panel.PartRan += OnPanelPart;
+            context.Panel.ModuleRunHeard += OnModuleRun;
             context.Panel.Runner.Running += OnPanelRunning;
             context.AdminActed += OnAdminAction;
             context.Players.PlayerJoined += OnJoined;
@@ -47,6 +50,7 @@ namespace Xui.Features.Logs
             _context.Feed.RcLoggedIn -= OnLogin;
             _context.Feed.RoundEnded -= OnRoundEnded;
             _context.Panel.PartRan -= OnPanelPart;
+            _context.Panel.ModuleRunHeard -= OnModuleRun;
             _context.Panel.Runner.Running -= OnPanelRunning;
             _context.AdminActed -= OnAdminAction;
             _context.Players.PlayerJoined -= OnJoined;
@@ -77,6 +81,19 @@ namespace Xui.Features.Logs
 
             string kind = ran ? AdminKinds.Command : AdminKinds.Refused;
             _sink.Add(AdminRow(playerId, shown, AdminKinds.Join(kind, ran ? ShownReply(_context.CommandRules.For(command), shown, reply) : reply)));
+        }
+
+        // Only a player with a rank: what everyone may press, such as a look of their own, would bury real admin use.
+        // The module answers the player itself, so the row says the command was sent and never that it ran.
+        private void OnModuleRun(int playerId, string module, string command)
+        {
+            ModuleRegistry modules = _context.Panel.Modules;
+            string shown = AdminText.Shown(command);
+            if (shown == null || AccessBook.IsUser(_context.Access.GroupOf(playerId)) || !modules.Modules.ContainsKey(module) || modules.IsForEveryone(module, command)) return;
+
+            LogRow row = AdminRow(playerId, shown, AdminKinds.Join(AdminKinds.Command, $"Sent to {modules.TitleOf(module)}."));
+            row.IsOursAlone = true;
+            _sink.Add(row);
         }
 
         // A panel run the game also reports as an rc command is logged once.
