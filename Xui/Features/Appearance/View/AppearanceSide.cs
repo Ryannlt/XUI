@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Features.Appearance.Client;
+using Xui.Shared;
 using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Appearance.View
@@ -45,6 +46,7 @@ namespace Xui.Features.Appearance.View
             KitParts.Size(_w.Node("Gap", column), 0f, Sizes.Group);
             Button reset = _kit.Buttons.Press(_kit.Frames.ButtonRow(column), new ButtonSpec("Reset to defaults", _presenter.Reset));
             KitParts.OnHover(reset.gameObject, () => _presenter.SetFocus(AppearanceView.ResetRow));
+            _kit.Frames.Note(column, $"XUI {XuiVersion.Text}", TextStyle.SmallDim);
         }
 
         public void RefreshHelp()

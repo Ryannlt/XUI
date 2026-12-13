@@ -57,6 +57,7 @@ Every message goes on its sender's own channel.
 ## Versions
 
 `Compat.cs` in the drop-in folder holds these rules.
+- **It is the protocol's version.** XUI has a release number of its own, and the two don't move together.
 - **The version is `major.minor`.** Every page writes `"v"` (the major) and `"rev"` (the minor). A page with no `"v"` is
   version 1.
 - **The minor goes up** for a key or block an older XUI can skip and still draw everything else. Each new key's row

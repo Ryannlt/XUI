@@ -2,6 +2,8 @@
 
 *An admin panel for **Holdfast: Nations At War**. Run commands, change settings and look after your players from one window in game.*
 
+XUI is in pre-release. Expect bugs, and expect things to change before 1.0.
+
 Press **F5** to open it. On a gamepad, hold d-pad down for half a second.
 
 Everyone on the server can open the panel. What they see in it depends on their rank. A regular player gets the player list and the options for how their own panel looks.
@@ -20,7 +22,7 @@ Everyone on the server can open the panel. What they see in it depends on their 
 
 ## Setting up
 
-1. Put XUI on your server and start the server once.
+1. Download `XUI.hfmod` from the [releases page](https://github.com/Ryannlt/XUI/releases), put it on your server and start the server once.
 2. Add your Steam id to the server's admins file.
 3. Join, and tell XUI where that file is with `rc admin superadmin file <path>`. You only do this once.
 4. Open the Groups tab and add your staff.

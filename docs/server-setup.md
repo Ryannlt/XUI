@@ -1,6 +1,8 @@
 # Setting up a server
 
-XUI isn't on a mod page yet. Until it is, you load the `XUI.hfmod` file straight from disk. This takes a few lines in your server config, and every player needs the same file.
+XUI is in pre-release and isn't on a mod page yet. Download `XUI.hfmod` from the [releases page](https://github.com/Ryannlt/XUI/releases) and load it straight from disk. This takes a few lines in your server config, and every player needs the same file.
+
+Settings, Appearance shows which version you have. On the server, `rc xui` answers with it.
 
 ## 1. Add XUI to the server config
 

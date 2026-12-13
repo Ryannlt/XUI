@@ -245,7 +245,7 @@ namespace XUIExample.Shared.Panel.Join
 
         private List<PanelPage> TooOld(string hello) => new()
         {
-            InTab(new PanelPage { Page = _info.Title, Empty = $"{_info.Title} needs XUI {Compat.Text} or newer. This server has {hello}." }),
+            InTab(new PanelPage { Page = _info.Title, Empty = $"{_info.Title} needs a newer XUI. It uses protocol {Compat.Text} and this server has {hello}." }),
         };
 
         private sealed class Viewer

@@ -270,7 +270,7 @@ needs both mods, each with its own `mods_installed` line at the top and a `load_
 | A press does nothing and XUI says `No answer` | `OnServerModMessage` isn't forwarded |
 | A typed `rc example ...` does nothing | `OnRCCommand` isn't forwarded |
 | A config line is ignored | `PassConfigVariables` isn't forwarded, or the log has a line that says why |
-| `needs XUI 1.0 or newer` in the tab | The server's XUI is too old |
+| `needs a newer XUI` in the tab | The server's XUI is too old |
 
 Then tell the modder what to try in game:
 

@@ -1,3 +1,4 @@
+using Xui.Shared;
 using Xui.Shared.Commands;
 using Xui.Shared.Game;
 using Xui.Shared.Players;
@@ -29,7 +30,7 @@ namespace Xui.Features.Status
         public bool Execute(int playerId, string[] parameters)
         {
             RoundInfo round = _round.Current;
-            _replies.Send(playerId, $"XUI: round {round.RoundId} on {round.MapName}, {_players.All.Count} players tracked.");
+            _replies.Send(playerId, $"XUI {XuiVersion.Text}: round {round.RoundId} on {round.MapName}, {_players.All.Count} players tracked.");
             return true;
         }
     }

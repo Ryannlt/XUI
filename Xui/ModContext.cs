@@ -13,6 +13,7 @@ using Xui.Features.Panel;
 using Xui.Features.Players;
 using Xui.Features.Settings;
 using Xui.Features.Status;
+using Xui.Shared;
 using Xui.Shared.Access;
 using Xui.Shared.Commands;
 using Xui.Shared.Config;
@@ -182,7 +183,7 @@ namespace Xui
         private void LogSide(GameSide side)
         {
             if (side == GameSide.Unknown) Log.Error("The game did not say which side this is, so XUI stays client side.");
-            else Log.Info(IsServer ? "Running on the server." : "Running on a client.");
+            else Log.Info($"XUI {XuiVersion.Text} is running on {(IsServer ? "the server" : "a client")}.");
         }
     }
 }
