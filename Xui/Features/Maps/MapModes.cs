@@ -17,7 +17,7 @@ namespace Xui.Features.Maps
     }
 
     // mapRotation and game refuse a mode the map doesn't support, but swap a refused faction pair for British vs French with no error, so the tab checks factions before it sends.
-    // Allied and Central are the Frontlines factions, allowed only on a frontlines_mode server and then the only ones (GameplayModeInfoRepository.AllowedFactionInGameMode).
+    // Allied and Central are the Frontlines factions, allowed only on a frontlines_mode server and then the only ones.
     public static partial class MapModes
     {
         private static readonly string[] FrontlinesFactions = { "Allied", "Central" };

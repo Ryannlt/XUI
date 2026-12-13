@@ -80,7 +80,6 @@ namespace Xui.Features.Access
             return done ? WordReply.Done($"{Named(name, backendId)} is in no group now.") : WordReply.Refused(problem);
         }
 
-        // A player on the server now gives the cfg their current name.
         private string NameOf(string backendId)
         {
             foreach (IPlayer player in _players.All)

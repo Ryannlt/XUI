@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Xui.Features.Access;
 using Xui.Shared.Logging;
 using Xui.Shared.Storage;
 
 namespace Xui.Features.Bans
 {
-    // bans.cfg and record.cfg in the XUI folder, read once and rewritten after every change; bans.cfg keeps a .bak of its last text.
-    public sealed class BanStore
+    public sealed class BanStore : IFirstRun
     {
         private const string Backup = ".bak";
 
@@ -20,13 +20,15 @@ namespace Xui.Features.Bans
             _log = log;
         }
 
-        // After a load or any saved change, so pages and enforcement follow.
         public event Action Changed;
 
         public bool IsLoaded { get; private set; }
 
         // There was no bans.cfg yet: the first run with bans.
         public bool WasFresh { get; private set; }
+
+        // Why nothing may be saved, empty when it may.
+        public string Problem { get; private set; } = string.Empty;
 
         public BanBook Book { get; private set; } = new();
 
@@ -50,6 +52,15 @@ namespace Xui.Features.Bans
             if (!_store.Write(RecordLog.FileName, Record.Write())) _log.Warning($"Could not save {RecordLog.FileName}.");
         }
 
+        // Logged as well, since nobody may look at the tab; empty when the file is fine.
+        private string ProblemWith(string file)
+        {
+            if (!_store.IsUnreadable(file)) return string.Empty;
+
+            _log.Warning(UnreadableCfg.Refusal(file));
+            return UnreadableCfg.Refusal(file);
+        }
+
         private void OnRead(string bans, string record, DateTime now)
         {
             var problems = new List<string>();
@@ -57,11 +68,13 @@ namespace Xui.Features.Bans
             foreach (string problem in problems) _log.Warning(problem);
             Record = RecordLog.Read(record);
             _lastBans = bans;
-            WasFresh = bans == null;
+            Problem = ProblemWith(BanText.FileName);
+            ProblemWith(RecordLog.FileName);
+            WasFresh = bans == null && Problem.Length == 0;
             IsLoaded = true;
             _log.Info($"Bans loaded: {Book.Sanctions.Count} bans, mutes and warnings, {Record.Entries.Count} record lines.");
             bool pruned = Book.Prune(now) | Record.Prune(now);
-            if (bans == null || pruned) SaveBans();
+            if (WasFresh || pruned) SaveBans();
             else Changed?.Invoke();
             if (pruned) SaveRecord();
         }

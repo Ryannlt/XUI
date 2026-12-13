@@ -2,7 +2,6 @@ using System;
 
 namespace Xui.Features.Logs
 {
-    // What the Logs feature's server classes share, built once by LogsFeature.
     public sealed class LogsParts
     {
         public ModContext Context { get; set; }

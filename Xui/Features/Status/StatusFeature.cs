@@ -5,8 +5,6 @@ using Xui.Shared.Rounds;
 
 namespace Xui.Features.Status
 {
-    // The shape every feature follows: it registers its own commands, settings and config variables, logs through its own child logger, and subscribes to events.
-    // Nothing else calls into it, so removing the feature is deleting its folder and one line in ModContext.
     public sealed class StatusFeature : IDisposable
     {
         private readonly RoundTracker _round;

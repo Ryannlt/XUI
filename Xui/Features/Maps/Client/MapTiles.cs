@@ -31,7 +31,7 @@ namespace Xui.Features.Maps.Client
         public bool IsMod => ModRotation > 0;
     }
 
-    // All maps: every map the game can load with a mode, plus each ModMap rotation, in rotation first and then by title (Ryan, 2026-12-06).
+    // In rotation first, then by title.
     public static class MapTiles
     {
         public const string ModPrefix = "mod:";

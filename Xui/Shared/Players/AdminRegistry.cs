@@ -4,8 +4,8 @@ using Xui.Shared.Logging;
 
 namespace Xui.Shared.Players
 {
-    // Admin is a permission, not part of who a player is, so every entry point (rc today, a UI later) asks here.
-    // A player on the server's admin list is a superadmin; one who only logged in with rc is an admin for this session (Ryan, 2026-11-29).
+    // Admin is a permission, not part of who a player is, so every entry point asks here.
+    // A player on the server's admin list is a superadmin; one who only logged in with rc is an admin for this session.
     public sealed class AdminRegistry : IDisposable
     {
         private readonly HashSet<int> _listed = new();

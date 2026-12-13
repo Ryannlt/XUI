@@ -15,7 +15,6 @@ namespace Xui.Features.Settings.Client
         Changed,
     }
 
-    // The Settings tab's state on the client: the search, the two filter buttons, open pills, favorites, the picked setting and the staged changes.
     // Changes wait until Apply, which sends them as rc admin set runs, so the server checks each one as it would a typed rc.
     // A per-side setting is staged under 'name side', since each side is its own set line.
     public sealed class SettingsPresenter
@@ -25,8 +24,7 @@ namespace Xui.Features.Settings.Client
 
         private readonly PanelPresenter _panel;
         private readonly FavoriteList _favorites;
-        private readonly Dictionary<string, string> _staged = new(StringComparer.OrdinalIgnoreCase);
-        // Every pill starts folded, Favorites included (Ryan, 2026-12-09).
+        private readonly StagedChanges _staged = new();
         private readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
 
         // A filter opens every pill with a match; the ones folded under it are kept apart, and a new filter opens them all again.
@@ -53,7 +51,6 @@ namespace Xui.Features.Settings.Client
 
         public bool ChangedOnly { get; private set; }
 
-        // Persistent by default (Ryan, 2026-12-03); This rotation only is the other choice.
         public SettingKeep Keep { get; private set; } = SettingKeep.Keep;
 
         public string Picked { get; private set; } = string.Empty;
@@ -68,11 +65,11 @@ namespace Xui.Features.Settings.Client
 
             _readData = page.Data;
             Data = SettingsCodec.Read(page.Data);
+            _staged.Settle(IsNow);
         }
 
         public List<SettingCategory> Categories() => new List<SettingCategory>(Index.Categories).FindAll(c => Data.Categories.Contains(c.Name));
 
-        // The favorites this viewer may still change, in catalog order.
         public List<SettingSpec> Favorites()
         {
             var favorites = new List<SettingSpec>();
@@ -108,15 +105,15 @@ namespace Xui.Features.Settings.Client
         // A per-side value: what XUI set for that side this map, empty while the side has no cap or every class open.
         public string NowOfSide(SettingSpec setting, string side) => Data.Live.TryGetValue(SettingsState.SideKey(setting.Name, side), out string value) ? value : string.Empty;
 
-        public string ValueOf(SettingSpec setting) => _staged.TryGetValue(setting.Name, out string value) ? value : Now(setting);
+        public string ValueOf(SettingSpec setting) => _staged.All.TryGetValue(setting.Name, out string value) ? value : Now(setting);
 
-        public string ValueOfSide(SettingSpec setting, string side) => _staged.TryGetValue(SettingsState.SideKey(setting.Name, side), out string value) ? value : NowOfSide(setting, side);
+        public string ValueOfSide(SettingSpec setting, string side) => _staged.All.TryGetValue(SettingsState.SideKey(setting.Name, side), out string value) ? value : NowOfSide(setting, side);
 
         public bool IsStaged(SettingSpec setting)
         {
-            if (_staged.ContainsKey(setting.Name)) return true;
+            if (_staged.All.ContainsKey(setting.Name)) return true;
 
-            return Array.Exists(SettingsState.SideNames, side => _staged.ContainsKey(SettingsState.SideKey(setting.Name, side)));
+            return Array.Exists(SettingsState.SideNames, side => _staged.All.ContainsKey(SettingsState.SideKey(setting.Name, side)));
         }
 
         public SettingMark MarkOf(SettingSpec setting)
@@ -165,7 +162,7 @@ namespace Xui.Features.Settings.Client
         {
             Picked = setting.Name;
             if (SettingValues.Same(value, Now(setting))) _staged.Remove(setting.Name);
-            else _staged[setting.Name] = value;
+            else _staged.Set(setting.Name, value);
             QuietlyStaged?.Invoke();
         }
 
@@ -174,7 +171,7 @@ namespace Xui.Features.Settings.Client
             Picked = setting.Name;
             string key = SettingsState.SideKey(setting.Name, side);
             if (string.Equals(value, NowOfSide(setting, side), StringComparison.OrdinalIgnoreCase)) _staged.Remove(key);
-            else _staged[key] = value;
+            else _staged.Set(key, value);
         });
 
         public void BackToDefault(SettingSpec setting) => Stage(setting, SettingRules.DefaultOf(setting));
@@ -186,22 +183,32 @@ namespace Xui.Features.Settings.Client
         {
             if (_staged.Count == 0) return;
 
-            List<string> runs = SetLine.Write(Keep, Pairs(), MaxRunBytes);
-            _staged.Clear();
-            foreach (string run in runs) _panel.RunAction(new PanelAction { Text = run });
+            List<KeyValuePair<string, string>> changes = _staged.Take();
+            int at = 0;
+            foreach ((string text, int count) in SetLine.Write(Keep, changes.ConvertAll(PairOf), MaxRunBytes))
+            {
+                List<KeyValuePair<string, string>> sent = changes.GetRange(at, count);
+                _panel.RunStaged(text, () => _staged.PutBack(sent));
+                at += count;
+            }
         }
 
-        // The staged changes as set name and value; a side becomes 'attackers 20', or 'attackers reset' when emptied.
-        public List<KeyValuePair<string, string>> Pairs()
+        // A staged change as set takes it: a side becomes 'attackers 20', or 'attackers reset' when emptied.
+        private static KeyValuePair<string, string> PairOf(KeyValuePair<string, string> change)
         {
-            var pairs = new List<KeyValuePair<string, string>>();
-            foreach (KeyValuePair<string, string> change in _staged)
-            {
-                int space = change.Key.IndexOf(' ');
-                if (space < 0) pairs.Add(change);
-                else pairs.Add(new KeyValuePair<string, string>(change.Key.Substring(0, space), $"{change.Key.Substring(space + 1)} {(change.Value.Length > 0 ? change.Value : "reset")}"));
-            }
-            return pairs;
+            int space = change.Key.IndexOf(' ');
+            if (space < 0) return change;
+
+            return new KeyValuePair<string, string>(change.Key.Substring(0, space), $"{change.Key.Substring(space + 1)} {(change.Value.Length > 0 ? change.Value : "reset")}");
+        }
+
+        private bool IsNow(string key, string value)
+        {
+            int space = key.IndexOf(' ');
+            SettingSpec setting = Index.Find(space < 0 ? key : key.Substring(0, space));
+            if (setting == null) return true;
+
+            return space < 0 ? SettingValues.Same(value, Now(setting)) : string.Equals(value, NowOfSide(setting, key.Substring(space + 1)), StringComparison.OrdinalIgnoreCase);
         }
 
         private bool Passes(SettingSpec setting) =>

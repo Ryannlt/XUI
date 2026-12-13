@@ -7,7 +7,6 @@ using Xui.Shared.Rounds;
 
 namespace Xui.Features.Core
 {
-    // Narrows the Commands page's lists to this round before it goes out: faction pickers offer the map's two sides, and a bot's tag offers the regiments on the server.
     // Until the first round's details arrive the lists stay whole.
     public sealed class RoundChoices
     {

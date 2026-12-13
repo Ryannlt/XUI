@@ -4,35 +4,31 @@ using System.Globalization;
 using Xui.Shared.Commands;
 using Xui.Shared.Game;
 using Xui.Shared.Logging;
-using Xui.Shared.Players;
 
 namespace Xui.Features.Maps
 {
-    // Queue checks its own grant, so a group member's panel run reaches it; one adminLog line credits the player in the admin feed and file.
+    // Queue checks its own grant, so a group member's panel run reaches it; the game never hears of it, so the admin feed is told who did it.
     public sealed class MapsCommands
     {
         public const string Word = "maps";
         public const string QueueWord = "queue";
         public const string ClearWord = "clear";
         public const string Usage = Word + " [" + QueueWord + " <number|" + ClearWord + "> [attacking defending]]";
-        private const string AdminLog = "serverAdmin adminLog ";
         private const int NumberAt = 1;
         private const int AttackingAt = 2;
         private const int DefendingAt = 3;
 
         private readonly MapsState _state;
         private readonly MapsAccess _access;
-        private readonly GameConsole _console;
-        private readonly PlayerRegistry _players;
+        private readonly AdminFeed _feed;
         private readonly ModLog _log;
 
-        public MapsCommands(MapsState state, MapsAccess access, (GameConsole Console, PlayerRegistry Players, ModLog Log) game)
+        public MapsCommands(MapsState state, MapsAccess access, (AdminFeed Feed, ModLog Log) audit)
         {
             _state = state;
             _access = access;
-            _console = game.Console;
-            _players = game.Players;
-            _log = game.Log;
+            _feed = audit.Feed;
+            _log = audit.Log;
         }
 
         public event Action Changed;
@@ -66,7 +62,7 @@ namespace Xui.Features.Maps
             if (!TryRead(words, out QueuedRotation queued, out string error)) return WordReply.Refused(error);
 
             _state.Queued = queued;
-            Audit(actorId, $"queued rotation {queued.Number}{(queued.HasSides ? $", {queued.Attacking} vs {queued.Defending}" : string.Empty)}");
+            _feed.Credit(actorId, $"queued rotation {queued.Number}{(queued.HasSides ? $", {queued.Attacking} vs {queued.Defending}" : string.Empty)}", _log);
             Changed?.Invoke();
             return WordReply.Done($"Rotation {queued.Number}, {MapsRules.TitleOf(_state.Rotation(queued.Number))}, plays when this round ends.");
         }
@@ -76,7 +72,7 @@ namespace Xui.Features.Maps
             if (_state.Queued == null) return WordReply.Refused("Nothing is queued.");
 
             _state.Queued = null;
-            Audit(actorId, "cleared the queued rotation");
+            _feed.Credit(actorId, "cleared the queued rotation", _log);
             Changed?.Invoke();
             return WordReply.Done($"Queue cleared. Rotation {_state.Next} plays next.");
         }
@@ -100,14 +96,6 @@ namespace Xui.Features.Maps
             queued.Attacking = sides.Attacking;
             queued.Defending = sides.Defending;
             return true;
-        }
-
-        private void Audit(int actorId, string what)
-        {
-            string who = _players.Find(actorId)?.Name ?? $"player {actorId}";
-            string line = $"XUI: {who} {what}";
-            _console.Execute(AdminLog + line.Replace(';', ','));
-            _log.Info(line);
         }
     }
 }

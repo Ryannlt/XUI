@@ -3,7 +3,7 @@ using System.Collections.Generic;
 // This file is copied into every module (shared code is copied), so a change goes into every copy and the protocol version.
 namespace Xui.Shared.Panel.Protocol
 {
-    // One part of a blocks page (layout "blocks", protocol v2): a tree, so a column holds blocks, a bar its controls, a table its sections, a section its rows and a row its cells.
+    // One part of a blocks page (layout "blocks"): a tree, so a column holds blocks, a bar its controls, a table its sections, a section its rows and a row its cells.
     // Every field is optional; each block type reads the few it needs, as XUI-PROTOCOL.md's table lists them.
     public sealed class PanelBlock
     {
@@ -56,7 +56,7 @@ namespace Xui.Shared.Panel.Protocol
         public const string Note = "note";
         public const string Status = "status";
 
-        // 2.1: one entry of the page's groups drawn as option rows with its buttons, no list; the staged Apply and Revert; named swatches, each a press.
+        // One entry of the page's groups drawn as option rows with its buttons, no list; the staged Apply and Revert; named swatches, each a press.
         public const string Form = "form";
         public const string Apply = "apply";
         public const string Swatches = "swatches";

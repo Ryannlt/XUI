@@ -10,7 +10,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Shared.Panel.Pad
 {
-    // The window's parts the pad works on, set once the frame is built.
     public sealed class PadParts
     {
         public RectTransform Window;
@@ -23,7 +22,6 @@ namespace Xui.Shared.Panel.Pad
         public GameSheets Sheets;
     }
 
-    // Drives the panel from a pad without touching how any tab looks: a selection the navigator keeps itself, the Gold outline, the keyboard and the wire strip's hints.
     // Nothing is ever selected in the event system, so a text field never wakes by being passed over, and the game's own navigation is switched off while the pad drives.
     // The selection is held by key, not by the object, since every change rebuilds the page: after a rebuild it goes back to the control with the same key (PadZones).
     public sealed class PadNavigator : IDisposable
@@ -37,7 +35,7 @@ namespace Xui.Shared.Panel.Pad
         private readonly PadZones _zones;
         private readonly PadFrame _frame;
         private readonly PadKeyboard _keyboard;
-        private readonly PadGlyphs _glyphs = new();
+        private readonly PadGlyphs _glyphs;
         private readonly PadHintBar _hints;
         private readonly PadScroll _scroll;
         private readonly string _pill;
@@ -77,6 +75,7 @@ namespace Xui.Shared.Panel.Pad
             _zones = new PadZones(prefix);
             _frame = new PadFrame(parts.Parts);
             _keyboard = new PadKeyboard(parts.Parts);
+            _glyphs = new PadGlyphs(parts.Parts.Shapes);
             _hints = new PadHintBar(parts.Parts, pad, (_glyphs, parts.Sheets));
             _scroll = new PadScroll(_scope);
             _pill = prefix + KitNames.Pill;
@@ -111,11 +110,7 @@ namespace Xui.Shared.Panel.Pad
             return _pad.Held(PadButton.Back);
         }
 
-        public void Dispose()
-        {
-            Release();
-            _glyphs.Dispose();
-        }
+        public void Dispose() => Release();
 
         // The window's frame was built again (a new look), so the hints are drawn afresh on its new wire strip; the selection finds its way back by key.
         public void Refresh() => _hintKey = string.Empty;
@@ -136,7 +131,7 @@ namespace Xui.Shared.Panel.Pad
             ClearHints();
         }
 
-        // On a pad the back button closes the panel, so the X only stands for the mouse (Ryan, 2026-12-07).
+        // On a pad the back button closes the panel, so the X only stands for the mouse.
         private void ShowClose(bool shown)
         {
             if (_parts.Close != null && _parts.Close.activeSelf != shown) _parts.Close.SetActive(shown);
@@ -226,7 +221,7 @@ namespace Xui.Shared.Panel.Pad
             return new Vector2(box.CenterX, box.CenterY);
         }
 
-        // Opening a group selects its first command (Ryan, 2026-12-07).
+        // Opening a group selects its first command.
         private Selectable FirstInPendingGroup()
         {
             if (_pendingGroup.Length == 0) return null;
@@ -301,7 +296,7 @@ namespace Xui.Shared.Panel.Pad
             return open;
         }
 
-        // The selection moves to the pill before it is pressed, so the folded group stays selected (Ryan, 2026-12-07).
+        // The selection moves to the pill before it is pressed, so the folded group stays selected.
         private void CloseGroup()
         {
             Selectable pill = _selected != null ? _zones.OpenGroupAbove(_selected) : null;
@@ -485,7 +480,7 @@ namespace Xui.Shared.Panel.Pad
             if (_parts.HintBar != null) KitParts.Clear(_parts.HintBar);
         }
 
-        // Landing on a command in the list picks it, so its options show while the d-pad walks the list (Ryan, 2026-12-07).
+        // Landing on a command in the list picks it, so its options show while the d-pad walks the list.
         // A picked row carries the kit's Picked marker, and picking it again would fold its options away, so only an unpicked row is pressed.
         private void PickCommand(Selectable selected)
         {

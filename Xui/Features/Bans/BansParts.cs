@@ -1,6 +1,5 @@
 namespace Xui.Features.Bans
 {
-    // What the Bans feature's server classes share, built once by BansFeature.
     public sealed class BansParts
     {
         public ModContext Context { get; set; }

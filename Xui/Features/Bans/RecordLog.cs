@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace Xui.Features.Bans
@@ -13,7 +14,6 @@ namespace Xui.Features.Bans
         Other,
     }
 
-    // One thing an admin did to a player, in record.cfg.
     public sealed class RecordEntry
     {
         public DateTime At { get; set; }
@@ -31,11 +31,13 @@ namespace Xui.Features.Bans
 
         public string TargetName { get; set; } = string.Empty;
 
+        // 0 for console players, and for lines from before the record kept it.
+        public ulong TargetSteamId { get; set; }
+
         public string Detail { get; set; } = string.Empty;
 
-        // An entry before the recorder adds when and who.
         public static RecordEntry Of(string action, RecordCategory category, SanctionTarget target) =>
-            new() { Action = action, Category = category, TargetId = target.BackendId, TargetName = target.Name };
+            new() { Action = action, Category = category, TargetId = target.BackendId, TargetName = target.Name, TargetSteamId = target.SteamId };
 
         public RecordEntry WithDetail(string detail)
         {
@@ -44,18 +46,18 @@ namespace Xui.Features.Bans
         }
     }
 
-    // What admins did to players, newest last, kept KeepDays and at most MaxEntries so the file stays small.
+    // Newest last, kept KeepDays and at most MaxEntries so the file stays small.
     public sealed class RecordLog
     {
         public const string FileName = "record.cfg";
         public const int KeepDays = 90;
         public const int MaxEntries = 5000;
         private const string Separator = " | ";
-        private const string Header = "# What admins did to players, newest last, kept 90 days. XUI rewrites this file.\n# when (UTC) | admin | admin group | action | category | AGS id | name | detail\n";
+        private const string Header = "# What admins did to players, newest last, kept 90 days. XUI rewrites this file.\n# when (UTC) | admin | admin group | action | category | AGS id | name | detail | Steam id\n";
 
         private enum Field
         {
-            At, Actor, ActorGroup, Action, Category, TargetId, TargetName, Detail, Count,
+            At, Actor, ActorGroup, Action, Category, TargetId, TargetName, Detail, TargetSteamId, Count,
         }
 
         public List<RecordEntry> Entries { get; } = new();
@@ -86,7 +88,7 @@ namespace Xui.Features.Bans
             var text = new StringBuilder(Header);
             foreach (RecordEntry e in Entries)
             {
-                var fields = new[] { BanText.Stored(e.At), BanText.Clean(e.Actor), e.ActorGroup, BanText.Clean(e.Action), e.Category.ToString(), e.TargetId, BanText.Clean(e.TargetName), BanText.Clean(e.Detail) };
+                var fields = new[] { BanText.Stored(e.At), BanText.Clean(e.Actor), BanText.Clean(e.ActorGroup), BanText.Clean(e.Action), e.Category.ToString(), e.TargetId, BanText.Clean(e.TargetName), BanText.Clean(e.Detail), e.TargetSteamId.ToString(CultureInfo.InvariantCulture) };
                 text.Append(string.Join(Separator, fields)).Append('\n');
             }
             return text.ToString();
@@ -96,13 +98,14 @@ namespace Xui.Features.Bans
         {
             entry = null;
             string[] fields = line.Split('|');
-            if (fields.Length < (int)Field.Count - 1 || !BanText.TryTime(fields[(int)Field.At].Trim(), out DateTime at)) return false;
+            if (fields.Length < (int)Field.Detail || !BanText.TryTime(fields[(int)Field.At].Trim(), out DateTime at)) return false;
 
             entry = new RecordEntry
             {
                 At = at, Actor = Get(fields, Field.Actor), ActorGroup = Get(fields, Field.ActorGroup), Action = Get(fields, Field.Action),
                 Category = Enum.TryParse(Get(fields, Field.Category), out RecordCategory category) ? category : RecordCategory.Other,
                 TargetId = Get(fields, Field.TargetId), TargetName = Get(fields, Field.TargetName), Detail = Get(fields, Field.Detail),
+                TargetSteamId = ulong.TryParse(Get(fields, Field.TargetSteamId), out ulong steam) ? steam : 0,
             };
             return true;
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Holdfast.Modding;
+using Xui.Shared;
 
 namespace Xui.Features.Combat
 {
@@ -115,8 +116,10 @@ namespace Xui.Features.Combat
             return args.Length == HeadArg || order.Headshot || order.Fail(Usage(HitWord));
         }
 
-        private static bool TryEnum<T>(string text, out T value) where T : struct => Enum.TryParse(text, true, out value) && Enum.IsDefined(typeof(T), value);
+        private static bool TryEnum<T>(string text, out T value) where T : struct, Enum => EnumParser.TryParseStrict(text, out value) && Enum.IsDefined(typeof(T), value);
 
-        private static bool TryNumber(string text, out float value) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        // NaN and infinity read as numbers too, and would pass every range check here.
+        private static bool TryNumber(string text, out float value) =>
+            float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }

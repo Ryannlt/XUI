@@ -8,7 +8,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Core
 {
-    // XUI's own tabs, built per player like any module's pages, so one renderer draws everything.
     // A group member gets the Commands entries their group may use, with only the players they may act on; a tab with nothing for them is denied and the panel hides it.
     public sealed class CorePages : IPageSource
     {
@@ -29,20 +28,14 @@ namespace Xui.Features.Core
             _gate = context.Access;
             _access = access;
             _choices = new RoundChoices(context.Round, context.Players);
-            PlayersTab = new PlayersPages(context.Players, access);
             PanelCodec.TryRead(CommandsCatalog.PageJson, out _commands);
             foreach (EntryCover cover in CommandsCatalog.Covers()) _covers[Key(cover.Category, cover.Label)] = cover;
         }
 
-        public PlayersPages PlayersTab { get; }
-
-        // A list, not an iterator: a yield in an IEnumerable method fails the build's code security scan.
         public List<PanelPage> For(int playerId)
         {
             _choices.Apply(_commands);
-            var pages = new List<PanelPage> { _gate.IsAdmin(playerId) ? AllCommands() : CommandsFor(playerId) };
-            pages.AddRange(PlayersTab.For(playerId));
-            return pages;
+            return new List<PanelPage> { _gate.IsAdmin(playerId) ? AllCommands() : CommandsFor(playerId) };
         }
 
         private PanelPage AllCommands()

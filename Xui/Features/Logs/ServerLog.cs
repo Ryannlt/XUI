@@ -8,7 +8,6 @@ using Xui.Shared.Rounds;
 
 namespace Xui.Features.Logs
 {
-    // Chat, joins and leaves, admin use and rounds, from the game's callbacks and the panel's runs.
     public sealed class ServerLog : IDisposable
     {
         private const string Done = "Done.";
@@ -63,6 +62,9 @@ namespace Xui.Features.Logs
         public static string ShownReply(CommandRule rule, string shown, string reply) =>
             rule.IsOutputSafe && !AdminText.IsHidden(shown) && !string.IsNullOrWhiteSpace(reply) ? reply.Trim() : Done;
 
+        // Why it was refused is worth reading, but the game's own answer to a command with unsafe output may name a place or an IP.
+        public static string ShownRefusal(CommandRule rule, string reply) => rule.IsOutputSafe ? reply : IpMask.Hide(AdminText.WithoutPlaces(reply));
+
         private void OnChat(int playerId, string channel, string text)
         {
             if (playerId < 0 || string.IsNullOrWhiteSpace(text)) return;
@@ -79,8 +81,9 @@ namespace Xui.Features.Logs
             string shown = AdminText.Shown(command);
             if (shown == null) return;
 
+            CommandRule rule = _context.CommandRules.For(command);
             string kind = ran ? AdminKinds.Command : AdminKinds.Refused;
-            _sink.Add(AdminRow(playerId, shown, AdminKinds.Join(kind, ran ? ShownReply(_context.CommandRules.For(command), shown, reply) : reply)));
+            _sink.Add(AdminRow(playerId, shown, AdminKinds.Join(kind, ran ? ShownReply(rule, shown, reply) : ShownRefusal(rule, reply))));
         }
 
         // Only a player with a rank: what everyone may press, such as a look of their own, would bury real admin use.
@@ -140,7 +143,7 @@ namespace Xui.Features.Logs
             DateTime? left = _book.LastLeave(backendId);
             if (left.HasValue && now - left.Value <= QuickRejoin) return $"Rejoined after {(int)(now - left.Value).TotalSeconds} s";
 
-            int joins = _book.JoinsSince(backendId, now.Date) + 1;
+            int joins = _book.NextJoin(backendId, now.Date);
             return joins >= ManyJoins ? $"Join {joins} today" : string.Empty;
         }
 

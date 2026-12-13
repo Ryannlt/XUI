@@ -10,8 +10,6 @@ using Xui.Shared.Panel.Client;
 
 namespace Xui.Features.Settings
 {
-    // XUI's Settings tab (phase 6): the game's server variables by category, read with get and changed with one staged Apply.
-    // On the server: the config lines heard while the map loads, the values, the rc admin set word and the tab. On a client: the tab's view.
     public sealed class SettingsFeature : IDisposable
     {
         public const string FavoritesName = "Favorites.Settings";
@@ -54,7 +52,7 @@ namespace Xui.Features.Settings
 
         private static SettingsParts Parts(ModContext context, SettingsIndex index) => new()
         {
-            Index = index, State = new SettingsState(index), Access = new SettingsAccess(context.Access, index), Console = context.Console, Players = context.Players,
+            Index = index, State = new SettingsState(index), Access = new SettingsAccess(context.Access, index), Console = context.Console, Feed = context.AdminFeed,
             Log = context.Log.For("Settings"),
         };
 

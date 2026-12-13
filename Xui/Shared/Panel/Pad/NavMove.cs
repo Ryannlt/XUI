@@ -11,7 +11,7 @@ namespace Xui.Shared.Panel.Pad
         // Scrolled out of its column's view: never reached from another zone.
         OutOfView = 1,
 
-        // The rows of an open group: the d-pad leaves them only to the right (Ryan, 2026-12-07).
+        // The rows of an open group: the d-pad leaves them only to the right.
         GroupZone = 2,
     }
 

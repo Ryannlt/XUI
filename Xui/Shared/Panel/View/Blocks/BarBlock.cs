@@ -5,8 +5,7 @@ using UnityEngine;
 
 namespace Xui.Shared.Panel.View.Blocks
 {
-    // A bar across the tab: segments, chips, a search, a dropdown, buttons, words and a spacer, left to right.
-    // A bar holding segments is the tab's mode bar, for L2 and R2 to find (phase 13).
+    // A bar holding segments is the tab's mode bar, for L2 and R2 to find.
     public sealed class BarBlock : IBlockBuilder
     {
         public string Type => BlockTypes.Bar;

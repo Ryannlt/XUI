@@ -9,8 +9,7 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Players.Moves
 {
-    // XUI's own teleports, rc admin toregiment and rc admin return, moved with the game's IModPlayer.Teleport and checked like any panel command.
-    // Every teleport XUI makes or runs remembers where the player stood, which is what Return goes back to, as ULX's return does.
+    // Every teleport XUI makes or runs remembers where the player stood, which is what Return goes back to.
     // Replies name players, never places, so a group member learns nothing about where anyone is.
     public sealed class PlayerMoves
     {
@@ -35,8 +34,9 @@ namespace Xui.Features.Players.Moves
             _queries = context.Queries;
             _players = context.Players;
             _access = access;
-            _players.IdFreed += id => _returns.Remove(id);
         }
+
+        public void Forget(int playerId) => _returns.Remove(playerId);
 
         // A vanilla teleport run from the panel: remember where the moved player stood, before the game moves them.
         public void NoteTeleport(int actorId, string command)
@@ -44,7 +44,7 @@ namespace Xui.Features.Players.Moves
             string[] words = command.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length != TeleportWords || !string.Equals(words[0], Teleport, StringComparison.OrdinalIgnoreCase)) return;
 
-            int moved = words[1] == Me ? actorId : int.TryParse(words[1], out int id) ? id : -1;
+            int moved = IdOf(actorId, words[1]);
             if (moved >= 0 && _queries.TryGetPosition(moved, out Vector3 position)) _returns[moved] = position;
         }
 
@@ -69,7 +69,7 @@ namespace Xui.Features.Players.Moves
             return TryMove(id, back) ? WordReply.Done($"Returned {NameOf(id)}.") : WordReply.Refused($"{NameOf(id)} isn't alive, so they can't be moved.");
         }
 
-        private static int IdOf(int actorId, string who) => who == Me ? actorId : int.TryParse(who, out int parsed) ? parsed : -1;
+        private static int IdOf(int actorId, string who) => string.Equals(who, Me, StringComparison.OrdinalIgnoreCase) ? actorId : int.TryParse(who, out int parsed) ? parsed : -1;
 
         private string RefusalOf(int actorId, string word, int id)
         {

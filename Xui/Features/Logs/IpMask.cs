@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Xui.Features.Logs
 {
-    // IPs never show in the panel, whatever the viewer's rank (Ryan, 2026-12-02); the game's players file has one on every join line.
+    // IPs never show in the panel, whatever the viewer's rank, and the game's players file has one on every join line.
     public static class IpMask
     {
         public const string Hidden = "IP hidden";
@@ -17,40 +17,43 @@ namespace Xui.Features.Logs
             for (int i = 0; i <= line.Length; i++)
             {
                 if (i < line.Length && !IsSplit(line[i])) continue;
-
                 string token = line.Substring(start, i - start);
-                text.Append(IsIp(token) ? Hidden : token);
+                text.Append(IsIpv6(token.TrimEnd('.')) ? Hidden : WithoutIpv4(token));
                 if (i < line.Length) text.Append(line[i]);
                 start = i + 1;
             }
+
             return text.ToString();
         }
 
-        private static bool IsSplit(char c) => char.IsWhiteSpace(c) || c == '(' || c == ')' || c == '[' || c == ']' || c == ',' || c == '"' || c == '=';
+        private static bool IsSplit(char c) => char.IsWhiteSpace(c) || "()[]<>{},;=|'\"".IndexOf(c) >= 0;
 
-        private static bool IsIp(string token)
+        // An IPv4 address anywhere in the word, as in "IP:1.2.3.4:20100".
+        private static string WithoutIpv4(string word)
         {
-            string bare = token.TrimEnd('.');
-            return IsIpv4(StripPort(bare)) || IsIpv6(bare);
-        }
+            var text = new StringBuilder(word.Length);
+            int at = 0;
+            while (at < word.Length)
+            {
+                int end = at;
+                while (end < word.Length && (IsDigit(word[end]) || word[end] == '.')) end++;
+                string run = word.Substring(at, end - at);
+                text.Append(IsIpv4(run.Trim('.')) ? Hidden : run);
+                if (end < word.Length) text.Append(word[end]);
+                at = end + 1;
+            }
 
-        private static string StripPort(string token)
-        {
-            int colon = token.IndexOf(':');
-            return colon > 0 && token.IndexOf(':', colon + 1) < 0 ? token.Substring(0, colon) : token;
+            return text.ToString();
         }
 
         private static bool IsIpv4(string token)
         {
             string[] parts = token.Split('.');
-            if (parts.Length != Ipv4Parts) return false;
-
-            foreach (string part in parts)
-            {
-                if (part.Length == 0 || part.Length > MaxOctetDigits || !int.TryParse(part, out int value) || value > byte.MaxValue) return false;
-            }
-            return true;
+            return parts.Length == Ipv4Parts && System.Array.TrueForAll(parts, part => part.Length > 0 && part.Length <= MaxOctetDigits && int.Parse(part) <= byte.MaxValue);
         }
+
+        // char.IsDigit also takes the digits of other scripts, which int.Parse throws on.
+        private static bool IsDigit(char c) => c >= '0' && c <= '9';
 
         // Hex groups and colons only, as 2a02:c7f:1234::1; a clock like 20:14:05 has digits only and too few groups to pass for one.
         private static bool IsIpv6(string token)
@@ -61,7 +64,7 @@ namespace Xui.Features.Logs
             {
                 if (c == ':') colons++;
                 else if (IsHexLetter(c)) letter = true;
-                else if (!char.IsDigit(c)) return false;
+                else if (!IsDigit(c)) return false;
             }
             return colons > MinIpv6Colons || (colons == MinIpv6Colons && (letter || token.Contains("::")));
         }

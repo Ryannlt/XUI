@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Xui.Shared.Commands
 {
-    // One rc command whose first parameter picks a word that features add on their own, as rc admin menu and rc admin group do.
     public sealed class WordCommand : ISelfCheckedCommand
     {
         private readonly Dictionary<string, IConsoleCommand> _words = new(StringComparer.OrdinalIgnoreCase);

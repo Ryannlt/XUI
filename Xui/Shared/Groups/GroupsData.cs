@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Xui.Shared.Panel.Protocol;
+using static Xui.Shared.Panel.PageJson;
 
 namespace Xui.Shared.Groups
 {
-    // What the one-screen Groups tab draws, sent only to superadmins as the page's data.
     // The groups and members travel as their own cfg text, so the client reads them with the same AccessText the server writes.
     public sealed class GroupsData
     {
@@ -27,7 +27,6 @@ namespace Xui.Shared.Groups
         public List<GrantCategory> Catalog { get; set; } = new();
     }
 
-    // One pill: a catalog category, or a module, with the commands a group may be given.
     public sealed class GrantCategory
     {
         public string Name { get; set; } = string.Empty;
@@ -51,7 +50,6 @@ namespace Xui.Shared.Groups
 
         public bool Targets { get; set; }
 
-        // Option names a restriction can narrow.
         public List<string> Slots { get; set; } = new();
     }
 
@@ -61,9 +59,9 @@ namespace Xui.Shared.Groups
         {
             var json = new JsonWriter().BeginObject();
             json.Name("groups").String(data.GroupsCfg).Name("members").String(data.MembersCfg).Name("adminsFile").String(data.AdminsFile);
-            WriteStrings(json.Name("online"), data.Online);
-            WriteStrings(json.Name("superadmins"), data.Superadmins);
-            WriteStrings(json.Name("admins"), data.Admins);
+            Texts(json.Name("online"), data.Online);
+            Texts(json.Name("superadmins"), data.Superadmins);
+            Texts(json.Name("admins"), data.Admins);
             json.Name("catalog").BeginArray();
             foreach (GrantCategory category in data.Catalog) WriteCategory(json, category);
             return json.EndArray().EndObject().ToString();
@@ -74,9 +72,9 @@ namespace Xui.Shared.Groups
             if (!JsonReader.TryParse(text, out object tree) || !(tree is Dictionary<string, object> json)) return new GroupsData();
 
             var data = new GroupsData { GroupsCfg = Str(json, "groups"), MembersCfg = Str(json, "members"), AdminsFile = Str(json, "adminsFile") };
-            data.Online = Strings(json, "online");
-            data.Superadmins = Strings(json, "superadmins");
-            data.Admins = Strings(json, "admins");
+            data.Online = Texts(json, "online");
+            data.Superadmins = Texts(json, "superadmins");
+            data.Admins = Texts(json, "admins");
             foreach (Dictionary<string, object> category in Objects(json, "catalog")) data.Catalog.Add(ReadCategory(category));
             return data;
         }
@@ -87,7 +85,7 @@ namespace Xui.Shared.Groups
             foreach (GrantCommand command in category.Commands)
             {
                 json.BeginObject().Name("label").String(command.Label).Name("access").String(command.Access).Name("entry").String(command.Entry).Name("targets").Bool(command.Targets);
-                WriteStrings(json.Name("slots"), command.Slots);
+                Texts(json.Name("slots"), command.Slots);
                 json.EndObject();
             }
             json.EndArray().EndObject();
@@ -101,44 +99,10 @@ namespace Xui.Shared.Groups
                 category.Commands.Add(new GrantCommand
                 {
                     Label = Str(command, "label"), Access = Str(command, "access"), Entry = Str(command, "entry"),
-                    Targets = command.TryGetValue("targets", out object targets) && targets is true, Slots = Strings(command, "slots"),
+                    Targets = command.TryGetValue("targets", out object targets) && targets is true, Slots = Texts(command, "slots"),
                 });
             }
             return category;
         }
-
-        private static void WriteStrings(JsonWriter json, List<string> values)
-        {
-            json.BeginArray();
-            foreach (string value in values) json.String(value);
-            json.EndArray();
-        }
-
-        private static List<Dictionary<string, object>> Objects(Dictionary<string, object> json, string name)
-        {
-            var result = new List<Dictionary<string, object>>();
-            if (!json.TryGetValue(name, out object value) || !(value is List<object> items)) return result;
-
-            foreach (object item in items)
-            {
-                if (item is Dictionary<string, object> child) result.Add(child);
-            }
-            return result;
-        }
-
-        private static List<string> Strings(Dictionary<string, object> json, string name)
-        {
-            var result = new List<string>();
-            if (!json.TryGetValue(name, out object value) || !(value is List<object> items)) return result;
-
-            foreach (object item in items)
-            {
-                if (item is string text) result.Add(text);
-            }
-            return result;
-        }
-
-        private static string Str(Dictionary<string, object> json, string name) =>
-            json.TryGetValue(name, out object value) && value is string text ? text : string.Empty;
     }
 }

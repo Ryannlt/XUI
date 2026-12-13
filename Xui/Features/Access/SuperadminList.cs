@@ -7,7 +7,6 @@ using Xui.Shared.Storage;
 
 namespace Xui.Features.Access
 {
-    // Adds a player to the server's own admins file, the list behind IsServerAdmin, then has the game read it again.
     // It only ever adds: taking someone off the list means editing the file on the server box.
     public sealed class SuperadminList
     {

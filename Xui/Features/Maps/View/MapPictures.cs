@@ -8,8 +8,8 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Maps.View
 {
-    // Map pictures: the game's own loading pictures where Resources has them, as the P menu and loading screen draw them (Legacy MapLoadingImageHelper).
-    // A map with no picture of its own gets the game's Default one, as the game does; a mod map gets a tile tinted by its weather with its initials (Ryan, 2026-12-06).
+    // The game's own loading pictures, where Resources has them, as the P menu and the loading screen draw them.
+    // A map with no picture of its own gets the game's Default one, as the game does; a mod map gets a tile tinted by its weather with its initials.
     public sealed class MapPictures
     {
         private const string Folder = "Map Loading Images/";
@@ -17,7 +17,7 @@ namespace Xui.Features.Maps.View
         private const int MostInitials = 3;
         private const float InitialsShare = 0.4f;
 
-        // The mockup's weather tints: the darker end of each theme, so the initials read on them.
+        // The darker end of each weather's theme, so the initials read on them.
         private static readonly Color Forest = new(0.247f, 0.353f, 0.208f);
         private static readonly Color Snow = new(0.435f, 0.502f, 0.569f);
         private static readonly Color Ocean = new(0.184f, 0.373f, 0.525f);
@@ -85,7 +85,7 @@ namespace Xui.Features.Maps.View
             else _log.Info($"No game picture for {map}, so the Maps tab draws tiles with initials.");
         }
 
-        // A map with no weather tint gets Rail, not Raised: a picked tile is Raised, and the backdrop ran into it down past the title (Ryan, 2026-12-10).
+        // A map with no weather tint gets Rail, not Raised: a picked tile is Raised, and the backdrop would run into it.
         private static Color TintOf(string weather)
         {
             string theme = (weather ?? string.Empty).Split('_')[0];

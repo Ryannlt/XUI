@@ -5,8 +5,7 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Appearance.Client
 {
-    // The holdfast-ui-design contrast rules a theme must keep: text and Accent at 4.5:1 on Background and Panels, the pad's Gold ring at 3:1.
-    // A custom theme that breaks one is named in words and never used or saved until it is fixed.
+    // Text and Accent need 4.5:1 on Background and Panels, the pad's Gold ring 3:1.
     public static class ThemeRules
     {
         public const float TextContrast = 4.5f;
@@ -20,6 +19,7 @@ namespace Xui.Features.Appearance.Client
                 foreach ((string Name, Color Color) front in new[] { ("Text", theme.Ink), ("Secondary text", theme.Dim), ("Accent", theme.Accent), ("Refused red", Palette.Refused), ("Ok green", Palette.Ok) })
                     Add(problems, Problem(front, (name, back), TextContrast));
             }
+            Add(problems, Problem(("Text", theme.Ink), ("Buttons", Palette.ButtonOf(theme)), TextContrast));
             Add(problems, Problem(("The pad's Gold ring", Palette.Gold), ("Panels", theme.Raised), MarkContrast));
             return problems;
         }
@@ -31,7 +31,7 @@ namespace Xui.Features.Appearance.Client
             {
                 if (!Reads(theme.Ink, back) || !Reads(theme.Dim, back) || !Reads(theme.Accent, back) || !Reads(Palette.Refused, back) || !Reads(Palette.Ok, back)) return false;
             }
-            return ColorMath.Contrast(Palette.Gold, theme.Raised) >= MarkContrast;
+            return Reads(theme.Ink, Palette.ButtonOf(theme)) && ColorMath.Contrast(Palette.Gold, theme.Raised) >= MarkContrast;
         }
 
         private static bool Reads(Color front, Color back) => ColorMath.Contrast(front, back) >= TextContrast;

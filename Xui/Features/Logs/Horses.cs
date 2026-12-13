@@ -6,7 +6,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Logs
 {
-    // Who is on horseback, for the multicharge mark: a cavalry class whose own horse stands where they do.
     // The server has no mounted flag, so a rider counts as mounted while their horse is within a few meters; a rider whose horse the game never reported counts by class alone.
     public sealed class Horses : IDisposable
     {

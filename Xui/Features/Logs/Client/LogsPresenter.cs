@@ -5,14 +5,13 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Logs.Client
 {
-    // The Logs tab's state on the client: the mode, round, search, chips, the picked row and Live or Paused, read from the page the server sent.
     // Every action is an rc line sent through the panel, so the server checks it as it would a typed rc.
     public sealed class LogsPresenter
     {
         private readonly PanelPresenter _panel;
         private readonly Action<string, int, string> _askForm;
         private readonly HashSet<LogChip> _off = new() { LogChip.TeamkillsOnly, LogChip.Bots, LogChip.FlaggedOnly };
-        private readonly Dictionary<string, string> _staged = new(StringComparer.OrdinalIgnoreCase);
+        private readonly StagedChanges _staged = new();
         private string _readData;
         private string _heldData;
 
@@ -32,7 +31,7 @@ namespace Xui.Features.Logs.Client
 
         public bool IsLive { get; private set; } = true;
 
-        public IReadOnlyDictionary<string, string> Staged => _staged;
+        public IReadOnlyDictionary<string, string> Staged => _staged.All;
 
         public DateTime Now => LogsCodec.FromUnix(Data.Now);
 
@@ -42,7 +41,7 @@ namespace Xui.Features.Logs.Client
             if (page.Data == _readData) return;
 
             LogsData data = LogsCodec.Read(page.Data);
-            if (!IsLive && data.Mode == Data.Mode && data.Scope == Data.Scope && data.Mode != LogMode.Files)
+            if (!IsLive && data.Mode == Data.Mode && data.Scope == Data.Scope && data.Mode != LogMode.Files && data.Mode != LogMode.Setup)
             {
                 _heldData = page.Data;
                 return;
@@ -62,7 +61,6 @@ namespace Xui.Features.Logs.Client
             return modes;
         }
 
-        // Rows the chips and search let through, newest first as the server sent them.
         public List<LogRow> Shown() => Data.Rows.FindAll(row => LogFilters.Passes(row, Mode, _off) && LogFilters.Matches(row, Search));
 
         public bool Has(LogChip chip) => !_off.Contains(chip);
@@ -104,10 +102,12 @@ namespace Xui.Features.Logs.Client
 
         public void OpenBanForm(LogPerson person) => _askForm("ban", person.Id, person.Name);
 
+        public string RuleNow(string rule) => Data.Rules.Find(pair => string.Equals(pair.Key, rule, StringComparison.OrdinalIgnoreCase)).Value ?? string.Empty;
+
         public void Stage(string rule, string value, string current) => Change(() =>
         {
             if (value == current) _staged.Remove(rule);
-            else _staged[rule] = value;
+            else _staged.Set(rule, value);
         });
 
         public void Revert() => Change(_staged.Clear);
@@ -118,9 +118,9 @@ namespace Xui.Features.Logs.Client
             if (_staged.Count == 0) return;
 
             var parts = new List<string>();
-            foreach (KeyValuePair<string, string> rule in _staged) parts.Add($"admin logs set {rule.Key} {rule.Value}");
-            _staged.Clear();
-            _panel.RunAction(new PanelAction { Text = string.Join("; ", parts) });
+            List<KeyValuePair<string, string>> sent = _staged.Take();
+            foreach (KeyValuePair<string, string> rule in sent) parts.Add($"admin logs set {rule.Key} {CommandText.OneCommand(rule.Value)}");
+            _panel.RunStaged(string.Join("; ", parts), () => _staged.PutBack(sent));
         }
 
         public void Refresh() => _panel.Refresh();
@@ -131,6 +131,7 @@ namespace Xui.Features.Logs.Client
             _heldData = null;
             Data = data;
             if (PickedRow() == null) Picked = string.Empty;
+            _staged.Settle((rule, value) => value == RuleNow(rule));
         }
 
         private void Ask(string text)

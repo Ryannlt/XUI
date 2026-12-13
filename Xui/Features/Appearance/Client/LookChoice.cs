@@ -5,7 +5,7 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Appearance.Client
 {
-    // One player's Appearance picks, kept in their PlayerPrefs as one line (mod-storage-rule): theme=slate;accent=blue;text=large;...
+    // Kept in PlayerPrefs as one line: theme=slate;accent=blue;text=large;...
     // A key it doesn't know, or a value that won't read, leaves that pick at its default.
     public sealed class LookChoice
     {
@@ -16,11 +16,15 @@ namespace Xui.Features.Appearance.Client
 
         public string Theme { get; set; } = LookPresets.DefaultTheme;
         public string Accent { get; set; } = LookPresets.DefaultAccent;
-        public string Text { get; set; } = LookPresets.NormalText;
-        // A loaded game face by its asset name; empty is XUI's own face, and for headings the text face.
+        public string Text { get; set; } = LookPresets.Normal;
+        public string Weight { get; set; } = LookPresets.Normal;
+        public string Gray { get; set; } = LookPresets.Normal;
+
+        // A loaded game font's family; empty is XUI's own face, and for headings the text face.
         public string Font { get; set; } = string.Empty;
         public string Heading { get; set; } = string.Empty;
         public bool Compact { get; set; }
+        public bool KeyHint { get; set; } = true;
 
         // -1 until a spot is picked: the window stays where it was dragged.
         public int Spot { get; set; } = -1;
@@ -41,8 +45,8 @@ namespace Xui.Features.Appearance.Client
         {
             var pairs = new List<string>
             {
-                Pair("theme", Theme), Pair("accent", Accent), Pair("text", Text), Pair("font", Font), Pair("heading", Heading),
-                Pair("compact", Compact ? On : "0"), Pair("spot", Spot.ToString(CultureInfo.InvariantCulture)),
+                Pair("theme", Theme), Pair("accent", Accent), Pair("text", Text), Pair("weight", Weight), Pair("gray", Gray), Pair("font", Font), Pair("heading", Heading),
+                Pair("compact", Flag(Compact)), Pair("hint", Flag(KeyHint)), Pair("spot", Spot.ToString(CultureInfo.InvariantCulture)),
             };
             if (Custom != null) pairs.Add(Pair("custom", CustomText(Custom)));
             return string.Join(PairSeparator.ToString(), pairs);
@@ -67,14 +71,19 @@ namespace Xui.Features.Appearance.Client
             {
                 case "theme": Theme = LookPresets.IsTheme(value) ? value : Theme; break;
                 case "accent": Accent = LookPresets.IsAccent(value) ? value : Accent; break;
-                case "text": Text = value == LookPresets.LargeText ? value : LookPresets.NormalText; break;
-                case "font": Font = value; break;
-                case "heading": Heading = value; break;
+                case "text": Text = LookPresets.Known(LookPresets.TextSizes, value); break;
+                case "weight": Weight = LookPresets.Known(LookPresets.Weights, value); break;
+                case "gray": Gray = LookPresets.Known(LookPresets.Grays, value); break;
+                case "font": Font = Fonts.FamilyOf(value); break;
+                case "heading": Heading = Fonts.FamilyOf(value); break;
                 case "compact": Compact = value == On; break;
+                case "hint": KeyHint = value == On; break;
                 case "spot": Spot = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int spot) && spot >= -1 && spot < Pickers.SpotCount ? spot : -1; break;
                 case "custom": Custom = ReadCustom(value) ?? Custom; break;
             }
         }
+
+        private static string Flag(bool on) => on ? On : "0";
 
         private static string Pair(string key, string value) => key + KeySeparator + value;
 

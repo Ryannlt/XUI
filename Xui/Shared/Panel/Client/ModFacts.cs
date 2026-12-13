@@ -3,7 +3,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.Client
 {
-    // What the help column says about a small mod's command: the mod, the rc words, and who may run it.
     public static class ModFacts
     {
         // manifest is null when the mod wrote none.
@@ -19,7 +18,6 @@ namespace Xui.Shared.Panel.Client
 
         private static string WithVersion(string title, ModuleManifest manifest) => string.IsNullOrEmpty(manifest?.Version) ? title : $"{title} {manifest.Version}";
 
-        // The command without its values, as it is typed after rc.
         private static string Words(PanelEntry entry)
         {
             string text = entry.Template.Length > 0 ? entry.Template : entry.Command;

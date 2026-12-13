@@ -8,7 +8,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Maps.View
 {
-    // What only the Maps tab draws, on top of the kit: map pictures, a rotation's word marks, and its two sides with their emblems.
     public sealed class MapFaces
     {
         private const float MarkPad = 14f;
@@ -24,14 +23,12 @@ namespace Xui.Features.Maps.View
 
         public MapPictures Pictures { get; }
 
-        // A word in a rotation's row, such as Now or Queued; it says what the color shows.
         public void Mark(Transform row, string word, Color color)
         {
             TextMeshProUGUI text = Kit.Parts.Fitted(row, word, (TextStyle.Small.Colored(color).Strong(), Sizes.Row));
             KitParts.Size(text.gameObject, text.preferredWidth + MarkPad, Sizes.Row);
         }
 
-        // Attacking vs defending, each with the game's emblem for the faction, or its color while the game has none to give.
         public void Sides(Transform row, (string Attacking, string Defending) sides, float width)
         {
             GameObject cell = Kit.Parts.Node("Sides", row);
@@ -42,7 +39,6 @@ namespace Xui.Features.Maps.View
             Side(cell.transform, sides.Defending);
         }
 
-        // Attacking's or Defending's faction pick: the first row keeps what the rotation or config says, each faction shows its color.
         public void SideDropdown(Transform column, (bool Attacking, string Picked, string FirstLabel) side, (List<string> Factions, Action<string> Picked) pick)
         {
             var request = new PopupRequest { Current = side.Picked, Picked = pick.Picked };

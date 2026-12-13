@@ -7,7 +7,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
 {
-    // The list column's accordion, as the nested mockup draws it: groups, their entries, and an open parent's children indented under it.
     // A top-level row's mark (fold, "+" or number) hangs in the indent, so every top-level label starts on one line.
     public sealed class EntryList
     {
@@ -71,7 +70,6 @@ namespace Xui.Shared.Panel.View
 
         private bool Lists(PanelGroup group) => group.Entries.Exists(Lists) && (!_modsOnly || _presenter.Book.IsMod(group));
 
-        // The pinned commands from every group, in a pill of their own at the top (Ryan, 2026-12-03).
         private void Favorites(Transform list, PanelPage page)
         {
             var pinned = new PanelGroup { Name = FavoritesName };
@@ -83,7 +81,7 @@ namespace Xui.Shared.Panel.View
             PillRow(list, (FavoritesName, PanelPresenter.FavoritesGroup), open);
             if (!open) return;
             _inFavorites = true;
-            if (pinned.Entries.Count == 0) Note(list, "Pin a command with the star after its name to keep it here. Your pins stay on this computer.");
+            if (pinned.Entries.Count == 0) _kit.Frames.PillNote(list, "Pin a command with the star after its name to keep it here. Your pins stay on this computer.");
             else Entries(list, pinned);
             _inFavorites = false;
             _kit.Lists.GroupEnd(list);
@@ -96,7 +94,7 @@ namespace Xui.Shared.Panel.View
             _kit.Frames.Note(note.transform, text, TextStyle.SmallDim);
         }
 
-        // Both off by default, so every command stays listed, Bot control included (Ryan, 2026-11-29); Mods is there only when a mod has commands.
+        // Both are off by default, so every command stays listed; Mods is there only when a mod has commands.
         private void FilterChips(Transform list, PanelPage page)
         {
             GameObject row = _w.Node("Filter", list);
@@ -113,7 +111,6 @@ namespace Xui.Shared.Panel.View
 
         private bool Lists(PanelEntry entry) => !_finding || _presenter.Finder.Lists(entry);
 
-        // A group is a pill with its name on the left and the fold chevron on the right (Ryan, 2026-11-20).
         // While a command search is on, every group with a match is open.
         private void Group(Transform list, PanelGroup group, int index)
         {
@@ -125,7 +122,6 @@ namespace Xui.Shared.Panel.View
             _kit.Lists.GroupEnd(list);
         }
 
-        // A pill's name and the group number its click opens.
         private void PillRow(Transform list, (string Name, int Index) header, bool open)
         {
             string name = header.Name;
@@ -138,7 +134,7 @@ namespace Xui.Shared.Panel.View
             foreach (PanelEntry entry in AddsFirst(group.Entries.FindAll(Lists))) Entry(list, entry, 0);
         }
 
-        // A "+" row at the top level sits first, as the mockup's New program does.
+        // A "+" row at the top level sits first.
         private static List<PanelEntry> AddsFirst(List<PanelEntry> entries)
         {
             List<PanelEntry> ordered = entries.FindAll(e => e.Kind == EntryKinds.Add);
@@ -154,7 +150,6 @@ namespace Xui.Shared.Panel.View
             foreach (PanelEntry child in entry.Children) Entry(list, child, depth + 1);
         }
 
-        // A row sits inside its group's pill (Lists.EntryRow); its label keeps its place from the list's edge.
         private void Row(Transform list, PanelEntry entry, int depth)
         {
             GameObject row = _kit.Lists.EntryRow(list, _presenter.IsPicked(entry), () => _presenter.Pick(entry));
@@ -191,7 +186,6 @@ namespace Xui.Shared.Panel.View
             KitParts.Size(text.gameObject, width, Sizes.Row);
         }
 
-        // A parent reads bold, a child in the smaller size, a "+" row Dim, and anything staged in Gold.
         private TextStyle LabelStyle(PanelEntry entry, int depth)
         {
             TextStyle style = depth > 0 ? TextStyle.Small : TextStyle.Body;

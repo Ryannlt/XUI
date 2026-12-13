@@ -26,7 +26,7 @@ namespace Xui.Features.Bans.Client
         };
 
         // One rc admin bans set per staged rule, split by ; as the panel's run text allows.
-        public static string Rules(IReadOnlyDictionary<string, string> staged)
+        public static string Rules(IEnumerable<KeyValuePair<string, string>> staged)
         {
             var lines = new List<string>();
             foreach (KeyValuePair<string, string> rule in staged) lines.Add($"admin bans set {rule.Key} {Clean(rule.Value)}");

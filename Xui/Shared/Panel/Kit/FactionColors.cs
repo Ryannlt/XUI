@@ -5,7 +5,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // Ryan's faction colors (2026-11-29), on each row's side stripe and each side's section dot.
     public static class FactionColors
     {
         private static readonly Color Red = new(0.824f, 0.235f, 0.235f);

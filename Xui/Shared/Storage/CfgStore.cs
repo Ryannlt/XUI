@@ -32,11 +32,13 @@ namespace Xui.Shared.Storage
         public void Read(string name, Action<string> done) =>
             _files.Read(InFolder(name), text =>
             {
-                if (text != null) done(text);
+                if (text != null || _files.IsUnreadable(InFolder(name))) done(text);
                 else _files.Read(Flat(name), done);
             });
 
-        public bool Write(string name, string text) => _files.Write(_inFolder ? InFolder(name) : Flat(name), text, out _);
+        public bool IsUnreadable(string name) => _files.IsUnreadable(InFolder(name)) || _files.IsUnreadable(Flat(name));
+
+        public bool Write(string name, string text) => !IsUnreadable(name) && _files.Write(_inFolder ? InFolder(name) : Flat(name), text, out _);
 
         private string InFolder(string name) => $"{FolderPath}/{name}";
 

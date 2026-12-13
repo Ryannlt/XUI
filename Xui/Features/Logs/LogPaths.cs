@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Logs
 {
-    // Where hosts using the common holdfastnaw-dedicated layout (BMG and others) keep the game's log files, named after the server config (Ryan, 2026-12-02).
+    // Hosts using the common holdfastnaw-dedicated layout name the game's log files after the server config.
     // A mod can't read the launch line or list a folder, so each file is guessed from the config's name and tried.
     public static class LogPaths
     {

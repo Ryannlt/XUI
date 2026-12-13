@@ -29,7 +29,7 @@ namespace Xui.Features.Bans
         public string Name { get; set; } = string.Empty;
     }
 
-    // Who gave it, and the rank they had, which decides who may lift it later.
+    // The rank they had decides who may lift it later.
     public sealed class SanctionIssuer
     {
         public string Name { get; set; } = string.Empty;
@@ -40,7 +40,6 @@ namespace Xui.Features.Bans
         public string Group { get; set; } = string.Empty;
     }
 
-    // One ban, mute or warning, as kept in the XUI folder's bans.cfg.
     public sealed class Sanction
     {
         public SanctionKind Kind { get; set; }

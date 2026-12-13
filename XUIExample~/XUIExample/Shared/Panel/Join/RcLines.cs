@@ -10,10 +10,10 @@ namespace XUIExample.Shared.Panel.Join
         private (int Player, string Text) _last;
         private int _next;
 
+        // Empty for an empty part, which the game still calls for.
         public string Next(int playerId, string text)
         {
-            string[] lines = (text ?? string.Empty).Split(new[] { Separator }, StringSplitOptions.RemoveEmptyEntries);
-            if (lines.Length == 0) return string.Empty;
+            string[] lines = (text ?? string.Empty).Split(Separator);
             if (_last != (playerId, text) || _next >= lines.Length) _next = 0;
 
             _last = (playerId, text);

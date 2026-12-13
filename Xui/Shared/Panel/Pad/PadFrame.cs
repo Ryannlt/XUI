@@ -8,9 +8,9 @@ using Object = UnityEngine.Object;
 
 namespace Xui.Shared.Panel.Pad
 {
-    // The pad selection outlines the selected control in its own shape (Ryan, 2026-12-07): a slanted button's slant, a pill's pill, a thumb's circle, a box's rounded box.
+    // The outline takes the selected control's own shape: a slanted button's slant, a pill's pill, a thumb's circle, a box's rounded box.
     // The outline is a child of the control's own graphic, so it moves and scrolls with it and goes when a rebuild takes the control away.
-    // It sits just inside the control's edge, since a column's mask clipped an outline drawn outside it (Ryan, 2026-12-07).
+    // It sits just inside the control's edge, since a column's mask would clip an outline drawn outside it.
     // Only the outline is Gold, never the text in the control; a row's own label beside its only control turns Gold.
     public sealed class PadFrame
     {
@@ -36,7 +36,7 @@ namespace Xui.Shared.Panel.Pad
             _for = selected;
             TintRowLabel(selected);
             Graphic shape = selected.targetGraphic != null ? selected.targetGraphic : selected.GetComponent<Graphic>();
-            _ring = shape is SlantedGraphic slanted ? Ring(slanted.transform, outline => { outline.Lean = slanted.Lean; outline.Radius = slanted.Radius; }) : RoundRing(shape, selected.transform);
+            _ring = shape is SlantedGraphic slanted ? SlantRing(slanted) : RoundRing(shape, selected.transform);
         }
 
         public void Hide()
@@ -47,31 +47,28 @@ namespace Xui.Shared.Panel.Pad
             _for = null;
         }
 
-        // A pill or rounded box gets its ring as geometry too: a stretched one-pixel sprite landed on half pixels and lost its top edge (Ryan, 2026-12-10).
+        private GameObject SlantRing(SlantedGraphic slanted)
+        {
+            SlantedGraphic outline = Ring(slanted.transform);
+            outline.Boxed = false;
+            outline.Lean = slanted.Lean;
+            outline.Radius = slanted.Radius;
+            return outline.gameObject;
+        }
+
         // The ring rounds the same corners as the control's own sprite, so a box rounded only at the bottom gets square top corners.
         private GameObject RoundRing(Graphic shape, Transform fallback)
         {
             Sprite sprite = shape is Image image ? image.sprite : null;
-            float radius = sprite == _w.Shapes.Pill ? PillRound : Sizes.Corner - Sizes.Ring;
-            Corners corners = _w.Shapes.CornersOf(sprite);
-            return Ring(shape != null ? shape.transform : fallback, outline => { outline.Radius = radius; outline.Boxed = true; outline.Rounded = corners; });
+            SlantedGraphic outline = Ring(shape != null ? shape.transform : fallback);
+            if (sprite == _w.Shapes.Pill) outline.Radius = PillRound;
+            outline.Rounded = _w.Shapes.CornersOf(sprite);
+            return outline.gameObject;
         }
 
-        private GameObject Ring(Transform parent, System.Action<SlantedGraphic> shaped)
+        private SlantedGraphic Ring(Transform parent)
         {
-            GameObject ring = Node(parent);
-            ring.AddComponent<CanvasRenderer>();
-            var outline = ring.AddComponent<SlantedGraphic>();
-            shaped(outline);
-            outline.Ring = Sizes.Ring;
-            outline.color = Palette.Gold;
-            outline.raycastTarget = false;
-            return ring;
-        }
-
-        private GameObject Node(Transform parent)
-        {
-            GameObject ring = _w.Overlay("PadRing", parent);
+            SlantedGraphic ring = _w.Ring(parent, Palette.Gold);
             ring.transform.SetAsLastSibling();
             return ring;
         }

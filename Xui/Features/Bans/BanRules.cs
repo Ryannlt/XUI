@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Bans
 {
-    // The server's own choices for the Bans tab, kept as rule lines in bans.cfg and changed by superadmins with rc admin bans set.
     public sealed class BanRules
     {
         private const int DefaultKickAt = 3;
@@ -12,7 +11,7 @@ namespace Xui.Features.Bans
 
         public static readonly string[] DefaultReasons = { "Teamkilling", "Toxic chat", "Mic spam", "Spawn camping", "Ghosting", "Ignoring event rules", "Cheating", "Other" };
 
-        // Warnings that kick and that ban; 0 never does it on its own (Ryan, 2026-12-01).
+        // How many active warnings kick and how many ban; 0 never does it on its own.
         public int KickAt { get; set; } = DefaultKickAt;
 
         public int BanAt { get; set; } = DefaultBanAt;

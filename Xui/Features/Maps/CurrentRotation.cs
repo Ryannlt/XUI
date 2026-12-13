@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Maps
 {
-    // The map OnRoundDetails names is the MapNames word, or the mod's name for a ModMap (Legacy MapVotingManager.GetMapName).
+    // OnRoundDetails names the map by its MapNames word, or by the mod's name for a ModMap.
     // XUI's own change wins when it matches; otherwise the game went on from the last rotation, skipping any its player count rules out, so the first match after it is taken.
     public static class CurrentRotation
     {

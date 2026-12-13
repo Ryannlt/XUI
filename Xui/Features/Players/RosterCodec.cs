@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using Holdfast.Modding;
 using Xui.Shared.Panel.Protocol;
 using Xui.Shared.Players;
+using static Xui.Shared.Panel.PageJson;
 
 namespace Xui.Features.Players
 {
-    // RosterData as the page's data text: short keys, since a full server sends 150 rows.
+    // Short keys, since a full server sends 150 rows.
     public static class RosterCodec
     {
         public static string Write(RosterData data)
@@ -50,41 +51,21 @@ namespace Xui.Features.Players
         {
             var player = new RosterPlayer
             {
-                PlayerId = Int(json, "id"), Name = Str(json, "name"), RegimentTag = Str(json, "tag"), IsBot = Flag(json, "bot"), IsAlive = Flag(json, "alive"),
-                Side = (PlayerSide)Int(json, "side"), Platform = Str(json, "plat"), Allowed = Indexes(json, "allowed"),
+                PlayerId = (int)Number(json, "id"), Name = Str(json, "name"), RegimentTag = Str(json, "tag"), IsBot = Flag(json, "bot"), IsAlive = Flag(json, "alive"),
+                Side = (PlayerSide)(int)Number(json, "side"), Platform = Str(json, "plat"), Allowed = Indexes(json, "allowed"),
             };
-            if (json.ContainsKey("class")) player.Spawn = new SpawnState { Faction = (FactionCountry)Int(json, "faction"), PlayerClass = (PlayerClass)Int(json, "class") };
+            if (json.ContainsKey("class")) player.Spawn = new SpawnState { Faction = (FactionCountry)(int)Number(json, "faction"), PlayerClass = (PlayerClass)(int)Number(json, "class") };
             return player;
         }
 
         private static List<int> Indexes(Dictionary<string, object> json, string name)
         {
             var result = new List<int>();
-            if (!json.TryGetValue(name, out object value) || value is not List<object> items) return result;
-
-            foreach (object item in items)
+            foreach (object item in Items(json, name))
             {
                 if (item is double number) result.Add((int)number);
             }
             return result;
         }
-
-        private static List<Dictionary<string, object>> Objects(Dictionary<string, object> json, string name)
-        {
-            var result = new List<Dictionary<string, object>>();
-            if (!json.TryGetValue(name, out object value) || value is not List<object> items) return result;
-
-            foreach (object item in items)
-            {
-                if (item is Dictionary<string, object> child) result.Add(child);
-            }
-            return result;
-        }
-
-        private static string Str(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is string text ? text : string.Empty;
-
-        private static bool Flag(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is true;
-
-        private static int Int(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is double number ? (int)number : 0;
     }
 }

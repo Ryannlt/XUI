@@ -7,7 +7,6 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Bans.View
 {
-    // The right column of the Bans tab: a picked row's details with its lift and record, or the Act on a player form.
     public sealed class BansSide
     {
         private const int RecordLines = 6;

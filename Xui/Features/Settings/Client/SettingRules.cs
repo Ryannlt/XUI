@@ -2,7 +2,6 @@ using System;
 
 namespace Xui.Features.Settings.Client
 {
-    // The Settings tab's rules for a value: what it is now, whether it differs from the default, and whether the config changed it.
     public static class SettingRules
     {
         // A switch's default is stored as true or false, and get prints True or False.
@@ -13,7 +12,6 @@ namespace Xui.Features.Settings.Client
             return string.Equals(setting.Default, "true", StringComparison.OrdinalIgnoreCase) ? SettingValues.True : SettingValues.False;
         }
 
-        // The value get read this map, or the default while it couldn't be read.
         public static string NowOf(SettingSpec setting, SettingsData data) => data.Live.TryGetValue(setting.Name, out string value) ? value : DefaultOf(setting);
 
         public static bool IsChanged(SettingSpec setting, SettingsData data)
@@ -23,7 +21,7 @@ namespace Xui.Features.Settings.Client
             return !SettingValues.Same(value, DefaultOf(setting));
         }
 
-        // The Changed by config button: what the config set to something other than the default, leaving out what the rotation itself needs (Ryan, 2026-12-03).
+        // What the config set to something other than the default, leaving out what the rotation itself needs.
         public static bool IsConfigChange(SettingSpec setting, SettingsData data)
         {
             if (setting.RotationRequired || !HasConfig(setting, data, out string value)) return false;
@@ -44,7 +42,6 @@ namespace Xui.Features.Settings.Client
             return false;
         }
 
-        // The search looks in the label, the variable name and the help.
         public static bool Matches(SettingSpec setting, string search)
         {
             if (string.IsNullOrEmpty(search)) return true;

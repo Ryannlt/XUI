@@ -9,7 +9,7 @@ namespace Xui.Shared.Panel.Pad
         Other,
     }
 
-    // Where each pad button's picture sits in the game's own pad sheets, which name every glyph the same on every pad (probe, 2026-12-10).
+    // The game's pad sheets name every glyph the same on every pad.
     // The buttons follow PadReader.BindingOf: Press is the bottom face button, Find the top one, the page buttons the triggers.
     public static class PadGlyphNames
     {

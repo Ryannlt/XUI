@@ -6,7 +6,7 @@ using UnityEngine;
 // This file is copied into every module (shared code is copied), so a change goes into every copy and the protocol version.
 namespace XUIExample.Shared.Panel.Protocol
 {
-    // What one player may do, as XUI posts it under the rendezvous root (2.2): "rights <player id> <rank> <immunity> <grants joined by commas>".
+    // What one player may do, as XUI posts it under the rendezvous root: "rights <player id> <rank> <immunity> <grants joined by commas>".
     // The entries are in the server's own scene, so the modules' servers read them and no client ever does.
     // A player without an entry has no rank, and a module refuses them everything but its Everyone commands.
     public sealed class PlayerRights

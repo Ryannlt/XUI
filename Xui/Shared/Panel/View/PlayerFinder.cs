@@ -9,8 +9,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
 {
-    // Find a player, in the Commands tab's top bar and in a command's Player option: a field whose matches drop down while the player types, eight at most.
-    // Once picked, the player shows as a chip with an X; the bar's chip reads Acting on, as in the mockup.
     public sealed class PlayerFinder
     {
         private const string Hint = "Find a player: name, tag or id";
@@ -34,7 +32,6 @@ namespace Xui.Shared.Panel.View
             _presenter = presenter;
         }
 
-        // Above the columns, on a page with commands that take a player: the player they act on, then the command search.
         public void Bar(Transform body, PanelPage page)
         {
             if (!CommandFinder.Serves(page)) return;

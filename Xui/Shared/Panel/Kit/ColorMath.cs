@@ -18,7 +18,7 @@ namespace Xui.Shared.Panel.Kit
         public float Value { get; }
     }
 
-    // Written by hand, since IL2CPP strips Color.HSVToRGB from what the game never calls.
+    // Written by hand, since IL2CPP strips Unity's color helpers from what the game never calls.
     public static class ColorMath
     {
         private const float Turn = 360f;
@@ -64,7 +64,7 @@ namespace Xui.Shared.Panel.Kit
             return (Math.Max(x, y) + Flare) / (Math.Min(x, y) + Flare);
         }
 
-        public static float Luminance(Color color) => RedWeight * Linear(color.r) + GreenWeight * Linear(color.g) + BlueWeight * Linear(color.b);
+        private static float Luminance(Color color) => RedWeight * Linear(color.r) + GreenWeight * Linear(color.g) + BlueWeight * Linear(color.b);
 
         private static float Linear(float channel) => channel <= LinearBelow ? channel / LinearScale : (float)Math.Pow((channel + GammaOffset) / GammaScale, Gamma);
 

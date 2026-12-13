@@ -22,7 +22,6 @@ namespace Xui.Features.Logs
         Other,
     }
 
-    // What an Admin row is.
     public static class AdminKinds
     {
         public const string Command = "Command";
@@ -41,7 +40,6 @@ namespace Xui.Features.Logs
         }
     }
 
-    // Letters in a row's marks.
     public static class LogMarks
     {
         public const char Teamkill = 't';

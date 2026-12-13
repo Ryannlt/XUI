@@ -1,10 +1,8 @@
 using Xui.Shared.Game;
 using Xui.Shared.Logging;
-using Xui.Shared.Players;
 
 namespace Xui.Features.Settings
 {
-    // What the Settings feature's server classes share, built once by SettingsFeature.
     public sealed class SettingsParts
     {
         public SettingsIndex Index { get; set; }
@@ -15,7 +13,7 @@ namespace Xui.Features.Settings
 
         public GameConsole Console { get; set; }
 
-        public PlayerRegistry Players { get; set; }
+        public AdminFeed Feed { get; set; }
 
         public ModLog Log { get; set; }
     }

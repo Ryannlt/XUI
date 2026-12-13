@@ -3,7 +3,6 @@ using Xui.Features.Core;
 
 namespace Xui.Features.Settings
 {
-    // The game's console text for variables: what get prints back, and a set line heard from the config or an rc.
     public static class ConsoleText
     {
         private const string Arrow = "=>";

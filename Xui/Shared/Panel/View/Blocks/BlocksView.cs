@@ -6,7 +6,7 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View.Blocks
 {
-    // One block type's builder; there is one per type, picked by the block's type name (Factory Method), and a new block type is one more builder.
+    // A builder is picked by the block's type name, so a new block type is one more builder.
     public interface IBlockBuilder
     {
         string Type { get; }
@@ -14,7 +14,6 @@ namespace Xui.Shared.Panel.View.Blocks
         void Build(BlockContext ctx, Transform parent, PanelBlock block);
     }
 
-    // A module's blocks page (layout "blocks", protocol v2), drawn from the kit's elements so it looks and works like XUI's own tabs.
     // The module keeps every rule: a press sends its run text and the module answers with the page again.
     // Only a table's filter text, its folded sections and the scroll stay on the client.
     public sealed class BlocksView : ILayoutView
@@ -51,7 +50,6 @@ namespace Xui.Shared.Panel.View.Blocks
         }
     }
 
-    // What every builder works with: the kit, the page, the way back to the module, and the state kept on the client.
     public sealed class BlockContext
     {
         private readonly PanelPresenter _presenter;

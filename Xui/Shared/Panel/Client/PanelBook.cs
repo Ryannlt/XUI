@@ -4,7 +4,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.Client
 {
-    // One top tab of the panel: a module's tab with its pages, as the server last sent them.
     public sealed class PanelTab
     {
         public PanelTab(string module, string name)
@@ -39,7 +38,6 @@ namespace Xui.Shared.Panel.Client
         public bool IsReady => !Denied && Pages.Count > 0 && !Pages.Contains(null);
     }
 
-    // Every tab the server has described to this player.
     public sealed class PanelBook
     {
         private readonly Dictionary<string, PanelTab> _tabs = new();

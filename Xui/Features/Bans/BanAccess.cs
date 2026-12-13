@@ -6,7 +6,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Bans
 {
-    // Who may give, lift and see bans, mutes and warnings, on top of the grants, restrictions and immunity every panel command goes through.
     public sealed class BanAccess
     {
         public const string ViewAccess = CommandRule.AccessPrefix + "admin.bans";
@@ -55,7 +54,6 @@ namespace Xui.Features.Bans
         // Warn and kick take no options, so the grant alone decides; ban and mute go by MayGiveLength.
         public bool MayGive(int actorId, string word) => _core.Check(actorId, $"admin {word} {Me} {SampleReason}").IsAllowed;
 
-        // Whether this viewer's restrictions let them give this length.
         public bool MayGiveLength(int actorId, string word, string length) =>
             _core.Check(actorId, word == "mute" ? $"admin mute {Me} chat {length} {SampleReason}" : $"admin ban {Me} {length} {SampleReason}").IsAllowed;
 

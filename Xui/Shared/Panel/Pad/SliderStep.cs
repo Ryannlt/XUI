@@ -1,7 +1,7 @@
 
 namespace Xui.Shared.Panel.Pad
 {
-    // Left and right on a slider move it a fiftieth of its range, as ClosingCircle's panel does; a whole-number slider moves at least one.
+    // A fiftieth of the slider's range; a whole-number slider moves at least one.
     public static class SliderStep
     {
         private const float Steps = 50f;

@@ -15,23 +15,23 @@ namespace Xui.Shared.Panel.Kit
         public ConfirmButtons(PanelPresenter presenter)
         {
             _presenter = presenter;
-            _presenter.ConfirmEnded += ShowAllPlain;
+            _presenter.Confirms.Ended += ShowAllPlain;
         }
 
-        public void Dispose() => _presenter.ConfirmEnded -= ShowAllPlain;
+        public void Dispose() => _presenter.Confirms.Ended -= ShowAllPlain;
 
         // Called before content is drawn again, since the old buttons are going.
         public void Forget() => _live.Clear();
 
-        // show draws the button armed (true) or plain; the click acts only on the second press within the presenter's ConfirmSeconds.
+        // show draws the button armed (true) or plain; the click acts only on the second press in time.
         public Action Attach(Button button, ButtonSpec spec, Action<bool> show)
         {
             string key = KeyFor(_presenter.CurrentTabKey, spec.ConfirmKey);
             _live.Add((button, show));
-            show(_presenter.IsArmed(key));
+            show(_presenter.Confirms.IsArmed(key));
             return () =>
             {
-                if (_presenter.PressConfirm(key)) spec.Clicked?.Invoke();
+                if (_presenter.Confirms.Press(key)) spec.Clicked?.Invoke();
                 else show(true);
             };
         }

@@ -5,8 +5,7 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Logs
 {
-    // Who may see which log, and what each row's buttons may run on whom (Ryan, 2026-12-02).
-    // Moderator and up see every log by default, both sides' chat included; the game's own files are superadmin only until a group is granted them.
+    // Moderator and up see every log by default, both sides' chat included; the game's own files are for admins until a group is granted them, which is the server owner's call since they can show positions.
     public sealed class LogsAccess
     {
         public const string ViewAccess = CommandRule.AccessPrefix + "admin.logs";
@@ -16,7 +15,6 @@ namespace Xui.Features.Logs
         private const string SampleText = "x";
         private const string AdminChannel = "Admin";
 
-        // Each LogAction's run text, checked per viewer and target as the Players tab does.
         private static readonly string[] Templates =
         {
             "admin warn {id} " + SampleText, "admin kick {id} " + SampleText, "admin ban {id} 10m " + SampleText, "serverAdmin slay {id}", "serverAdmin revive {id}",
@@ -42,13 +40,19 @@ namespace Xui.Features.Logs
 
         public bool MaySeeFiles(int viewerId) => _gate.MayRun(viewerId, FilesAccess, Category);
 
-        // Admin chat is only for those logged in with rc or on the admin list, whatever a group is granted (Ryan, 2026-12-02).
-        public bool MaySeeAdminChat(int viewerId) => _gate.IsAdmin(viewerId) || _gate.IsSuperadmin(viewerId);
+        // Admin chat is only for those logged in with rc or on the admin list, whatever a group is granted.
+        public bool MaySeeAdminChat(int viewerId) => _gate.IsAdmin(viewerId);
 
-        // The rows this viewer may read: admin chat is taken out for everyone below rc admin.
         public List<LogRow> Visible(int viewerId, List<LogRow> rows) => MaySeeAdminChat(viewerId) ? rows : rows.FindAll(row => !IsAdminChat(row));
 
         public static bool IsAdminChat(LogRow row) => row.Kind == LogKind.Chat && string.Equals(row.Detail, AdminChannel, System.StringComparison.OrdinalIgnoreCase);
+
+        // The same for a line of a chat file, the game's or XUI's own.
+        public bool MaySeeLine(int viewerId, string line) => MaySeeAdminChat(viewerId) || !IsAdminChatLine(line);
+
+        public static bool IsAdminChatLine(string line) =>
+            line.IndexOf(AdminChannel, System.StringComparison.OrdinalIgnoreCase) >= 0
+            && (GameChatFile.Read(line, AdminChannel).Count > 0 || LogFileText.Read(line, System.DateTime.UnixEpoch).Exists(IsAdminChat));
 
         public bool MaySee(int viewerId, LogMode mode) => mode switch
         {
@@ -63,7 +67,6 @@ namespace Xui.Features.Logs
             Logs = MayView(viewerId), Chat = MaySeeChat(viewerId), Files = MaySeeFiles(viewerId), Setup = IsSuperadmin(viewerId), AdminChat = MaySeeAdminChat(viewerId),
         };
 
-        // The players these rows name who are still on, each with the actions this viewer may run on them.
         public List<LogTarget> TargetsOf(int viewerId, List<LogRow> rows)
         {
             var targets = new List<LogTarget>();

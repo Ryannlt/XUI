@@ -1,10 +1,9 @@
 using System.Collections.Generic;
+using System.Text;
 using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.Client
 {
-    // Turns an entry and the values picked for its options into the text an admin would type after rc.
-    // The same rules as the agreed mockup, so the panel sends what the mockup showed.
     public static class CommandText
     {
         public const string On = "true";
@@ -13,6 +12,12 @@ namespace Xui.Shared.Panel.Client
         {
             return entry.Template.Length > 0 ? FromTemplate(entry, values) : FromOptions(entry, values);
         }
+
+        // The server splits a run on ";", so a reason or message typed with one would lose its end and be refused.
+        public static string OneCommand(string typed) => typed.Replace(';', ',');
+
+        // Any command's own field is the run itself, where ";" between commands is meant.
+        public static bool IsWholeCommand(PanelEntry entry, PanelOption option) => entry.Template == $"{{{option.Name}}}";
 
         public static string WithPrefix(string prefix, string command) => $"{prefix} {command}";
 
@@ -42,24 +47,27 @@ namespace Xui.Shared.Panel.Client
             return string.Join(",", parts);
         }
 
+        // Filled from left to right, so braces inside a typed value are never taken for a placeholder.
+        // A placeholder no option fills drops the whole part, so a module's slip never reaches the rc as "{name}".
         private static string FillPart(string part, Dictionary<string, string> filled)
         {
-            string result = part;
-            foreach (KeyValuePair<string, string> pair in filled)
+            var text = new StringBuilder();
+            int at = 0;
+            while (TryPlaceholder(part, at, out int open, out int close))
             {
-                string placeholder = "{" + pair.Key + "}";
-                if (!result.Contains(placeholder)) continue;
-                if (pair.Value.Length == 0) return string.Empty;
-                result = result.Replace(placeholder, pair.Value);
+                if (!filled.TryGetValue(part.Substring(open + 1, close - open - 1), out string value) || value.Length == 0) return string.Empty;
+
+                text.Append(part, at, open - at).Append(value);
+                at = close + 1;
             }
-            return HasPlaceholder(result) ? string.Empty : result;
+            return text.Append(part, at, part.Length - at).ToString();
         }
 
-        // A placeholder no option fills drops out, so a module's slip never reaches the rc as "{name}".
-        private static bool HasPlaceholder(string text)
+        private static bool TryPlaceholder(string part, int from, out int open, out int close)
         {
-            int open = text.IndexOf('{');
-            return open >= 0 && text.IndexOf('}', open) > open;
+            open = part.IndexOf('{', from);
+            close = open < 0 ? -1 : part.IndexOf('}', open);
+            return close > open;
         }
 
         private static string FromOptions(PanelEntry entry, IReadOnlyDictionary<string, string> values)

@@ -1,20 +1,12 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Players.View
 {
-    // The Split layout's action icons, drawn once at runtime from strokes on a 16-unit grid like the mockup's SVGs, since the game has no sprite for these actions.
-    // A path is polylines split by |, each a run of x y pairs with y down; a single pair is a dot.
+    // StrokeIcon paths, since the game has no sprite for these actions.
     public sealed class ActionIcons
     {
-        private const int Pixels = 48;
-        private const int Pair = 2;
-        private const float Grid = 16f;
-        private const float Stroke = 1.8f;
-        private const float Half = 0.5f;
-        private const float PixelsPerUnit = 100f;
         private const string Bubble = "2 3 14 3 14 11 6 11 3 14 3 11 2 11 2 3";
         private const string Mic = "6 3 10 3 10 9 6 9 6 3 | 4 8 5 10.5 8 12 11 10.5 12 8 | 8 12 8 14";
 
@@ -39,7 +31,13 @@ namespace Xui.Features.Players.View
             { "More", "4 8 | 8 8 | 12 8" },
         };
 
+        private readonly Shapes _shapes;
         private readonly Dictionary<string, Sprite> _made = new();
+
+        public ActionIcons(Shapes shapes)
+        {
+            _shapes = shapes;
+        }
 
         // Null for an action with no drawn icon, so the caller falls back to its label.
         public Sprite For(string label)
@@ -47,57 +45,7 @@ namespace Xui.Features.Players.View
             if (_made.TryGetValue(label, out Sprite sprite)) return sprite;
             if (!Paths.TryGetValue(label, out string path)) return null;
 
-            var texture = new Texture2D(Pixels, Pixels, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            texture.SetPixels32(Draw(Parse(path)));
-            texture.Apply();
-            sprite = Sprite.Create(texture, new Rect(0, 0, Pixels, Pixels), new Vector2(Half, Half), PixelsPerUnit);
-            _made[label] = sprite;
-            return sprite;
-        }
-
-        private static List<float[]> Parse(string path)
-        {
-            var lines = new List<float[]>();
-            foreach (string part in path.Split('|'))
-            {
-                string[] words = part.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                lines.Add(Array.ConvertAll(words, word => float.Parse(word, CultureInfo.InvariantCulture)));
-            }
-            return lines;
-        }
-
-        // White strokes, anti-aliased by each pixel's distance to the nearest line; the Image tints them.
-        private static Color32[] Draw(List<float[]> lines)
-        {
-            var pixels = new Color32[Pixels * Pixels];
-            float unit = Grid / Pixels;
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                var point = new Vector2((i % Pixels + Half) * unit, Grid - (i / Pixels + Half) * unit);
-                float cover = Mathf.Clamp01((Stroke * Half - Distance(lines, point)) / unit + Half);
-                pixels[i] = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)(cover * byte.MaxValue));
-            }
-            return pixels;
-        }
-
-        private static float Distance(List<float[]> lines, Vector2 point)
-        {
-            float nearest = float.MaxValue;
-            foreach (float[] line in lines)
-            {
-                if (line.Length == Pair) nearest = Mathf.Min(nearest, Vector2.Distance(point, At(line, 0)));
-                for (int i = 0; i + Pair < line.Length; i += Pair) nearest = Mathf.Min(nearest, ToSegment(point, At(line, i), At(line, i + Pair)));
-            }
-            return nearest;
-        }
-
-        private static Vector2 At(float[] line, int index) => new(line[index], line[index + 1]);
-
-        private static float ToSegment(Vector2 point, Vector2 from, Vector2 to)
-        {
-            Vector2 along = to - from;
-            float t = Mathf.Clamp01(Vector2.Dot(point - from, along) / Mathf.Max(along.sqrMagnitude, float.Epsilon));
-            return Vector2.Distance(point, from + along * t);
+            return _made[label] = StrokeIcon.Draw(_shapes, path);
         }
     }
 }

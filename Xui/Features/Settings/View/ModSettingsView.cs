@@ -10,7 +10,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Settings.View
 {
-    // Settings' Mods section: a pill per mod, a row per setting, the hovered one's help on the right, and one Apply for all of them.
     public sealed class ModSettingsView : IBarView
     {
         private const string ListName = "List";
@@ -89,7 +88,6 @@ namespace Xui.Features.Settings.View
             _kit.Lists.GroupEnd(list);
         }
 
-        // Inset inside the pill's width, as the Server section's rows are.
         private void Row(Transform list, PanelEntry entry)
         {
             GameObject slot = _w.Node(EntryIndex.NameOf(entry), list);
@@ -97,7 +95,7 @@ namespace Xui.Features.Settings.View
             GameObject row = _w.Node("Setting", slot.transform);
             KitParts.Grow(row, 0f).minHeight = Sizes.Control + Sizes.Gap;
             _w.Row(row, Sizes.Gap, new RectOffset(RowPad, RowPad, 0, 0)).childAlignment = TextAnchor.MiddleLeft;
-            Image fill = _w.Box(row, entry == _presenter.Hovered ? Palette.Hover : Color.clear, Color.clear);
+            Image fill = _w.Box(row, entry == _presenter.Hovered ? Palette.RowHover : Color.clear, Color.clear);
             KitParts.OnHover(row, () => Hover(entry));
             TextMeshProUGUI label = _w.Text(row.transform, entry.Label, TextStyle.Body.Colored(LabelColorOf(entry)));
             KitParts.Size(label.gameObject, LabelWidth, Sizes.Control).flexibleWidth = 0f;
@@ -123,7 +121,7 @@ namespace Xui.Features.Settings.View
         {
             if (!_presenter.Hover(entry)) return;
 
-            foreach ((PanelEntry other, Image fill, _) in _rows) fill.color = other == entry ? Palette.Hover : Color.clear;
+            foreach ((PanelEntry other, Image fill, _) in _rows) fill.color = other == entry ? Palette.RowHover : Color.clear;
             BuildHelp();
         }
 

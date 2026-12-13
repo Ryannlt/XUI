@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Access
 {
-    // The server's admins file: one SteamID64 per line, anything after # a comment (the format Test-BetaMods.ps1 and HBox's Play write).
+    // One SteamID64 per line, anything after # a comment.
     public static class AdminsFileText
     {
         private const char Comment = '#';
@@ -23,12 +23,13 @@ namespace Xui.Features.Access
         }
 
         // Keeps the file's own line ending, and never joins the new line onto a last line that has none.
+        // A line break in the note, which holds the player's name, would add another Steam id.
         public static string WithAdmin(string text, ulong steamId, string note)
         {
             text ??= string.Empty;
             string newline = text.Contains("\r\n") ? "\r\n" : "\n";
             string start = text.Length == 0 || text.EndsWith("\n", StringComparison.Ordinal) ? text : text + newline;
-            return $"{start}{steamId} {Comment} {note}{newline}";
+            return $"{start}{steamId} {Comment} {note.Replace('\n', ' ').Replace('\r', ' ')}{newline}";
         }
     }
 }

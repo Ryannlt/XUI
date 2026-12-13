@@ -1,10 +1,10 @@
 using System;
+using Xui.Shared;
 using Xui.Shared.Runtime;
 using Xui.Shared.Storage;
 
 namespace Xui.Features.Logs
 {
-    // The Server files mode: a page of the game's own log files, or of XUI's day file, read on request and never live.
     // The game writes its files only when the server's launch line names them, and a mod can't read the launch line, so Setup holds each path.
     public sealed class LogFiles
     {
@@ -25,7 +25,7 @@ namespace Xui.Features.Logs
         public string PathOf(string source)
         {
             if (LogFileText.TryDay(source, out DateTime day)) return _days.PathOf(day);
-            if (Files == null || !Enum.TryParse(source, true, out GameLog log) || int.TryParse(source, out _)) return string.Empty;
+            if (Files == null || !EnumParser.TryParseStrict(source, out GameLog log)) return string.Empty;
 
             return FileTail.FullPath(_rules().FileOf(log), Files.Folder);
         }
@@ -37,15 +37,16 @@ namespace Xui.Features.Logs
             if (path.Length > 0) Files.Read(path, text => done(GameChatFile.Read(text, channel)));
         }
 
-        public void Read(string source, int page, Action<FileTail> done)
+        // shows picks the lines this reader may see.
+        public void Read((string Source, int Page) wanted, Predicate<string> shows, Action<FileTail> done)
         {
-            string path = PathOf(source);
+            string path = PathOf(wanted.Source);
             if (path.Length == 0)
             {
-                done(FileTail.Failed(Files == null ? "XUI can't reach files on this server." : $"No path is set for {source}. Add it in Setup."));
+                done(FileTail.Failed(Files == null ? "XUI can't reach files on this server." : $"No path is set for {wanted.Source}. Add it in Setup."));
                 return;
             }
-            Files.Read(path, text => done(text == null ? FileTail.Failed($"Could not read {path}.") : FileTail.Of(text, page)));
+            Files.Read(path, text => done(text == null ? FileTail.Failed($"Could not read {path}.") : FileTail.Of(text, wanted.Page, shows)));
         }
     }
 }

@@ -7,13 +7,12 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Bans.View
 {
-    // The list half of the Bans tab: each mode's chips, header and rows, cut to the columns marked Narrow while the side column is open.
     public sealed class BansLists
     {
         private const float ChipsHeight = 40f;
         private const float ChipsWidth = 640f;
         private const float Grow = 0f;
-        private const float Wide = 220f;
+        private const float Name = 200f;
         private const float NarrowWide = 150f;
         private const float By = 100f;
         private const float When = 110f;
@@ -24,19 +23,19 @@ namespace Xui.Features.Bans.View
 
         private static readonly Column[] BanColumns =
         {
-            new("Player", Grow, true, true), new("Reason", Wide, true), new("By", By), new("Banned", When), new("Ends", Ends, true), new("Where", Where),
+            new("Player", Name, true, true), new("Reason", Grow, true), new("By", By), new("Banned", When), new("Ends", Ends, true), new("Where", Where),
         };
         private static readonly Column[] MuteColumns =
         {
-            new("Player", Grow, true, true), new("Mutes", Kind, true), new("Reason", Wide), new("By", By), new("Muted", When), new("Ends", Ends, true),
+            new("Player", Name, true, true), new("Mutes", Kind, true), new("Reason", Grow, true), new("By", By), new("Muted", When), new("Ends", Ends, true),
         };
         private static readonly Column[] WarningColumns =
         {
-            new("Player", Grow, true, true), new("Active", Kind, true), new("Last reason", Wide, true), new("Last by", By), new("Last", When),
+            new("Player", Name, true, true), new("Active", Kind, true), new("Last reason", Grow, true), new("Last by", By), new("Last", When),
         };
         private static readonly Column[] RecordColumns =
         {
-            new("When", When, true), new("Admin", By), new("Action", Action, true), new("Player", Grow, true, true), new("Detail", Wide),
+            new("When", When, true), new("Admin", By), new("Action", Action, true), new("Player", Name, true, true), new("Detail", Grow, true),
         };
 
         private readonly UiKit _kit;
@@ -66,7 +65,7 @@ namespace Xui.Features.Bans.View
 
         private ScrollRect Bans(Transform column)
         {
-            List<(BanRow Row, int Index)> shown = _presenter.Shown(BanRowKind.Ban);
+            List<BanRow> shown = _presenter.Shown(BanRowKind.Ban);
             var chips = new List<ButtonSpec>
             {
                 new("XUI bans", () => _presenter.ToggleChip(BansChip.Xui), _presenter.Has(BansChip.Xui)),
@@ -74,9 +73,9 @@ namespace Xui.Features.Bans.View
                 new("Ended in the last 30 days", () => _presenter.ToggleChip(BansChip.Ended), _presenter.Has(BansChip.Ended)),
             };
             _kit.Frames.ChipBand(column, chips, (ChipsWidth, $"{shown.Count} shown"));
-            Transform list = List(column, BanColumns, out ScrollRect scroll);
-            if (shown.Count == 0) _kit.Frames.Empty(list, _presenter.Search.Length > 0 ? "No ban matches. Clear the search or turn on the chips above." : "No one is banned. New bans a player, or use rc admin ban.");
-            foreach ((BanRow row, int index) in shown)
+            LongList list = List(column, BanColumns, out ScrollRect scroll);
+            if (shown.Count == 0) _kit.Frames.Empty(scroll.content, _presenter.Search.Length > 0 ? "No ban matches. Clear the search or turn on the chips above." : "No one is banned. New bans a player, or use rc admin ban.");
+            foreach (BanRow row in shown)
             {
                 string reason = row.Kind == BanRowKind.GameList ? "No reason in the game's list" : row.Reason;
                 Draw(list, new ListRow(BansPresenter.KeyOf(row), !row.IsActive, row.Name, reason, Or(row.By), BansTime.Ago(Now, row.At), BansTime.Ends(Now, row), WhereOf(row)));
@@ -86,10 +85,10 @@ namespace Xui.Features.Bans.View
 
         private ScrollRect Mutes(Transform column)
         {
-            List<(BanRow Row, int Index)> shown = _presenter.Shown(BanRowKind.Mute);
-            Transform list = List(column, MuteColumns, out ScrollRect scroll);
-            if (shown.Count == 0) _kit.Frames.Empty(list, "No one is muted. New mutes a player's chat, voice or both, for a while or for good.");
-            foreach ((BanRow row, int index) in shown)
+            List<BanRow> shown = _presenter.Shown(BanRowKind.Mute);
+            LongList list = List(column, MuteColumns, out ScrollRect scroll);
+            if (shown.Count == 0) _kit.Frames.Empty(scroll.content, "No one is muted. New mutes a player's chat, voice or both, for a while or for good.");
+            foreach (BanRow row in shown)
             {
                 Draw(list, new ListRow(BansPresenter.KeyOf(row), !row.IsActive, row.Name, Title(row.Scope), row.Reason, row.By, BansTime.Ago(Now, row.At), BansTime.Ends(Now, row)));
             }
@@ -100,8 +99,8 @@ namespace Xui.Features.Bans.View
         {
             Ladder(column);
             List<WarningGroup> groups = _presenter.WarningGroups();
-            Transform list = List(column, WarningColumns, out ScrollRect scroll);
-            if (groups.Count == 0) _kit.Frames.Empty(list, "No warnings. New warns a player with a reason they see.");
+            LongList list = List(column, WarningColumns, out ScrollRect scroll);
+            if (groups.Count == 0) _kit.Frames.Empty(scroll.content, "No warnings. New warns a player with a reason they see.");
             foreach (WarningGroup group in groups)
             {
                 Draw(list, new ListRow(BansPresenter.WarningsKey + group.BackendId, group.Active == 0, group.Name, group.Active.ToString(), group.Last.Reason, group.Last.By, BansTime.Ago(Now, group.Last.At)));
@@ -111,13 +110,13 @@ namespace Xui.Features.Bans.View
 
         private ScrollRect Record(Transform column)
         {
-            List<(RecordRow Row, int Index)> shown = _presenter.ShownRecord();
+            List<RecordRow> shown = _presenter.ShownRecord();
             var chips = new List<ButtonSpec>();
             foreach (RecordCategory category in (RecordCategory[])Enum.GetValues(typeof(RecordCategory))) chips.Add(new ButtonSpec(category.ToString(), () => _presenter.ToggleCategory(category), _presenter.Has(category)));
             _kit.Frames.ChipBand(column, chips, (ChipsWidth, $"{shown.Count} of {_presenter.Data.Record.Count}, kept 90 days"));
-            Transform list = List(column, RecordColumns, out ScrollRect scroll);
-            if (shown.Count == 0) _kit.Frames.Empty(list, "Nothing matches. Clear the search or turn on the chips above.");
-            foreach ((RecordRow row, int index) in shown) Draw(list, new ListRow(BansPresenter.KeyOf(row), false, BansTime.Ago(Now, row.At), row.Actor, row.Action, row.Name, Or(row.Detail)));
+            LongList list = List(column, RecordColumns, out ScrollRect scroll);
+            if (shown.Count == 0) _kit.Frames.Empty(scroll.content, "Nothing matches. Clear the search or turn on the chips above.");
+            foreach (RecordRow row in shown) Draw(list, new ListRow(BansPresenter.KeyOf(row), false, BansTime.Ago(Now, row.At), row.Actor, row.Action, row.Name, Or(row.Detail)));
             return scroll;
         }
 
@@ -130,8 +129,7 @@ namespace Xui.Features.Bans.View
             _kit.Tables.Cell(strip, new CellSpec($"{kick}, {ban}. Warnings last {rules.WarningDays} days.", Grow, TextStyle.SmallDim));
         }
 
-        // The header and a scrolling list under it, whose rows follow these columns.
-        private Transform List(Transform column, Column[] columns, out ScrollRect scroll)
+        private LongList List(Transform column, Column[] columns, out ScrollRect scroll)
         {
             _columns = columns;
             GameObject header = _kit.Tables.Header(column);
@@ -140,8 +138,10 @@ namespace Xui.Features.Bans.View
                 if (Shows(c)) _kit.Tables.HeaderCell(header.transform, c.Label, (WidthOf(c), 1f));
             }
             scroll = _kit.Frames.List(column);
-            return scroll.content;
+            return _kit.Lists.Long(scroll);
         }
+
+        private void Draw(LongList list, ListRow row) => list.Add(parent => Draw(parent, row));
 
         private void Draw(Transform list, ListRow row)
         {
@@ -185,7 +185,6 @@ namespace Xui.Features.Bans.View
             // Still shown while the side column is open.
             public bool Narrow { get; }
 
-            // Drawn as a player's name, the regiment tag in Gold.
             public bool IsName { get; }
         }
 
@@ -203,7 +202,6 @@ namespace Xui.Features.Bans.View
             // Ended or expired, drawn Dim.
             public bool Past { get; }
 
-            // One text per column, in the columns' order.
             public string[] Texts { get; }
         }
     }

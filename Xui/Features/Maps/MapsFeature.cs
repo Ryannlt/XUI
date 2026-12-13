@@ -38,7 +38,7 @@ namespace Xui.Features.Maps
             _log = context.Log.For("Maps");
             _memory = new RotationMemory(context.Runtime.CreatePrefsStore());
             var access = new MapsAccess(context.Panel.Access);
-            _commands = new MapsCommands(_state, access, (context.Console, context.Players, _log));
+            _commands = new MapsCommands(_state, access, (context.AdminFeed, _log));
             _pages = new MapsPages(_state, access);
             context.Panel.AddPages(_pages);
             context.AdminWords.Add(new HandlerWord(MapsCommands.Usage, _commands.Maps, context.Replies));

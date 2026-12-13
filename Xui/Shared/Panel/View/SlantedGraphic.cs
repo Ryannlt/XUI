@@ -6,7 +6,7 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.View
 {
-    // Ryan's slanted buttons (2026-11-17): a parallelogram whose ends lean by Lean pixels, its top right and bottom left rounded by Radius (2026-11-18); the label stays straight.
+    // A parallelogram whose ends lean by Lean pixels, its top right and bottom left rounded by Radius; the label stays straight.
     // A one-unit ring fading to clear softens the edge, as a sprite's anti-aliasing would.
     // Maskable, so a scrolling column clips it as it clips every other graphic.
     public sealed class SlantedGraphic : MaskableGraphic

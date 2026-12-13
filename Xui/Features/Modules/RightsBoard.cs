@@ -60,7 +60,6 @@ namespace Xui.Features.Modules
             _posts.Put(playerId, rights.Write(playerId));
         }
 
-        // What the group has and what it inherits.
         private List<string> GrantsOf(string group)
         {
             var grants = new List<string>();

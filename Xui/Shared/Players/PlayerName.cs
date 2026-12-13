@@ -2,7 +2,7 @@ using System;
 
 namespace Xui.Shared.Players
 {
-    // The game hands over a name that already starts with the regiment tag ("[45e] Ryan" with tag "[45e]"), so the panel would show the tag twice.
+    // The game hands over a name that already starts with the regiment tag ("[45e] Hal" with tag "[45e]"), so the panel would show the tag twice.
     public static class PlayerName
     {
         private const string Open = "[";

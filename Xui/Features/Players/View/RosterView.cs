@@ -9,8 +9,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Players.View
 {
-    // The Players tab: a top bar of modes, search and layout, the chips, then one list, the two sides, the regiments or the unspawned.
-    // It draws what the presenter holds and sends every click back to it; each list keeps its scroll through a redraw.
     public sealed class RosterView : ILayoutView
     {
         private const float ChipsWidth = 860f;
@@ -107,8 +105,8 @@ namespace Xui.Features.Players.View
         private void OneList(Transform screen)
         {
             List<RosterPlayer> shown = _presenter.Shown();
-            Transform list = List(screen, "List", false);
-            if (shown.Count == 0) _kit.Frames.Empty(list, EmptyText());
+            LongList list = List(screen, "List", false);
+            if (shown.Count == 0) _kit.Frames.Empty(list.Now(), EmptyText());
             foreach (RosterSection section in _presenter.Sections(shown, _presenter.Grouping)) _rows.Section(list, section, false);
         }
 
@@ -118,16 +116,16 @@ namespace Xui.Features.Players.View
             List<RosterPlayer> shown = _presenter.Shown();
             foreach (PlayerSide side in new[] { PlayerSide.Attacking, PlayerSide.Defending })
             {
-                Transform list = List(columns, side.ToString(), true);
+                LongList list = List(columns, side.ToString(), true);
                 foreach (RosterSection section in _presenter.Sections(shown.FindAll(p => p.Side == side), RosterGrouping.Side)) _rows.Section(list, section, true);
             }
         }
 
         private void Regiments(Transform screen)
         {
-            Transform list = List(screen, "Regiments", false);
+            LongList list = List(screen, "Regiments", false);
             List<RosterSection> regiments = _presenter.Regiments();
-            if (regiments.Count == 0) _kit.Frames.Empty(list, EmptyText());
+            if (regiments.Count == 0) _kit.Frames.Empty(list.Now(), EmptyText());
             foreach (RosterSection regiment in regiments) _rows.Regiment(list, regiment);
         }
 
@@ -138,11 +136,11 @@ namespace Xui.Features.Players.View
             return "No one matches. Clear the search or the chips.";
         }
 
-        private Transform List(Transform parent, string name, bool compact)
+        private LongList List(Transform parent, string name, bool compact)
         {
             Transform pane = _kit.Frames.Pane(parent, name);
             if (_presenter.Mode == RosterMode.Players) _rows.Header(pane, compact);
-            return _scrolls.Keep(name, _kit.Frames.List(pane)).content;
+            return _kit.Lists.Long(_scrolls.Keep(name, _kit.Frames.List(pane)));
         }
     }
 }

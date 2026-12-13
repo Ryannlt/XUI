@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Xui.Shared.Access;
 using Xui.Shared.Players;
 
@@ -18,7 +19,7 @@ namespace Xui.Features.Core
 
         public string Refusal { get; }
 
-        // Output that may carry positions, such as playerlist's, only ever goes to a superadmin.
+        // Output that may carry positions, such as playerlist's, only ever goes to the two admin ranks.
         public bool ShowsOutput { get; }
 
         public static RunVerdict Allow(bool showsOutput) => new(true, string.Empty, showsOutput);
@@ -26,11 +27,13 @@ namespace Xui.Features.Core
         public static RunVerdict Refuse(string refusal) => new(false, refusal, false);
     }
 
-    // Who may run which vanilla command from the panel: superadmins everything, a group only delegable commands it was granted, on players below it.
+    // Superadmins run everything, a group only delegable commands it was granted, on players below it.
     // Run text is hostile input, so every command of it is checked here, not just what the panel offered.
     public sealed class CoreAccess
     {
         private const string Me = "me";
+        private const char Comma = ',';
+        private const int Axes = 3;
 
         private readonly CommandRules _rules;
         private readonly AccessGate _gate;
@@ -80,6 +83,9 @@ namespace Xui.Features.Core
 
         public bool MayTarget(int playerId, int targetId) => _gate.MayTarget(playerId, targetId);
 
+        // False for a player whose group runs none of XUI's commands, so nothing has to be checked one by one.
+        public bool MayRunAny(int playerId) => _gate.MayRunAny(playerId, CommandRule.AccessPrefix);
+
         public bool IsAdmin(int playerId) => _gate.IsAdmin(playerId);
 
         public string GroupOf(int playerId) => _gate.GroupOf(playerId);
@@ -89,7 +95,7 @@ namespace Xui.Features.Core
         private string RefusalFor(int playerId, RunPart part)
         {
             string name = part.Rule == CommandRule.Unknown ? part.Words[0] : part.Rule.Words;
-            if (!part.Rule.IsDelegable) return $"Only superadmins can run {name}.";
+            if (!part.Rule.IsDelegable) return $"Only admins can run {name}.";
             if (!MayRun(playerId, part.Rule)) return $"Your group can't run {name}.";
 
             if (!MayTargetAll(playerId, part)) return "Your group can't act on that player.";
@@ -99,12 +105,20 @@ namespace Xui.Features.Core
         }
 
         // Only an id or a known group word passes, since the game might also take a name that this check could not rank.
-        private bool MayTargetAll(int playerId, RunPart part)
-        {
-            int at = part.Rule.TargetWord;
-            if (at < 0 || at >= part.Words.Length) return true;
+        private bool MayTargetAll(int playerId, RunPart part) =>
+            Array.TrueForAll(part.Rule.TargetWords, at => at >= part.Words.Length || IsDestination(part, at) || MayTargetWord(playerId, part.Words[at]));
 
-            string target = part.Words[at];
+        // Where a teleport sends someone may also be a place, x,y,z, which names nobody; any other word with a comma could be part of a name.
+        private static bool IsDestination(RunPart part, int at)
+        {
+            if (at == part.Rule.TargetWords[0]) return false;
+
+            string[] numbers = part.Words[at].Split(Comma);
+            return numbers.Length == Axes && Array.TrueForAll(numbers, number => double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out _));
+        }
+
+        private bool MayTargetWord(int playerId, string target)
+        {
             if (int.TryParse(target, out int id)) return _gate.MayTarget(playerId, id);
             if (string.Equals(target, Me, StringComparison.OrdinalIgnoreCase)) return true;
 

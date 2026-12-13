@@ -21,7 +21,7 @@ namespace Xui.Shared.Panel.Pad
         Held,
     }
 
-    // What the wire strip says the pad buttons do here; each word is what that press does at the current selection (Ryan, 2026-12-07).
+    // Each word is what that press does at the current selection.
     public readonly struct PadHintContext
     {
         public PadHintContext(PadMode mode, PressKind press, BackAction back, bool hasSections)
@@ -38,7 +38,6 @@ namespace Xui.Shared.Panel.Pad
         public bool HasSections { get; }
     }
 
-    // One hint: the buttons drawn side by side, then the word.
     public readonly struct PadHint
     {
         public PadHint(string word, params PadButton[] buttons)

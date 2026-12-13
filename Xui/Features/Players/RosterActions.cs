@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Players
 {
-    // What a picked player's dropdown offers, in the P menu's order. The server checks each one per viewer and target before sending it.
+    // In the P menu's order; the server checks each one per viewer and target before sending it.
     public static class RosterActions
     {
         private const string Teleport = "Teleport";

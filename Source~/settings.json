@@ -1,5 +1,5 @@
 {
- "_about": "XUI's Settings tab: the agreed mockup schema. gen_settings_catalog.py turns it into SettingsCatalog.g.cs.",
+ "_about": "XUI's Settings tab: every variable it offers. gen_settings_catalog.py turns it into SettingsCatalog.g.cs.",
  "classes": [
   [
    "ArmyLineInfantry",

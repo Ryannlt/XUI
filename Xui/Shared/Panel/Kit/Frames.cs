@@ -6,7 +6,6 @@ using UnityEngine.UI;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // A tab's frame: its screen, the bars across it, scrolling columns, form rows, notes, facts and the boxed preview.
     // Every bar is the same height and leaves room for the X on its right, so tabs line up when switching between them.
     public sealed class Frames
     {
@@ -19,7 +18,6 @@ namespace Xui.Shared.Panel.Kit
         private const float FactLabel = 96f;
         private const float CalloutPad = 9f;
 
-        // The mockups' gap between two columns of rules.
         private const float PairGap = 28f;
         private const int PerLine = 2;
 
@@ -34,7 +32,6 @@ namespace Xui.Shared.Panel.Kit
             _choices = choices;
         }
 
-        // The column a layout tab draws into, filling the window's body: its bars, then what scrolls.
         public Transform Screen(Transform body, string name)
         {
             GameObject screen = _p.Node(name, body);
@@ -43,7 +40,6 @@ namespace Xui.Shared.Panel.Kit
             return screen.transform;
         }
 
-        // Side by side columns filling the height left under the bars.
         public Transform Split(Transform screen)
         {
             GameObject split = _p.Node("Split", screen);
@@ -52,7 +48,7 @@ namespace Xui.Shared.Panel.Kit
             return split.transform;
         }
 
-        // A bar across the top of a tab: Rail with a Line under it, controls left to right; KitNames.ModeBar for the bar holding the tab's modes.
+        // KitNames.ModeBar names the bar holding the tab's modes.
         public Transform Bar(Transform screen, string name = "Bar")
         {
             GameObject bar = _p.Node(name, screen);
@@ -64,7 +60,6 @@ namespace Xui.Shared.Panel.Kit
             return bar.transform;
         }
 
-        // A band under a bar for filters, its own line of chips, with a Line under it.
         public Transform Band(Transform screen, string name, float height)
         {
             GameObject band = _p.Node(name, screen);
@@ -74,7 +69,6 @@ namespace Xui.Shared.Panel.Kit
             return band.transform;
         }
 
-        // Chips in a band of their own that wraps onto more lines, with a count after them on the right.
         public Flow ChipBand(Transform screen, IReadOnlyList<ButtonSpec> chips, (float Width, string Count) line) => ChipBand(screen, chips, (line.Width, line.Count, null));
 
         // extra adds one more item after the chips, such as Maps' mode filter, and wraps with them.
@@ -88,7 +82,6 @@ namespace Xui.Shared.Panel.Kit
             return flow;
         }
 
-        // A pane in a split that fills its share of the width and the whole height; a list and its header stack in it.
         public Transform Pane(Transform split, string name)
         {
             GameObject pane = _p.Node(name, split);
@@ -97,7 +90,6 @@ namespace Xui.Shared.Panel.Kit
             return pane.transform;
         }
 
-        // A screen of form rows that scrolls, padded on every side, as Bans' Rules and Logs' Setup are.
         public ScrollRect Form(Transform screen, string name)
         {
             GameObject area = _p.Node(name, screen);
@@ -110,7 +102,6 @@ namespace Xui.Shared.Panel.Kit
         // Takes what a bar or band has left, pushing what follows to its right end.
         public void Spacer(Transform bar) => KitParts.Grow(_p.Node("Spacer", bar), 1f);
 
-        // The staged bar along a tab's bottom: what waits, extra controls, then Apply (primary) and Revert on the right.
         // The labels come back so a value staged without a redraw (a slider) can update them in place.
         public (TextMeshProUGUI Waiting, TextMeshProUGUI Apply) ApplyBar(Transform screen, ApplySpec spec, Action<Transform> extra = null)
         {
@@ -142,7 +133,6 @@ namespace Xui.Shared.Panel.Kit
             return scroll;
         }
 
-        // A scrolling list filling what is left of a screen, its rows edge to edge.
         public ScrollRect List(Transform screen, string name = "Scroll")
         {
             GameObject area = _p.Node(name, screen);
@@ -152,7 +142,6 @@ namespace Xui.Shared.Panel.Kit
             return scroll;
         }
 
-        // A form row: its label at the column's label width, then the area its control goes in, one control tall.
         public Transform Labeled(Transform column, LabelSpec label)
         {
             GameObject row = _p.Node(label.Text, column);
@@ -166,7 +155,7 @@ namespace Xui.Shared.Panel.Kit
             return control.transform;
         }
 
-        // Form rows two to a line, as the mockups' rule grids have them; an odd one out takes the left half.
+        // Two to a line; an odd one out takes the left half.
         // Each half takes an even share whatever it holds.
         public void Pairs(Transform column, IReadOnlyList<Action<Transform>> rows)
         {
@@ -188,7 +177,6 @@ namespace Xui.Shared.Panel.Kit
             return half.transform;
         }
 
-        // Buttons side by side under a form or detail.
         public Transform ButtonRow(Transform column)
         {
             GameObject row = _p.Node("Buttons", column);
@@ -197,7 +185,6 @@ namespace Xui.Shared.Panel.Kit
             return row.transform;
         }
 
-        // A detail column's title, one control tall: a map's name, a banned player's name (style Rich for a tagged name).
         public TextMeshProUGUI Title(Transform column, string text, TextStyle style)
         {
             TextMeshProUGUI title = _p.Text(column, text, style);
@@ -205,7 +192,6 @@ namespace Xui.Shared.Panel.Kit
             return title;
         }
 
-        // A stack inset from a screen's edges, for words and facts that sit straight on a screen instead of in a column.
         public Transform Inset(Transform screen, string name)
         {
             GameObject box = _p.Node(name, screen);
@@ -213,10 +199,9 @@ namespace Xui.Shared.Panel.Kit
             return box.transform;
         }
 
-        // Words that wrap, never read as markup.
+        // Never read as markup.
         public TextMeshProUGUI Note(Transform parent, string text, TextStyle style) => _p.Paragraph(parent, text, style);
 
-        // A list's empty state: says why it is empty and how to fill it, inset from the edges.
         public void Empty(Transform list, string text)
         {
             GameObject box = _p.Node("Empty", list);
@@ -224,7 +209,14 @@ namespace Xui.Shared.Panel.Kit
             Note(box.transform, text, TextStyle.BodyDim);
         }
 
-        // A detail's facts, one line each, the name Dim at a fixed width.
+        // A line under an open pill with nothing in it, as close as a row would be.
+        public void PillNote(Transform list, string text)
+        {
+            GameObject box = _p.Node("Note", list);
+            _p.Column(box, 0f, KitParts.Sides(Sizes.RowInset, Sizes.Gap));
+            Note(box.transform, text, TextStyle.SmallDim);
+        }
+
         public void Facts(Transform column, IReadOnlyList<(string Key, string Value)> facts)
         {
             foreach ((string key, string value) in facts)
@@ -236,7 +228,7 @@ namespace Xui.Shared.Panel.Kit
             }
         }
 
-        // A bordered note that stands apart from the text around it: Dim for a tip, Ink with a Dim border for what the player must know (a config that wins).
+        // strong is for what the player must know, as a config that wins.
         public void Callout(Transform column, string text, bool strong)
         {
             GameObject box = _p.Node("Callout", column);
@@ -245,7 +237,6 @@ namespace Xui.Shared.Panel.Kit
             Note(box.transform, text, strong ? TextStyle.Small : TextStyle.SmallDim);
         }
 
-        // A boxed preview on Rail, as "What they see when they try to join".
         public void Panel(Transform column, string title, string text)
         {
             GameObject box = _p.Node("Panel", column);
@@ -255,7 +246,6 @@ namespace Xui.Shared.Panel.Kit
             Note(box.transform, text, TextStyle.Small);
         }
 
-        // A tab's live state at the top of its list, in Ok, with one action beside it.
         public void Status(Transform list, string text, ButtonSpec? action)
         {
             GameObject row = _p.Node("Status", list);

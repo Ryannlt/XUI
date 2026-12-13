@@ -8,7 +8,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Access
 {
-    // The Groups tab, one screen drawn by XUI's own GroupsView, for superadmins only.
     // Every change on it runs an rc admin group, user or superadmin line, so the panel and rc stay one path.
     public sealed class GroupsPages : IPageSource
     {

@@ -11,6 +11,9 @@ namespace Xui.Shared.Storage
         // done gets null when the file is missing or unreadable.
         void Read(string path, Action<string> done);
 
+        // After a read gave null: the file is there but wouldn't open, as one another program holds, so writing it would lose what is in it.
+        bool IsUnreadable(string path);
+
         bool Write(string path, string text, out string error);
 
         // Makes the folder if it is missing; done gets an empty text once the folder takes files, else what went wrong.

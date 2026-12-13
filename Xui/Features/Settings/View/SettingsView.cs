@@ -9,9 +9,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Settings.View
 {
-    // The Settings tab: search and two filter buttons beside the sections, and the category pills with Favorites first.
-    // The hovered setting's help sits on the right, and the Apply bar with Keep for at the bottom.
-    // The list keeps its scroll through a redraw; hovering redraws only the help column.
     public sealed class SettingsView : IBarView
     {
         private const string ListName = "List";
@@ -73,7 +70,7 @@ namespace Xui.Features.Settings.View
             KitParts.Grow(list);
             ScrollRect scroll = _scrolls.Keep(ListName, _w.Scroll(list, 0f));
             _w.Column(scroll.content.gameObject, 0f, new RectOffset(0, 0, (int)Sizes.Gap, (int)Sizes.Gap));
-            _list.Build(scroll.content);
+            _list.Build(_kit.Lists.Long(scroll, SettingsList.RowHeight));
             ScrollRect help = _kit.Frames.Column(middle, new ColumnSpec("Help", HelpWidth));
             help.content.GetComponent<VerticalLayoutGroup>().spacing = HelpSpacing;
             _help.Build(help.content);

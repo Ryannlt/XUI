@@ -16,7 +16,7 @@ namespace Xui.Features.Maps
         public string Title { get; }
     }
 
-    // The maps the game can load, and the old names a config may still use, which the game reads as the map that replaced them (Ryan: show and treat them as the real name).
+    // A config may still use a map's old name, which the game reads as the map that replaced it, so the tab shows the new one.
     public static partial class MapNames
     {
         public const string ModMap = "ModMap";

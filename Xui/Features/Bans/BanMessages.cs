@@ -1,6 +1,6 @@
 namespace Xui.Features.Bans
 {
-    // What a player is told, the same words the Bans tab previews.
+    // The Bans tab previews these same words.
     public static class BanMessages
     {
         public static string Banned(Sanction ban, BanRules rules) =>

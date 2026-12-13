@@ -9,8 +9,7 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Bans
 {
-    // The Bans tab, one page drawn by the client's BansView, built per viewer: only what their group may see, and a lift button only where they may lift.
-    // Seeing it is the admin bans grant, and the record the admin record grant, so each server decides who sees them (Ryan, 2026-12-01).
+    // Seeing the tab is the admin bans grant and the record the admin record grant, so each server decides who sees them.
     public sealed class BansPages : IPageSource
     {
         private const string Tab = "Bans";
@@ -53,6 +52,7 @@ namespace Xui.Features.Bans
         {
             DateTime now = _clock.UtcNow;
             var data = new BansData { Now = Unix(now), May = Abilities(viewerId), Rules = RulesData(_store.Book.Rules) };
+            if (!data.May.Rules) data.Rules.GameList = string.Empty;
             foreach (Sanction sanction in _store.Book.Sanctions) data.Rows.Add(RowOf(sanction, viewerId, now));
             NumberWarnings(data.Rows);
             AddGameLines(data.Rows, viewerId);

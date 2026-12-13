@@ -2,7 +2,7 @@ using System;
 
 namespace Xui.Features.Maps
 {
-    // The one free-text value the tab keeps (map_name_override) is dropped when it looks like a link, a key or a password, the same tests as the config linter's.
+    // The one free-text value the tab keeps (map_name_override) is dropped when it looks like a link, a key or a password.
     public static class SecretText
     {
         private const int KeyLength = 32;

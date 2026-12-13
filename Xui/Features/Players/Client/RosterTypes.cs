@@ -26,7 +26,7 @@ namespace Xui.Features.Players.Client
         Class,
     }
 
-    // One foldable header and its rows: a side, a regiment or a class. An empty name draws no header.
+    // An empty name draws no header.
     public sealed class RosterSection
     {
         public RosterSection(string name, FactionCountry? faction, PlayerSide side)

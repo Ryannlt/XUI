@@ -23,7 +23,7 @@ namespace Xui.Features.Logs
         private const string RuleWord = "rule ";
         private const string Header = "# The Logs tab's Setup. XUI rewrites this file; rc admin logs set <name> <value> changes a line.\n";
 
-        // Each number's range and default, as Setup offers them; the defaults are AdminHelper's (melee window, chain, riders, compass) or Ryan's (ten rounds, an hour of damage, 2026-12-02).
+        // Each number's range, as Setup offers it.
         // Day files are kept 30 days, and 0 keeps them all.
         private static readonly Dictionary<string, (int Min, int Max)> Ranges = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -70,7 +70,7 @@ namespace Xui.Features.Logs
 
         public bool WriteSwitch(LogKind kind) => _writes.TryGetValue(kind, out bool on) && on;
 
-        // A list, not yield: uMod's code scan refuses an iterator method (holdfast-mod-code-security).
+        // A list, not yield: the mod code scan refuses an iterator method.
         public static List<string> Names()
         {
             var names = new List<string>(Ranges.Keys) { Multicharge, HostConfig };
@@ -82,7 +82,6 @@ namespace Xui.Features.Logs
         // Join and Leave share one switch in Setup, so Leave follows Join.
         public static readonly LogKind[] WrittenKinds = { LogKind.Kill, LogKind.Hurt, LogKind.Chat, LogKind.Join, LogKind.Admin, LogKind.Round };
 
-        // Sets one rule by name; the error says what was wrong.
         public bool TrySet(string name, string value, out string error)
         {
             error = string.Empty;

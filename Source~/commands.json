@@ -1433,11 +1433,11 @@
    "covers": [
     "spawnAt"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": false,
    "label": "Spawn at",
    "meta": "spawnAt",
-   "help": "Spawns a player, or everyone, on a player or on you. A living player is respawned there. A player who never spawned needs a class and a faction. Admins only, since it shows where a player is.",
+   "help": "Spawns a player, or everyone, on a player or on you. A living player is respawned there. A player who never spawned needs a class and a faction.",
    "template": "spawnAt {whoGroup} {who} {atGroup} {at} {loadout} {class} {faction}",
    "run": "Spawn",
    "options": [
@@ -4005,13 +4005,13 @@
   {
    "category": "Teleport",
    "covers": [
-    "teleport"
+    "teleport bring"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": false,
    "label": "Bring to me",
    "meta": "teleport",
-   "help": "Teleports a player, or a side, to where you stand. Admins only: it can never be given to a group.",
+   "help": "Teleports a player, or a side, to where you stand.",
    "template": "teleport {whoGroup} {who} me",
    "run": "Bring",
    "options": [
@@ -4031,13 +4031,13 @@
   {
    "category": "Teleport",
    "covers": [
-    "teleport"
+    "teleport goto"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": false,
    "label": "Go to player",
    "meta": "teleport",
-   "help": "Teleports you to a player. Admins only: it can never be given to a group, since it shows where they are.",
+   "help": "Teleports you to a player.",
    "template": "teleport me {player}",
    "run": "Go",
    "options": [
@@ -4052,9 +4052,9 @@
   {
    "category": "Teleport",
    "covers": [
-    "teleport"
+    "teleport send"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": false,
    "label": "Send to player",
    "meta": "teleport",
@@ -4085,9 +4085,9 @@
   {
    "category": "Teleport",
    "covers": [
-    "teleport"
+    "teleport position"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": false,
    "label": "Send to position",
    "meta": "teleport",
@@ -4177,7 +4177,7 @@
    "own": true,
    "label": "Return",
    "meta": "admin",
-   "help": "Puts a player back where they stood before XUI last teleported them, as ULX's return does.",
+   "help": "Puts a player back where they stood before XUI last teleported them.",
    "template": "admin return {player}",
    "run": "Return",
    "options": [
@@ -4877,11 +4877,11 @@
    "covers": [
     "delayed"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Delayed command",
    "meta": "delayed",
-   "help": "Queues a command to run when the round timer reaches this many seconds left. A map change drops it. Admins only: it can run any command.",
+   "help": "Queues a command to run when the round timer reaches this many seconds left. A map change drops it. A group may queue only what it may run.",
    "template": "delayed {seconds} {command}",
    "run": "Queue",
    "options": [
@@ -4996,13 +4996,13 @@
   {
    "category": "Round",
    "covers": [
-    "set"
+    "set roundEndFactionWin"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "End round",
    "meta": "set",
-   "help": "Ends the round now with a winning side, or a draw. Admins only, since it runs through set.",
+   "help": "Ends the round now with a winning side, or a draw.",
    "template": "set roundEndFactionWin {faction} {reason}",
    "run": "End",
    "options": [
@@ -5402,7 +5402,7 @@
    "covers": [
     "carbonPlayers mimicPlayer"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Mimic me",
    "meta": "carbonPlayers",
@@ -5415,7 +5415,7 @@
    "covers": [
     "carbonPlayers playerAction"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Bot action",
    "meta": "carbonPlayers",
@@ -6106,7 +6106,7 @@
     "carbonPlayers switchWeapon",
     "carbonPlayers switchNextWeapon"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Bot weapon",
    "meta": "carbonPlayers",
@@ -7136,7 +7136,7 @@
     "carbonPlayers voicePhrase",
     "carbonPlayers randomVoicePhrase"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Bot voice",
    "meta": "carbonPlayers",
@@ -7223,7 +7223,7 @@
    "covers": [
     "carbonPlayers reload"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Reload",
    "meta": "carbonPlayers",
@@ -7531,7 +7531,7 @@
     "restart cancel",
     "restart"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Restart",
    "meta": "restart",
@@ -7557,7 +7557,7 @@
    "covers": [
     "get"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Get a variable",
    "meta": "get",
@@ -7586,7 +7586,7 @@
    "covers": [
     "set"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Set a variable",
    "meta": "set",
@@ -7632,7 +7632,7 @@
     "fileReloader serverVIPs",
     "fileReloader all"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Reload files",
    "meta": "fileReloader",
@@ -7659,7 +7659,7 @@
     "hcb kickCheatingPlayers",
     "hcb banCheatingPlayers"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Cheat blocker",
    "meta": "hcb",
@@ -7815,7 +7815,7 @@
    "covers": [
     "exit"
    ],
-   "delegable": false,
+   "delegable": true,
    "safeOutput": true,
    "label": "Shut down",
    "meta": "exit",
@@ -8389,5 +8389,65 @@
    ],
    "hidden": true
   }
- ]
+ ],
+ "names": {
+  "serverAdmin chatMute": "Chat mute",
+  "serverAdmin chatUnmute": "Chat unmute",
+  "serverAdmin voipMute": "Voice mute",
+  "serverAdmin voipUnmute": "Voice unmute",
+  "serverAdmin permChatMute": "Permanent chat mute",
+  "serverAdmin permVoipMute": "Permanent voice mute",
+  "collision global": "Turn collisions on or off",
+  "collision status": "See collision settings",
+  "collision": "Other collision settings",
+  "customsongs true": "Allow custom songs",
+  "customsongs false": "Stop custom songs",
+  "customsongs": "See custom song state",
+  "nature preset": "Weather preset",
+  "nature": "Other weather settings",
+  "carbonPlayers disperse": "Spread bots out",
+  "carbonPlayers join": "Gather bots",
+  "carbonPlayers group": "Group bots",
+  "carbonPlayers ignoreAutoControls": "Bots stand still",
+  "carbonPlayers allowAutoRespawn": "Bots respawn",
+  "carbonPlayers reverseDirectionWhenHitObstacle": "Bots turn at obstacles",
+  "carbonPlayers switchWeapon": "Give bots a weapon",
+  "carbonPlayers switchNextWeapon": "Bots' next weapon",
+  "carbonPlayers voicePhrase": "Bot voice phrase",
+  "carbonPlayers randomVoicePhrase": "Random bot voice phrase",
+  "removeShips all": "Remove every ship",
+  "removeShips": "Remove one ship",
+  "teleportShips all": "Bring every ship",
+  "teleportShips": "Bring one ship",
+  "cannons load": "Load ship cannons",
+  "cannons fire": "Fire ship cannons",
+  "restart status": "See a pending restart",
+  "restart now": "Restart now",
+  "restart cancel": "Cancel a restart",
+  "restart": "Schedule a restart",
+  "fileReloader": "Reload files",
+  "fileReloader blackWhiteLists": "Reload black and white lists",
+  "fileReloader serverConfigFile": "Reload the server config",
+  "fileReloader bannedPlayers": "Reload banned players",
+  "fileReloader bannedNames": "Reload banned names",
+  "fileReloader bannedMachines": "Reload banned machines",
+  "fileReloader mutePlayersVoip": "Reload voice mutes",
+  "fileReloader mutePlayersChat": "Reload chat mutes",
+  "fileReloader serverAdmins": "Reload server admins",
+  "fileReloader serverVIPs": "Reload VIPs",
+  "fileReloader all": "Reload every list",
+  "hcb enabled": "Cheat blocker on or off",
+  "hcb cheatCheckIntervalSeconds": "Cheat check interval",
+  "hcb maxAllowedPacketsPerMinute": "Most packets a minute",
+  "hcb kickCheatingPlayers": "Kick cheaters",
+  "hcb banCheatingPlayers": "Ban cheaters"
+ },
+ "forms": {
+  "teleport": [
+   "bring",
+   "goto",
+   "send",
+   "position"
+  ]
+ }
 }

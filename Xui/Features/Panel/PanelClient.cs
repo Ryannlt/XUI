@@ -9,7 +9,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Panel
 {
-    // XUI's client half: learns the modules from the store, listens on their channels, and carries the presenter's requests to the servers.
     // Every request goes on XUI's own channel; each module's server hears it there and answers on its own.
     public sealed class PanelClient : IPanelChannel, IPanelHost, IDisposable
     {

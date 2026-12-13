@@ -5,7 +5,6 @@ using Xui.Shared.Storage;
 
 namespace Xui.Features.Logs
 {
-    // Deletes XUI's day files older than Setup's Keep day files, once a map load.
     // A mod can't list a folder, so each day since the last sweep is tried by name, and the server's PlayerPrefs remember how far the sweep got.
     public sealed class DayFileSweep
     {

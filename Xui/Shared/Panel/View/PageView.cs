@@ -8,8 +8,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
 {
-    // A page's three columns, as the mockup draws them: the accordion list on Rail, the picked entry's options, and on the right the entry's help with the focused option's own help below it.
-    // Each column scrolls, and keeps its place when the same page is drawn again, so changing an option never jumps the list back to the top.
     public sealed class PageView
     {
         private const string ListName = "List";
@@ -54,7 +52,7 @@ namespace Xui.Shared.Panel.View
             _scrolls.Restore();
         }
 
-        // A form block (2.1): one entry's rows and buttons in a column of its own, with no list or help column.
+        // A form block: one entry's rows and buttons in a column of its own, with no list or help column.
         // On a staged page the apply block holds Apply and Revert, so a form keeps only the entry's own actions.
         public void Form(Transform parent, PanelPage page, PanelEntry entry)
         {
@@ -65,7 +63,7 @@ namespace Xui.Shared.Panel.View
             Actions(parent, page, entry, true);
         }
 
-        // The apply block (2.1): the staged page's Apply and Revert, then the page's own buttons after them.
+        // The apply block: the staged page's Apply and Revert, then the page's own buttons after them.
         public void ApplyButtons(Transform parent, IReadOnlyList<ButtonSpec> extra)
         {
             GameObject box = _w.Node("Actions", parent);
@@ -81,7 +79,6 @@ namespace Xui.Shared.Panel.View
             if (_applyLabel != null) _applyLabel.text = ApplyText();
         }
 
-        // Called when the focused option changed: only the right column is drawn again.
         public void RefreshDetail()
         {
             PanelEntry picked = _presenter.PickedEntry();
@@ -106,7 +103,6 @@ namespace Xui.Shared.Panel.View
             _kit.Frames.Status(list, status.Text, action);
         }
 
-        // A child names its parent above its own heading, as the mockup's crumb does.
         private void BuildOptions(Transform options, PanelPage page, PanelEntry entry)
         {
             PanelEntry parent = _presenter.ParentOf(entry);
@@ -135,7 +131,7 @@ namespace Xui.Shared.Panel.View
             entry.More.ForEach(a => Add(flow, ActionSpec(a, false, entry)));
         }
 
-        // The label wraps in its 130 px, as in the mockup, and the row grows with it; hovering shows the option's help.
+        // The label wraps in its own width, and the row grows with it.
         // The color square needs the whole width, so its label goes on a line above.
         private void OptionRow(Transform options, OptionContext ctx)
         {
@@ -194,7 +190,6 @@ namespace Xui.Shared.Panel.View
             foreach (string line in lines) _w.Paragraph(_detail, line, TextStyle.Small);
         }
 
-        // The mockup's info block: a Line rule, the option's name and description, its current choice's description, and the rc word.
         private void Info(PanelEntry entry, PanelOption option)
         {
             GameObject block = _w.Node("Info", _detail);

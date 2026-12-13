@@ -6,7 +6,7 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {
-    // Names every control by where it sits, so the pad works the same on any tab without knowing the tab (Ryan, 2026-12-07).
+    // Every control is named by where it sits, so the pad works the same on any tab without knowing the tab.
     // A zone is a scrolling column, a band of a column layout (a top bar, a chip row), an open group's rows, a dropdown's list or the keyboard.
     // A key is the zone plus the control's label, which survives a rebuild; a slot is its place by node names, for a control whose label changed.
     public sealed class PadZones
@@ -21,6 +21,7 @@ namespace Xui.Shared.Panel.Pad
         private const int TopRight = 2;
 
         private readonly string _groupSlot;
+        private readonly string _rows;
         private readonly string _pill;
         private readonly string _pin;
         private readonly string _divider;
@@ -32,6 +33,7 @@ namespace Xui.Shared.Panel.Pad
         public PadZones(string prefix)
         {
             _groupSlot = prefix + KitNames.Group;
+            _rows = prefix + KitNames.Rows;
             _pill = prefix + KitNames.Pill;
             _pin = prefix + KitNames.Pin;
             _divider = prefix + KitNames.Divider;
@@ -73,7 +75,7 @@ namespace Xui.Shared.Panel.Pad
         // Entries follow their group's pill in the same list, and only an open group has entries after it, so the nearest group slot above a row is the open group it sits in.
         public Selectable OpenGroupAbove(Selectable control)
         {
-            Transform row = RowInList(control.transform);
+            Transform row = SlotInList(control.transform);
             if (row == null || row.name == _groupSlot) return null;
             for (int i = row.GetSiblingIndex() - 1; i >= 0; i--)
             {
@@ -97,7 +99,7 @@ namespace Xui.Shared.Panel.Pad
         public string OpensOf(Selectable control)
         {
             if (control.name != _pill) return string.Empty;
-            Transform slot = RowInList(control.transform);
+            Transform slot = SlotInList(control.transform);
             if (slot == null) return string.Empty;
             int after = slot.GetSiblingIndex() + 1;
             Transform next = after < slot.parent.childCount ? slot.parent.GetChild(after) : null;
@@ -119,7 +121,7 @@ namespace Xui.Shared.Panel.Pad
         }
 
         // A control with no text of its own, such as a switch, takes its row's first text, the setting's or option's name.
-        private static string LabelOf(Selectable control)
+        private string LabelOf(Selectable control)
         {
             string own = FirstText(control.transform);
             if (own.Length > 0) return own;
@@ -161,7 +163,19 @@ namespace Xui.Shared.Panel.Pad
             return count;
         }
 
-        private static Transform RowInList(Transform node)
+        // The row itself, also in a long list, which keeps its rows in blocks.
+        private Transform RowInList(Transform node)
+        {
+            Transform slot = SlotInList(node);
+            if (slot == null || slot.name != _rows || node == slot) return slot;
+
+            Transform at = node;
+            while (at.parent != slot) at = at.parent;
+            return at;
+        }
+
+        // What stands directly in the list: a group's pill, a row, or a block of them.
+        private static Transform SlotInList(Transform node)
         {
             ScrollRect scroll = node.GetComponentInParent<ScrollRect>();
             if (scroll == null) return null;

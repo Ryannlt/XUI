@@ -5,7 +5,7 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.Client
 {
-    // Pages of mods without a tab of their own (2.2), merged into XUI's Commands and Settings tabs as one group per mod after XUI's own.
+    // Pages of mods without a tab of their own, merged into XUI's Commands and Settings tabs as one group per mod after XUI's own.
     public sealed class SharedPlaces
     {
         public const string Host = "xui";

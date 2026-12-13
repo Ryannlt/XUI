@@ -9,8 +9,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Maps.View
 {
-    // The Maps tab: a mode bar of Rotations and All maps with the next rotation on the right, then the list and the picked rotation's or map's side column.
-    // It draws what the presenter holds and sends every click back to it; the list keeps its scroll through a redraw of the same mode.
     public sealed class MapsView : ILayoutView
     {
         private const float SideWidth = 360f;
@@ -57,7 +55,7 @@ namespace Xui.Features.Maps.View
             Next(bar);
         }
 
-        // One line, so the label and the map's name share a baseline; Gold while the next rotation is one somebody queued, a change still to come (Ryan, 2026-12-07).
+        // One line, so the label and the map's name share a baseline; Gold while the next rotation is one somebody queued, a change still to come.
         private void Next(Transform bar)
         {
             (string label, string title) = MapsTexts.NextOf(_presenter.Data);
@@ -68,7 +66,7 @@ namespace Xui.Features.Maps.View
             _w.Fitted(bar, text, (TextStyle.Small.Aligned(TextAlignmentOptions.Right).Rich(), Sizes.Segment));
         }
 
-        // A warning (Accent) says what will fail; any other note reads Ink.
+        // A warning (Refused) says what will fail; any other note reads Ink.
         private void Note(Transform screen, string text, bool isWarning)
         {
             GameObject strip = _w.Node("Note", screen);

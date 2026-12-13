@@ -5,7 +5,6 @@ using Xui.Shared.Game;
 
 namespace Xui.Features.Bans
 {
-    // Unban, unmute and unwarn: each lifts only what BanAccess lets this actor lift, keeps the lift in bans.cfg and the record.
     public sealed class SanctionLifts
     {
         private readonly BanStore _store;
@@ -23,7 +22,6 @@ namespace Xui.Features.Bans
             _clock = parts.Context.Clock;
         }
 
-        // A player on the server whose mutes changed, so enforcement can unmute them.
         public event Action<string> MutesLifted;
 
         private BanBook Book => _store.Book;
@@ -31,6 +29,7 @@ namespace Xui.Features.Bans
         public WordReply Unban(int actorId, string backendId)
         {
             if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
+            if (_store.Problem.Length > 0) return WordReply.Refused(_store.Problem);
 
             Sanction ban = Book.ActiveBan(backendId, _clock.UtcNow);
             if (ban == null) return UnbanGameLine(actorId, backendId);
@@ -45,6 +44,7 @@ namespace Xui.Features.Bans
         public WordReply Unmute(int actorId, string backendId, MuteScope scope)
         {
             if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
+            if (_store.Problem.Length > 0) return WordReply.Refused(_store.Problem);
 
             List<Sanction> mutes = Book.ActiveMutes(backendId, _clock.UtcNow).FindAll(mute => (mute.Scope & scope) != 0);
             if (mutes.Count == 0) return WordReply.Refused("XUI keeps no such mute on that player.");
@@ -63,6 +63,7 @@ namespace Xui.Features.Bans
         public WordReply Unwarn(int actorId, string backendId, int number)
         {
             if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
+            if (_store.Problem.Length > 0) return WordReply.Refused(_store.Problem);
 
             List<Sanction> warnings = Book.Warnings(backendId);
             if (number < 1 || number > warnings.Count) return WordReply.Refused($"That player has {warnings.Count} warnings on record.");

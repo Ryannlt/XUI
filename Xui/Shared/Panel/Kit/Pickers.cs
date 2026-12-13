@@ -34,7 +34,6 @@ namespace Xui.Shared.Panel.Kit
         public Func<Hsv, bool> Allows { get; }
     }
 
-    // The two-way pickers: a color square with a hue strip (Ryan, 2026-12-10, mockup appearance.html) and the screen as nine spots.
     public sealed class Pickers : IDisposable
     {
         public const int SpotColumns = 3;
@@ -88,7 +87,6 @@ namespace Xui.Shared.Panel.Kit
             state.Show();
         }
 
-        // Named colors three to a line, each a swatch and its name, the picked one Accent-filled and underlined like a segment: which color the picker edits.
         public void ColorChoices(Transform parent, IReadOnlyList<(string Name, Color Color)> colors, (int Picked, Action<int> Pick) pick)
         {
             GameObject grid = _p.Node("ColorChoices", parent);
@@ -122,7 +120,6 @@ namespace Xui.Shared.Panel.Kit
             if (choice.Picked) _p.Strip(node.transform, Palette.Accent, (Side.Bottom, Sizes.Underline));
         }
 
-        // The screen as three by three cells, each its own button as ULX's position grid is, the panel drawn in the picked one (Ryan, 2026-12-10).
         // The pad walks the cells like any controls and presses one with A.
         public void Spots(Transform parent, int spot, Action<int> picked)
         {
@@ -157,7 +154,6 @@ namespace Xui.Shared.Panel.Kit
             _p.Box(mark, Palette.Accent, UnityEngine.Color.clear).raycastTarget = false;
         }
 
-        // The pointer inside a rect, from 0 at its bottom left to 1 at its top right, clamped to it.
         private static Vector2 PointerAt(RectTransform rect)
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, Input.mousePosition, null, out Vector2 local);
@@ -279,7 +275,7 @@ namespace Xui.Shared.Panel.Kit
             GameObject swatch = _p.Node("Swatch", column.transform);
             KitParts.Size(swatch, BigSwatch, BigSwatch);
             Image fill = _p.Box(swatch, color, Palette.Line);
-            _p.Text(column.transform, word, TextStyle.SmallDim.Aligned(TextAlignmentOptions.Center));
+            _p.Text(column.transform, word, TextStyle.SmallDim.Aligned(TextAlignmentOptions.Center)).overflowMode = TextOverflowModes.Overflow;
             return fill;
         }
 

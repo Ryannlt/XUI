@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Xui.Shared.Panel.View;
 
 namespace Xui.Shared.Panel.Kit
 {
@@ -14,18 +15,13 @@ namespace Xui.Shared.Panel.Kit
         Left,
     }
 
-    // What every kit element is built from, drawn to the agreed mockups' CSS: nodes, rounded boxes, text, hover overlays, scrolling and layout.
-    // Layout groups size rows to their content; nothing is measured by hand.
-    // A label is only ever inset sideways: TMP hides a whole line whose box is shorter than the line, which once blanked every button and number box.
+    // A label is only ever inset sideways: TMP hides a whole line whose box is shorter than the line.
     public sealed class KitParts
     {
         private const float Half = 0.5f;
         private const int MaxWidths = 1024;
         private const float ScrollStep = 40f;
         private const float QuarterTurn = -90f;
-
-        // The mockup's hover is white at 6% over the row, and a press a little more.
-        private static readonly Color Pressed = new(1f, 1f, 1f, 0.1f);
 
         private static readonly Dictionary<string, float> Widths = new();
         private readonly List<UnityEventBase> _listened = new();
@@ -55,7 +51,7 @@ namespace Xui.Shared.Panel.Kit
             _planes.Clear();
         }
 
-        // Marks a control the pad can grab and steer both ways; the registry lives as long as the content it belongs to.
+        // Marks a control the pad can grab and steer both ways.
         public void Plane(GameObject control, PlaneSpec spec) => _planes[control] = spec;
 
         public bool TryPlaneOf(GameObject control, out PlaneSpec spec)
@@ -89,7 +85,8 @@ namespace Xui.Shared.Panel.Kit
 
         public void Pickable(GameObject node, bool picked, Action clicked)
         {
-            Clickable(node, picked ? Palette.Raised : Color.clear, clicked);
+            Box(node, picked ? Palette.Raised : Color.clear, Color.clear);
+            Hoverable(node, clicked, Palette.RowHover);
             if (picked) Overlay(KitNames.Picked, node.transform);
         }
 
@@ -102,7 +99,7 @@ namespace Xui.Shared.Panel.Kit
             return node;
         }
 
-        // A rounded fill, with a 1 px border over it when border has any alpha.
+        // The border is drawn only when it has any alpha.
         public Image Box(GameObject node, Color fill, Color border)
         {
             Image image = Fill(node, Shapes.Rounded, fill);
@@ -112,10 +109,8 @@ namespace Xui.Shared.Panel.Kit
             return image;
         }
 
-        // Rounds only the given corners of a node's box, as joined segments need.
         public void Round(GameObject node, Corners corners) => node.GetComponent<Image>().sprite = Shapes.Fill(corners);
 
-        // A part of the window's frame: Window fill and a Dim border, rounded only at the corners asked for.
         public void Frame(GameObject node, Corners corners)
         {
             Fill(node, Shapes.Fill(corners), Palette.Window);
@@ -129,10 +124,22 @@ namespace Xui.Shared.Panel.Kit
             return image;
         }
 
-        // A straight 1 px line along one side of its parent, as the mockup's single-side borders.
+        // An outline as geometry, one width all round: a stretched one-pixel sprite lands on half pixels and loses an edge.
+        public SlantedGraphic Ring(Transform parent, Color color)
+        {
+            GameObject ring = Overlay("Ring", parent);
+            ring.AddComponent<CanvasRenderer>();
+            var outline = ring.AddComponent<SlantedGraphic>();
+            outline.Boxed = true;
+            outline.Radius = Sizes.Corner - Sizes.Ring;
+            outline.Ring = Sizes.Ring;
+            outline.color = color;
+            outline.raycastTarget = false;
+            return outline;
+        }
+
         public void Edge(Transform parent, Color color, Side side) => Strip(parent, color, (side, Sizes.Border));
 
-        // A straight band of a given thickness along one side of its parent: an edge, an underline, a row's stripe.
         public void Strip(Transform parent, Color color, (Side Side, float Thickness) band)
         {
             bool vertical = band.Side == Side.Left;
@@ -179,7 +186,6 @@ namespace Xui.Shared.Panel.Kit
             return width;
         }
 
-        // A word as wide as itself, so what follows it in a row sits right after it.
         public TextMeshProUGUI Fitted(Transform parent, string text, (TextStyle Style, float Height) look)
         {
             TextMeshProUGUI label = Text(parent, text, look.Style);
@@ -187,14 +193,12 @@ namespace Xui.Shared.Panel.Kit
             return label;
         }
 
-        // A unit after a number, at least the house unit width and wider for a longer word.
         public void Unit(Transform parent, string unit)
         {
             TextMeshProUGUI text = Text(parent, unit, TextStyle.SmallDim);
             Size(text.gameObject, Mathf.Max(Sizes.Unit, WidthOf(text, unit)), Sizes.Control);
         }
 
-        // A round status dot: online in Groups, Live in Logs.
         public Image Dot(Transform parent, Color color)
         {
             GameObject dot = Node("Dot", parent);
@@ -205,7 +209,6 @@ namespace Xui.Shared.Panel.Kit
             return fill;
         }
 
-        // Help, descriptions and labels that may run long wrap instead of being cut.
         public TextMeshProUGUI Paragraph(Transform parent, string text, TextStyle style)
         {
             TextMeshProUGUI label = Text(parent, text, style.Aligned(TextAlignmentOptions.TopLeft));
@@ -227,28 +230,29 @@ namespace Xui.Shared.Panel.Kit
         public Button Clickable(GameObject node, Color fill, Action clicked)
         {
             Box(node, fill, Color.clear);
-            return Hoverable(node, clicked);
+            return Hoverable(node, clicked, Palette.Hover);
         }
 
-        // A pill that takes clicks, its hover glow the same shape.
         public Button PillButton(GameObject node, Color fill, Action clicked)
         {
             Fill(node, Shapes.Pill, fill).pixelsPerUnitMultiplier = Sizes.PillCornerScale;
-            Button button = Hoverable(node, clicked);
+            Button button = Hoverable(node, clicked, Palette.Hover);
             var glow = (Image)button.targetGraphic;
             glow.sprite = Shapes.Pill;
             glow.pixelsPerUnitMultiplier = Sizes.PillCornerScale;
             return button;
         }
 
-        public Button Hoverable(GameObject node, Action clicked)
+        public Button Hoverable(GameObject node, Action clicked) => Hoverable(node, clicked, Palette.Hover);
+
+        private Button Hoverable(GameObject node, Action clicked, Color glow)
         {
             Image overlay = Fill(Overlay("Hover", node.transform), Shapes.Rounded, Color.white);
             var button = node.AddComponent<Button>();
             button.targetGraphic = overlay;
             button.colors = new ColorBlock
             {
-                normalColor = Color.clear, highlightedColor = Palette.Hover, pressedColor = Pressed, selectedColor = Color.clear,
+                normalColor = Color.clear, highlightedColor = glow, pressedColor = Palette.Pressed, selectedColor = Color.clear,
                 disabledColor = Color.clear, colorMultiplier = 1f, fadeDuration = 0f,
             };
             if (clicked != null) Listen(button.onClick, () => clicked());
@@ -266,7 +270,7 @@ namespace Xui.Shared.Panel.Kit
             Listen(button.onClick, () => clicked());
         }
 
-        // A masked viewport inset from the node's edges, over content that grows downward with its children; the caller lays the content out.
+        // The caller lays the content out.
         public ScrollRect Scroll(GameObject node, float inset)
         {
             RectTransform viewRect = Viewport(node.transform, inset);
@@ -332,7 +336,6 @@ namespace Xui.Shared.Panel.Kit
 
         public static RectOffset Even(float padding) => new((int)padding, (int)padding, (int)padding, (int)padding);
 
-        // Padding with one value for both sides and one for top and bottom.
         public static RectOffset Sides(float sides, float ends) => new((int)sides, (int)sides, (int)ends, (int)ends);
 
         // A zero leaves that axis to the layout; a zero width is only right with flexibleWidth set too.
@@ -350,7 +353,6 @@ namespace Xui.Shared.Panel.Kit
             return element;
         }
 
-        // Takes whatever width its row has left.
         public static LayoutElement Grow(GameObject node, float height = 0f)
         {
             LayoutElement element = Size(node, 0f, height);
@@ -377,7 +379,6 @@ namespace Xui.Shared.Panel.Kit
             return rect;
         }
 
-        // Full height, inset only at the sides.
         public static RectTransform Inset(RectTransform rect, float sides)
         {
             Stretch(rect, 0f);
@@ -386,7 +387,6 @@ namespace Xui.Shared.Panel.Kit
             return rect;
         }
 
-        // A node of a fixed size at the center of its parent, outside the layout.
         public static RectTransform Centered(RectTransform rect, Vector2 size)
         {
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(Half, Half);
@@ -399,26 +399,25 @@ namespace Xui.Shared.Panel.Kit
 
         public static void OnLand(GameObject node, Action landed) => node.AddComponent<Xui.Shared.Panel.View.PointerRelay>().Landed = landed;
 
-        // A small rounded chip of a color: an arena's or a faction's.
-        // A few colors side by side, each a narrow swatch outlined in Dim so a dark one still shows on a dark face: a theme at a glance.
-        public GameObject ColorStrip(Transform parent, IReadOnlyList<Color> colors)
+        // The colors as one joined bar, rounded only at its ends.
+        // Takes an array, since the game's IL2CPP has no IReadOnlyList<Color> indexer and the panel would stop drawing here.
+        public GameObject ColorStrip(Transform parent, Color[] colors)
         {
             GameObject strip = Node("Strip", parent);
-            Size(strip, StripWidth(colors.Count), Sizes.Swatch);
-            Row(strip, Sizes.StripGap).childForceExpandWidth = false;
-            foreach (Color color in colors)
+            Size(strip, StripWidth(colors.Length), Sizes.Swatch);
+            Row(strip, 0f);
+            for (int i = 0; i < colors.Length; i++)
             {
                 GameObject bar = Node("Bar", strip.transform);
                 Size(bar, Sizes.StripBar, Sizes.Swatch);
-                Image chip = Box(bar, color, Color.clear);
+                Image chip = Fill(bar, Shapes.Fill(Choices.SegmentEnds(i, colors.Length)), colors[i]);
                 chip.raycastTarget = false;
-                chip.pixelsPerUnitMultiplier = Sizes.SwatchCornerScale * Sizes.StripCornerScale;
-                Border(bar.transform, Palette.Dim).pixelsPerUnitMultiplier = chip.pixelsPerUnitMultiplier;
+                chip.pixelsPerUnitMultiplier = Sizes.SwatchCornerScale;
             }
             return strip;
         }
 
-        public static float StripWidth(int count) => count <= 0 ? 0f : count * Sizes.StripBar + (count - 1) * Sizes.StripGap;
+        public static float StripWidth(int count) => count * Sizes.StripBar;
 
         public GameObject Swatch(Transform parent, Color color)
         {
@@ -430,7 +429,6 @@ namespace Xui.Shared.Panel.Kit
             return swatch;
         }
 
-        // The game's sprite when it has one, else the swatch, else the letters in a Line-bordered box.
         public GameObject Icon(Transform parent, IconSpec icon)
         {
             if (icon.Sprite == null && icon.Swatch.HasValue) return Swatch(parent, icon.Swatch.Value);
@@ -450,8 +448,7 @@ namespace Xui.Shared.Panel.Kit
             return node;
         }
 
-        // The house arrow, a drawn ">" since the font carries no promise of an arrow glyph: pointing right, or down when open.
-        // It sits centered on its own node, so every face, pill and fold mark places it the same way.
+        // A drawn ">", since the font carries no promise of an arrow glyph: pointing right, or down when open.
         public RectTransform Chevron(Transform parent, bool down)
         {
             GameObject caret = Node("Caret", parent);

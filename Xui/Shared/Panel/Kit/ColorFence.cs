@@ -2,7 +2,6 @@ using System;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // Keeps a color picker inside what its owner allows (phase 14: only colors that still read): which parts of the square and the hue strip are open, and the open color nearest to where the player aimed.
     public static class ColorFence
     {
         public const int SquareColumns = 24;

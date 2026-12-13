@@ -5,7 +5,7 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Logs.View
 {
-    // A picked row's dropdown: one line of compact buttons in the row's tint, with no notes, labels or names (Ryan, 2026-12-02).
+    // Buttons only, with no notes, labels or names, so the dropdown stays one line.
     // A kill's buttons sit under the people they act on: the killer's discipline and Slay left, both at once in the middle, the victim's revives right.
     public sealed class LogsDrop
     {
@@ -57,7 +57,6 @@ namespace Xui.Features.Logs.View
             else _presenter.Run(RunText(action, target.Person.Id, target.Reason));
         }
 
-        // Who a button acts on, and the reason a warn or kick gives them.
         private readonly struct RowTarget
         {
             public RowTarget(LogPerson person, string reason)
@@ -71,7 +70,6 @@ namespace Xui.Features.Logs.View
             public string Reason { get; }
         }
 
-        // Slay the killer and revive the victim in one run, asked twice.
         private void Both(Transform area, LogRow row, string rowKey)
         {
             if (row.Target.Id == row.Actor.Id || !_presenter.May(row.Actor, LogAction.Slay) || !_presenter.May(row.Target, LogAction.Revive)) return;

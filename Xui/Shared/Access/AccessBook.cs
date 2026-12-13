@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Xui.Shared.Access
 {
-    // The groups below superadmin and who is in them.
     // Superadmin is never in here: it comes from the server's admin list, so nothing written here can restrict one.
     public sealed class AccessBook
     {
@@ -119,7 +118,7 @@ namespace Xui.Shared.Access
             if (!IsWord(backendId)) return Fail("That player has no backend id yet.", out error);
             if (!TryFind(group, out AccessGroup found, out error)) return false;
 
-            _members[backendId] = new AccessMember(backendId, found.Name, name ?? string.Empty);
+            _members[backendId] = new AccessMember(backendId, found.Name, OneLine(name));
             return true;
         }
 
@@ -183,6 +182,9 @@ namespace Xui.Shared.Access
             }
             foreach (string backendId in leaving) _members.Remove(backendId);
         }
+
+        // A line break in a name would start a line of its own in the cfg, which could be a grant.
+        private static string OneLine(string name) => (name ?? string.Empty).Replace('\n', ' ').Replace('\r', ' ');
 
         private static bool IsWord(string text) => !string.IsNullOrEmpty(text) && text.IndexOfAny(new[] { ' ', '\t', '#', '\n', '\r' }) < 0;
 

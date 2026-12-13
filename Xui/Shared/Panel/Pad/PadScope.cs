@@ -7,7 +7,7 @@ using Xui.Shared.Panel.Kit;
 namespace Xui.Shared.Panel.Pad
 {
     // The controls a press may land on: only the panel's own, so the selection never wanders into the game's menus.
-    // The tabs, the sections, the X and the favorite stars are left out: the shoulders, the triggers, the back button and Square do their jobs (Ryan, 2026-12-07).
+    // The tabs, the sections, the X and the favorite stars are left out: the shoulders, the triggers, the back button and Square do their jobs.
     public sealed class PadScope
     {
         private const int CornerCount = 4;
@@ -26,11 +26,11 @@ namespace Xui.Shared.Panel.Pad
 
         public PadScope(string prefix)
         {
-            _catcher = prefix + "Catcher";
-            _close = prefix + "Close";
-            _tab = prefix + "Tab";
+            _catcher = prefix + KitNames.Catcher;
+            _close = prefix + KitNames.Close;
+            _tab = prefix + KitNames.Tab;
             _section = prefix + KitNames.Section;
-            _pin = prefix + "Pin";
+            _pin = prefix + KitNames.Pin;
         }
 
         public IReadOnlyList<Selectable> Found => _found;

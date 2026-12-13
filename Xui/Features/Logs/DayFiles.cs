@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Xui.Features.Access;
 using Xui.Shared.Logging;
 using Xui.Shared.Runtime;
 using Xui.Shared.Storage;
@@ -20,6 +21,9 @@ namespace Xui.Features.Logs
         private bool _dirty;
         private bool _ready;
         private bool _warned;
+
+        // Today's file is there but couldn't be read, so this map's rows stay out of it.
+        private bool _isBlocked;
 
         public DayFiles(IRuntime runtime, ModLog log)
         {
@@ -44,6 +48,8 @@ namespace Xui.Features.Logs
                 if (error.Length > 0) _log.Warning($"Could not make {CfgStore.FolderName}/{LogFileText.Folder} beside the server ({error}), so XUI keeps no day files.");
                 Files.Read(PathOf(_day), text =>
                 {
+                    _isBlocked = Files.IsUnreadable(PathOf(_day));
+                    if (_isBlocked) _log.Warning(UnreadableCfg.Refusal(LogFileText.NameOf(_day)));
                     earlier(LogFileText.Read(text, _day));
                     Start(text);
                 });
@@ -65,7 +71,7 @@ namespace Xui.Features.Logs
 
         public void Flush()
         {
-            if (!_dirty || !_ready || !CanWrite) return;
+            if (!_dirty || !_ready || !CanWrite || _isBlocked) return;
 
             _dirty = false;
             if (Files.Write(PathOf(_day), _today.ToString(), out string error) || _warned) return;
@@ -104,6 +110,7 @@ namespace Xui.Features.Logs
         private void NextDay(DateTime day)
         {
             Flush();
+            _isBlocked = false;
             _day = day;
             _today = new StringBuilder(LogFileText.Header);
         }

@@ -8,7 +8,6 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Logs.View
 {
-    // Setup, for superadmins: what the panel keeps, what goes in XUI's day files, the marks, the chat echo and the game's own log files, staged and sent on Apply.
     public sealed class LogsSetupView
     {
         private const int NoMax = int.MaxValue;
@@ -21,7 +20,7 @@ namespace Xui.Features.Logs.View
         {
             _kit = kit;
             _presenter = presenter;
-            _form = new StagedForm(kit, new StagedRules(presenter.Staged, Current, presenter.Stage));
+            _form = new StagedForm(kit, new StagedRules(presenter.Staged, presenter.RuleNow, presenter.Stage));
         }
 
         public ScrollRect Build(Transform screen)
@@ -91,15 +90,6 @@ namespace Xui.Features.Logs.View
         };
 
         private void Group(Transform column, string name) => _kit.Lists.Heading(column, new HeadingSpec(name));
-
-        private string Current(string rule)
-        {
-            foreach (var pair in _presenter.Data.Rules)
-            {
-                if (string.Equals(pair.Key, rule, StringComparison.OrdinalIgnoreCase)) return pair.Value;
-            }
-            return string.Empty;
-        }
 
         private static string Name(LogKind kind) => kind switch
         {

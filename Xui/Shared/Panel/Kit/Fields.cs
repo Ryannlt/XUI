@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // Every typed value: a text field, a tab's search, and the centered number box of steppers and sliders.
     // A field commits on Enter or on leaving it, never per keystroke, unless the caller asks for Typed.
     public sealed class Fields
     {
@@ -27,11 +26,10 @@ namespace Xui.Shared.Panel.Kit
             return field;
         }
 
-        // A tab's search: the house width unless the spec gives one.
         public TMP_InputField Search(Transform parent, FieldSpec spec, Action<string> committed) =>
             Text(parent, new FieldSpec(spec.Text, spec.Hint, spec.Width > 0f ? spec.Width : Sizes.Search), committed);
 
-        // A number, centered, the house box width; read only when the spec has no Typed, as an ordered choice's stepper is.
+        // Read only when the spec has no Typed, as an ordered choice's stepper is.
         // corners are the ones the box rounds: All alone, None between a stepper's buttons, where it sits on Rail.
         public TMP_InputField Number(Transform parent, BoxSpec spec, Corners corners)
         {

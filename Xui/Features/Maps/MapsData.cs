@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using Xui.Shared.Panel.Protocol;
+using static Xui.Shared.Panel.PageJson;
 
 namespace Xui.Features.Maps
 {
@@ -58,11 +59,9 @@ namespace Xui.Features.Maps
                 .Name("frontlines").Bool(data.IsFrontlines).Name("loaded").String(data.LoadedMap).Name("current").Number(data.Current).Name("next").Number(data.Next);
             json.Name("queued").BeginArray().String(Int(data.Queued.Number)).String(data.Queued.Attacking).String(data.Queued.Defending).EndArray();
             json.Name("may").BeginArray().Bool(data.May.Go).Bool(data.May.Load).Bool(data.May.Queue).EndArray();
-            json.Name("missing").BeginArray();
-            foreach (string name in data.MissingImports) json.String(name);
-            json.EndArray().Name("rotations").BeginArray();
-            foreach (MapRotation r in data.Rotations) Texts(json, r.Map, r.Title, r.Mode, r.Attacking, r.Defending, r.RoundMinutes, r.Weather, r.GameType, string.Join(ModSeparator.ToString(), r.Mods));
-            return json.EndArray().EndObject().ToString();
+            Texts(json.Name("missing"), data.MissingImports);
+            Cells(json.Name("rotations"), data.Rotations, r => new[] { r.Map, r.Title, r.Mode, r.Attacking, r.Defending, r.RoundMinutes, r.Weather, r.GameType, string.Join(ModSeparator.ToString(), r.Mods) });
+            return json.EndObject().ToString();
         }
 
         public static MapsData Read(string text)
@@ -72,15 +71,15 @@ namespace Xui.Features.Maps
 
             data.Status = (ConfigStatus)(int)Number(json, "status");
             data.FileName = Str(json, "file");
-            data.HasMapVoting = json.TryGetValue("voting", out object voting) && voting is true;
-            data.IsFrontlines = json.TryGetValue("frontlines", out object frontlines) && frontlines is true;
+            data.HasMapVoting = Flag(json, "voting");
+            data.IsFrontlines = Flag(json, "frontlines");
             data.LoadedMap = Str(json, "loaded");
             data.Current = (int)Number(json, "current");
             data.Next = (int)Number(json, "next");
-            data.Queued = ReadQueued(List(json, "queued"));
-            data.May = ReadMay(List(json, "may"));
-            data.MissingImports = List(json, "missing").ConvertAll(n => n as string ?? string.Empty);
-            foreach (object row in List(json, "rotations")) data.Rotations.Add(ReadRotation(row as List<object> ?? new List<object>(), data.Rotations.Count + 1));
+            data.Queued = ReadQueued(Items(json, "queued"));
+            data.May = ReadMay(Items(json, "may"));
+            data.MissingImports = Texts(json, "missing");
+            foreach (object row in Items(json, "rotations")) data.Rotations.Add(ReadRotation(row as List<object> ?? new List<object>(), data.Rotations.Count + 1));
             return data;
         }
 
@@ -114,20 +113,5 @@ namespace Xui.Features.Maps
 
             return new MapsAbilities { Go = At(May.Go), Load = At(May.Load), Queue = At(May.Queue) };
         }
-
-        private static void Texts(JsonWriter json, params string[] texts)
-        {
-            json.BeginArray();
-            foreach (string text in texts) json.String(text ?? string.Empty);
-            json.EndArray();
-        }
-
-        private static List<object> List(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is List<object> items ? items : new List<object>();
-
-        private static string Str(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is string text ? text : string.Empty;
-
-        private static double Number(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is double number ? number : 0;
-
-        private static string Int(int value) => value.ToString(CultureInfo.InvariantCulture);
     }
 }

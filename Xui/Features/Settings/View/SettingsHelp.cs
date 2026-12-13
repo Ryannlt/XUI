@@ -5,7 +5,6 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Settings.View
 {
-    // The right column: what the hovered setting does, its facts, and why its value is what it is; with nothing hovered, how the tab works.
     public sealed class SettingsHelp
     {
         private const double Percent = 100;
@@ -28,7 +27,6 @@ namespace Xui.Features.Settings.View
             else About(column, setting);
         }
 
-        // Hovering a row redraws only this column.
         public void Refresh()
         {
             if (_column == null) return;
@@ -74,7 +72,6 @@ namespace Xui.Features.Settings.View
             return $"The server config sets this to {Shown(setting, value)} on this rotation{part}. A change here lasts until the next map loads, then the config's value comes back.";
         }
 
-        // A switch reads On or Off, a choice its label, a % fraction as a percent, any other number with its unit.
         public static string Shown(SettingSpec setting, string value)
         {
             if (string.IsNullOrEmpty(value)) return "Not set this map";

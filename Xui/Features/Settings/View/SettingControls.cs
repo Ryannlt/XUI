@@ -7,8 +7,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Settings.View
 {
-    // One setter per kind, as the mockup draws them: a switch, a dropdown, a slider with a number box and unit, or a stepper where -1 reads No limit.
-    // The caps get a stepper per side, and the class lists a chip per class per side.
     public sealed class SettingControls
     {
         private const float ChoiceWidth = 220f;
@@ -149,7 +147,6 @@ namespace Xui.Features.Settings.View
             return string.Join(" ", ordered);
         }
 
-        // The kit's joined stepper; a typed number sets the value directly.
         private void Steps(Transform parent, (double Value, double Step) at, Action<double> set)
         {
             var box = new BoxSpec(SettingValues.Write(at.Value), string.Empty, typed =>

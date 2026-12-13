@@ -61,7 +61,6 @@ namespace Xui.Shared.Game
             _networking?.SendModMessageToPlayer(playerId, ReplyMessage, Encoding.UTF8.GetBytes(text));
         }
 
-        // Data for this mod's client half, such as panel pages and replies.
         public bool SendToClient(int playerId, string messageName, byte[] data) => _networking?.SendModMessageToPlayer(playerId, messageName, data) ?? false;
 
         public void OnClientMessage(string messageName, byte[] data)

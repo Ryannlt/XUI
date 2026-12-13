@@ -7,7 +7,6 @@ using Xui.Shared.Storage;
 
 namespace Xui.Features.Bans
 {
-    // The game's own ban list, read to show its bans in the tab, and written for XUI's permanent bans and unbans.
     // Its path is only on the server's command line (-bannedPlayersFilePath), so the rules hold it once a superadmin sets it.
     public sealed class GameBanList
     {
@@ -19,7 +18,6 @@ namespace Xui.Features.Bans
         private readonly Func<string> _path;
         private readonly ModLog _log;
 
-        // path gives the file as the rules hold it now.
         public GameBanList(ModContext context, Func<string> path, ModLog log)
         {
             _runtime = context.Runtime;
@@ -28,7 +26,6 @@ namespace Xui.Features.Bans
             _log = log;
         }
 
-        // After a read, so the tab can show the lines.
         public event Action Read;
 
         public List<GameBan> Lines { get; private set; } = new();
@@ -72,6 +69,7 @@ namespace Xui.Features.Bans
         }
 
         // done gets an empty text once written, else what went wrong.
+        // A missing file is made, but one that is there and can't be read is left alone, or the write would empty it.
         private void Change(Func<string, string> edit, Action<string> done)
         {
             if (!IsKnown)
@@ -79,7 +77,11 @@ namespace Xui.Features.Bans
                 done("XUI doesn't know where the game's ban list is. Set it in the Bans tab's Rules, the path the server was started with.");
                 return;
             }
-            Files.Read(FullPath, text => Write(text ?? string.Empty, edit(text ?? string.Empty), done));
+            Files.Read(FullPath, text =>
+            {
+                if (Files.IsUnreadable(FullPath)) done($"Could not read {FullPath}, so it was left as it is.");
+                else Write(text ?? string.Empty, edit(text ?? string.Empty), done);
+            });
         }
 
         private void Write(string old, string text, Action<string> done)

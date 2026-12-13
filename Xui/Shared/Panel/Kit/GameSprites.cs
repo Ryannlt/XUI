@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // The game's own pictures: a player's class icon, a faction's circle emblem (IModHud), and the game's class icon sheet.
     // HUD sprites are read each time a row is drawn and never kept, since they point into game assets that change with the round.
     // Without a HUD or the sheet (a server, the Unity preview, a test) every answer is null and the kit draws its letters and swatches.
     public sealed class GameSprites

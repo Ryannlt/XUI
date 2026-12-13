@@ -5,7 +5,7 @@ using Xui.Features.Appearance.View;
 
 namespace Xui.Features.Appearance
 {
-    // XUI's look, picked by each player for themselves (phase 14): client only, kept in that player's PlayerPrefs.
+    // Client only and kept in the player's own PlayerPrefs, since a look reaches no one else.
     // The server's only part is Settings' Appearance section, which SettingsPages sends to everyone.
     public sealed class AppearanceFeature : IDisposable
     {

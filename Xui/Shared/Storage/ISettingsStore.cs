@@ -12,6 +12,9 @@ namespace Xui.Shared.Storage
         // done gets null when there is nothing stored under the name, or it can't be read.
         void Read(string name, Action<string> done);
 
+        // After a read gave null: there is something under the name, so Write refuses it until a later read succeeds.
+        bool IsUnreadable(string name);
+
         bool Write(string name, string text);
     }
 }

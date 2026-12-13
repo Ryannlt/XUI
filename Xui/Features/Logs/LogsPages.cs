@@ -6,7 +6,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Logs
 {
-    // The Logs tab, one page drawn by the client's LogsView, built per viewer for the mode and round they look at.
     public sealed class LogsPages : IPageSource
     {
         public const int MaxRows = 250;

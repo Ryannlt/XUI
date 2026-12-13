@@ -5,36 +5,10 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Players
 {
-    // The words a search knows besides names, after the shorthand admins use in game.
     // A word of four letters or more also matches the start of a class or faction name, and a plural matches its singular.
     public static class SearchWords
     {
         private const int MinPrefix = 4;
-
-        private static readonly Dictionary<PlayerClass, string> ClassNames = new()
-        {
-            { PlayerClass.ArmyLineInfantry, "Line infantry" },
-            { PlayerClass.NavalMarine, "Marine" },
-            { PlayerClass.NavalCaptain, "Captain" },
-            { PlayerClass.NavalSailor, "Sailor" },
-            { PlayerClass.NavalSailor2, "Sailor" },
-            { PlayerClass.ArmyInfantryOfficer, "Officer" },
-            { PlayerClass.CoastGuard, "Coast guard" },
-            { PlayerClass.Carpenter, "Carpenter" },
-            { PlayerClass.Surgeon, "Surgeon" },
-            { PlayerClass.Rifleman, "Rifleman" },
-            { PlayerClass.LightInfantry, "Light infantry" },
-            { PlayerClass.FlagBearer, "Flag bearer" },
-            { PlayerClass.Customs, "Customs" },
-            { PlayerClass.Guard, "Guard" },
-            { PlayerClass.Grenadier, "Grenadier" },
-            { PlayerClass.Musician, "Musician" },
-            { PlayerClass.Sergeant, "Sergeant" },
-            { PlayerClass.Cannoneer, "Cannoneer" },
-            { PlayerClass.Sapper, "Sapper" },
-            { PlayerClass.Hussar, "Hussar" },
-            { PlayerClass.Dragoon, "Dragoon" },
-        };
 
         private static readonly PlayerClass[] Cavalry = { PlayerClass.Hussar, PlayerClass.Dragoon };
         private static readonly PlayerClass[] Skirmishers = { PlayerClass.Rifleman, PlayerClass.LightInfantry };
@@ -137,8 +111,6 @@ namespace Xui.Features.Players
             { "human", PlayerState.Human },
         };
 
-        public static string ClassName(PlayerClass playerClass) => ClassNames.TryGetValue(playerClass, out string name) ? name : playerClass.ToString();
-
         // The word is folded already; false leaves it for the name and tag search.
         public static bool TryApply(string word, PlayerQuery query)
         {
@@ -193,7 +165,7 @@ namespace Xui.Features.Players
         private static List<PlayerClass> ClassesStartingWith(string word)
         {
             var classes = new List<PlayerClass>();
-            foreach (KeyValuePair<PlayerClass, string> pair in ClassNames)
+            foreach (KeyValuePair<PlayerClass, string> pair in ClassTitles.All)
             {
                 if (TextFold.Fold(pair.Value).StartsWith(word, StringComparison.Ordinal)) classes.Add(pair.Key);
             }

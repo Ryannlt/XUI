@@ -18,8 +18,12 @@ namespace Xui.Shared.Panel.Kit
         All = Top | Bottom,
     }
 
+    // A pixel's opacity, the pixel named by its bottom left corner; a named type, since IL2CPP may hold no Func over a Vector2 returning a float.
+    public delegate float PixelAlpha(Vector2 pixel);
+
+    internal delegate Color PixelColor(int x, int y);
+
     // Every shape the panel draws, made at runtime as white 9-sliced sprites and tinted per Image: a mod ships no sprite for its panel.
-    // A box rounds only the corners asked for, as the mockup's wire strip rounds its bottom and the body only its top right.
     public sealed class Shapes : IDisposable
     {
         private const int Corner = 8;
@@ -29,7 +33,6 @@ namespace Xui.Shared.Panel.Kit
         private const float PixelCenter = 0.5f;
         private const int Doubled = 2;
         private const int StarSize = 48;
-        private const int StarSamples = 4;
         private const int StarPoints = 10;
         private const float StarInner = 0.45f;
         private const float StarRing = 4f;
@@ -63,13 +66,10 @@ namespace Xui.Shared.Panel.Kit
 
         public Sprite Rounded => Fill(Corners.All);
 
-        // A circle when square, a pill when stretched: the switch's track and knob, the slider's track and thumb.
         public Sprite Pill { get; }
 
-        // A five-point star, filled or as a ring: the favorites' pin.
         public Sprite Star(bool filled) => filled ? (_star ??= MakeStar(false)) : (_starOutline ??= MakeStar(true));
 
-        // A ">" with round ends; turned a quarter it points down.
         public Sprite Chevron => _chevron ??= MakeChevron();
 
         public Sprite Fill(Corners corners) => Box(corners, false);
@@ -80,7 +80,6 @@ namespace Xui.Shared.Panel.Kit
         // Black at the bottom fading to clear at the top: laid over that, it gives the brightness.
         public Sprite BlackUp => _blackUp ??= Ramp(false, at => new Color(0f, 0f, 0f, 1f - at));
 
-        // Every hue from red round to red, left to right: the picker's hue strip.
         public Sprite Hues => _hues ??= Ramp(true, at => ColorMath.FromHsv(new Hsv(at * FullTurn, 1f, 1f)));
 
         // Which corners a box sprite rounds, so the pad's ring can copy the shape; a sprite the kit didn't make reads as square.
@@ -95,6 +94,9 @@ namespace Xui.Shared.Panel.Kit
         }
 
         public Sprite Border(Corners corners) => Box(corners, true);
+
+        // A white square sprite of a view's own; it lives as long as the kit, so the caller keeps it and never destroys it.
+        public Sprite Draw(int size, PixelAlpha alphaAt) => Paint(new Vector2Int(size, size), (x, y) => White(alphaAt(new Vector2(x, y))));
 
         public void Dispose()
         {
@@ -120,102 +122,52 @@ namespace Xui.Shared.Panel.Kit
         private Sprite Make(int radius, float ring, Corners corners)
         {
             int size = radius * Doubled + Doubled;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            for (int y = 0; y < size; y++)
+            return Paint(new Vector2Int(size, size), (x, y) =>
             {
-                for (int x = 0; x < size; x++)
-                {
-                    float round = IsRounded(corners, new Vector2Int(x, y), size) ? radius : 0f;
-                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, Coverage(new Vector2(x, y), new Vector2(size, round), ring)));
-                }
-            }
-            texture.Apply();
-            var border = new Vector4(radius, radius, radius, radius);
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit, 0, SpriteMeshType.FullRect, border);
-            _made.Add(texture);
-            _made.Add(sprite);
-            return sprite;
+                float round = IsRounded(corners, new Vector2Int(x, y), size) ? radius : 0f;
+                return White(BoxCoverage(new Vector2(x, y), new Vector2(size, round), ring));
+            }, radius);
         }
 
-        private Sprite Ramp(bool across, Func<float, Color> colorAt)
-        {
-            int width = across ? RampSize : 1, height = across ? 1 : RampSize;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            for (int i = 0; i < RampSize; i++) texture.SetPixel(across ? i : 0, across ? 0 : i, colorAt(i / (RampSize - 1f)));
-            texture.Apply();
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit);
-            _made.Add(texture);
-            _made.Add(sprite);
-            return sprite;
-        }
+        private Sprite Ramp(bool across, Func<float, Color> colorAt) =>
+            Paint(across ? new Vector2Int(RampSize, 1) : new Vector2Int(1, RampSize), (x, y) => colorAt((across ? x : y) / (RampSize - 1f)));
 
-        // Each pixel's coverage is the share of its sub-samples inside the star, and outside the inner star for a ring.
         private Sprite MakeStar(bool outline)
         {
-            var texture = new Texture2D(StarSize, StarSize, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             float radius = StarSize * PixelCenter - Edge;
             Vector2[] outer = StarPolygon(radius);
             Vector2[] inner = outline ? StarPolygon(radius - StarRing) : null;
-            for (int y = 0; y < StarSize; y++)
-            {
-                for (int x = 0; x < StarSize; x++) texture.SetPixel(x, y, new Color(1f, 1f, 1f, StarCoverage(new Vector2(x, y), outer, inner)));
-            }
-            texture.Apply();
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, StarSize, StarSize), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit);
-            _made.Add(texture);
-            _made.Add(sprite);
-            return sprite;
+            return Draw(StarSize, pixel => Coverage.Of(pixel, at => Coverage.Inside(at, outer) && (inner == null || !Coverage.Inside(at, inner))));
         }
 
-        // Each pixel's coverage is the share of its sub-samples within half a stroke of either arm.
+        // Every point within half a stroke of either arm.
         private Sprite MakeChevron()
         {
-            var texture = new Texture2D(ChevronSize, ChevronSize, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var tip = new Vector2(ChevronTip, ChevronSize * PixelCenter);
             var top = new Vector2(ChevronBack, ChevronSize - ChevronEnd);
             var bottom = new Vector2(ChevronBack, ChevronEnd);
-            for (int y = 0; y < ChevronSize; y++)
+            float reach = ChevronStroke * PixelCenter;
+            return Draw(ChevronSize, pixel => Coverage.Of(pixel, at => Coverage.ToSegment(at, top, tip) <= reach || Coverage.ToSegment(at, bottom, tip) <= reach));
+        }
+
+        // border is the 9-slice edge, 0 for a sprite that is never stretched.
+        private Sprite Paint(Vector2Int size, PixelColor colorAt, float border = 0f)
+        {
+            var texture = new Texture2D(size.x, size.y, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size.y; y++)
             {
-                for (int x = 0; x < ChevronSize; x++) texture.SetPixel(x, y, new Color(1f, 1f, 1f, ChevronCoverage(new Vector2(x, y), tip, (top, bottom))));
+                for (int x = 0; x < size.x; x++) texture.SetPixel(x, y, colorAt(x, y));
             }
             texture.Apply();
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, ChevronSize, ChevronSize), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit);
+            SpriteMeshType mesh = border > 0f ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, size.x, size.y), new Vector2(PixelCenter, PixelCenter), PixelsPerUnit, 0, mesh, new Vector4(border, border, border, border));
             _made.Add(texture);
             _made.Add(sprite);
             return sprite;
         }
 
-        private static float ChevronCoverage(Vector2 pixel, Vector2 tip, (Vector2 Top, Vector2 Bottom) ends)
-        {
-            int hits = 0;
-            float reach = ChevronStroke * PixelCenter;
-            for (int i = 0; i < StarSamples * StarSamples; i++)
-            {
-                var at = new Vector2(pixel.x + (i % StarSamples + PixelCenter) / StarSamples, pixel.y + (i / StarSamples + PixelCenter) / StarSamples);
-                if (ToSegment(at, ends.Top, tip) <= reach || ToSegment(at, ends.Bottom, tip) <= reach) hits++;
-            }
-            return hits / (float)(StarSamples * StarSamples);
-        }
+        private static Color White(float alpha) => new(1f, 1f, 1f, alpha);
 
-        private static float ToSegment(Vector2 at, Vector2 a, Vector2 b)
-        {
-            Vector2 along = b - a;
-            float t = Mathf.Clamp01(Vector2.Dot(at - a, along) / along.sqrMagnitude);
-            return (at - (a + along * t)).magnitude;
-        }
-
-        private static float StarCoverage(Vector2 pixel, Vector2[] outer, Vector2[] inner)
-        {
-            int hits = 0;
-            for (int i = 0; i < StarSamples * StarSamples; i++)
-            {
-                var at = new Vector2(pixel.x + (i % StarSamples + PixelCenter) / StarSamples, pixel.y + (i / StarSamples + PixelCenter) / StarSamples);
-                if (Inside(at, outer) && (inner == null || !Inside(at, inner))) hits++;
-            }
-            return hits / (float)(StarSamples * StarSamples);
-        }
-
-        // Points alternate between the outer radius and the inner one, starting at the top.
         private static Vector2[] StarPolygon(float radius)
         {
             var points = new Vector2[StarPoints];
@@ -229,18 +181,6 @@ namespace Xui.Shared.Panel.Kit
             return points;
         }
 
-        // Even-odd ray cast to the right.
-        private static bool Inside(Vector2 at, Vector2[] polygon)
-        {
-            bool inside = false;
-            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
-            {
-                Vector2 a = polygon[i], b = polygon[j];
-                if ((a.y > at.y) != (b.y > at.y) && at.x < (b.x - a.x) * (at.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
-            }
-            return inside;
-        }
-
         // Texture rows count up from the bottom, so the top corners are the upper half.
         private static bool IsRounded(Corners corners, Vector2Int at, int size)
         {
@@ -251,7 +191,7 @@ namespace Xui.Shared.Panel.Kit
 
         // Anti-aliased by the signed distance to the rounded edge (negative inside): the whole inside for a fill, the last ring pixels for a border.
         // shape is the texture's size, then this corner's radius, 0 for a square corner.
-        private static float Coverage(Vector2 at, Vector2 shape, float ring)
+        private static float BoxCoverage(Vector2 at, Vector2 shape, float ring)
         {
             float half = shape.x * PixelCenter, radius = shape.y;
             var p = new Vector2(Mathf.Abs(at.x + PixelCenter - half), Mathf.Abs(at.y + PixelCenter - half)) - new Vector2(half - radius, half - radius);

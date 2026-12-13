@@ -3,7 +3,6 @@ using UnityEngine.UI;
 
 namespace Xui.Shared.Panel.Pad
 {
-    // Scrolls the selection's column: to keep it in view as the d-pad moves, and by the right stick.
     public sealed class PadScroll
     {
         private const float Thirds = 3f;
@@ -17,7 +16,7 @@ namespace Xui.Shared.Panel.Pad
             _scope = scope;
         }
 
-        // Keeps the selection in the middle third of its column, so the rows around it show too (Ryan, 2026-12-07); once per move, so the right stick can still scroll away.
+        // Keeps the selection in the middle third of its column, so the rows around it show too; once per move, so the right stick can still scroll away.
         public void KeepInMiddle(Selectable selected)
         {
             ScrollRect scroll = selected != null ? selected.GetComponentInParent<ScrollRect>() : null;

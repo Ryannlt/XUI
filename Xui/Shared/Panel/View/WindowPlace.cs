@@ -3,7 +3,7 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.View
 {
-    // Where this player keeps the window: local to their machine, so PlayerPrefs (mod-storage-rule).
+    // Local to this player's machine, so it is kept in PlayerPrefs.
     // The window is clamped inside the screen on every move and restore, so a changed resolution never strands it off screen.
     public sealed class WindowPlace
     {

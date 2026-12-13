@@ -5,8 +5,7 @@ using Xui.Shared.Storage;
 
 namespace Xui.Features.Panel
 {
-    // The settings or commands a player marked, pinned in a Favorites pill at the top of their tab (Ryan, 2026-12-03).
-    // Kept on the player's own machine in PlayerPrefs (mod-storage-rule); Settings and Commands keep separate lists.
+    // Kept on the player's own machine in PlayerPrefs; Settings and Commands keep separate lists.
     public sealed class FavoriteList : IFavorites
     {
         private const char Separator = '\n';

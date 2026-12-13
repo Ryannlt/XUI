@@ -6,9 +6,7 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Bans
 {
-    // Holds XUI's bans and mutes on the server: a banned player is kicked with the ban's message at each join, and a muted one is muted again.
     // The game's own mutes end with the map, which is why they are applied again.
-    // A mute that ends or is lifted is undone while the player is on.
     public sealed class BanEnforcer : IDisposable
     {
         // The join callback comes before the player has loaded in; a kick sent at once may never show its message.
@@ -99,7 +97,6 @@ namespace Xui.Features.Bans
             }
         }
 
-        // Mutes what is in force and not yet applied, unmutes what was applied and has ended.
         private void Follow(int playerId)
         {
             if (_players.Find(playerId) is not Player player) return;

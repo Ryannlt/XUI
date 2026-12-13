@@ -26,13 +26,13 @@ namespace XUIExample.Shared.Panel.Protocol
         // A module leaves it empty; only XUI's own tabs use one, as the Groups tab does.
         public string Layout { get; set; } = string.Empty;
 
-        // Where a page without a tab of its own goes (2.2): one of PagePlaces, or empty for a tab, which an older XUI draws either way.
+        // Where a page without a tab of its own goes: one of PagePlaces, or empty for a tab.
         public string Place { get; set; } = string.Empty;
 
         // That view's own JSON, carried as text, so the page vocabulary needs no word for what only one view reads.
         public string Data { get; set; } = string.Empty;
 
-        // A blocks page's tree (layout "blocks", v2): a module's own screen drawn from the kit's elements.
+        // A blocks page's tree (layout "blocks"): a module's own screen drawn from the kit's elements.
         public List<PanelBlock> Blocks { get; set; } = new();
     }
 
@@ -66,7 +66,7 @@ namespace XUIExample.Shared.Panel.Protocol
 
     public sealed class PanelEntry
     {
-        // Names the entry apart from its label (2.2), so a renamed one keeps its pin, its fold and what was typed; without one the label does.
+        // Names the entry apart from its label, so a renamed one keeps its pin, its fold and what was typed; without one the label does.
         public string Id { get; set; } = string.Empty;
         public string Label { get; set; } = string.Empty;
         public string Meta { get; set; } = string.Empty;
@@ -111,10 +111,10 @@ namespace XUIExample.Shared.Panel.Protocol
         public string SettingValue { get; set; } = string.Empty;
         public string DefaultLabel { get; set; } = string.Empty;
 
-        // What the server config gives a setting (2.2): the Mods section marks any other value Changed and offers the way back.
+        // What the server config gives a setting: the Mods section marks any other value Changed and offers the way back.
         public string ConfigValue { get; set; } = string.Empty;
 
-        // Shown after a setting's control in the Mods section, as s or m (2.2).
+        // Shown after a setting's control in the Mods section, as s or m.
         public string Unit { get; set; } = string.Empty;
         public string Placeholder { get; set; } = string.Empty;
         public bool Positional { get; set; }
@@ -128,10 +128,10 @@ namespace XUIExample.Shared.Panel.Protocol
         // A number drawn as a slider with a box beside it: the slider covers min to max, the box takes anything up to hardMax.
         public bool Typed { get; set; }
 
-        // A set drawn as joined buttons instead of a dropdown, for two to four short choices (2.1).
+        // A set drawn as joined buttons instead of a dropdown, for two to four short choices.
         public bool Segments { get; set; }
 
-        // A number of seconds shown and typed as m:ss, on a slider with a box, so a time never has to be typed in a format on a pad (2.1).
+        // A number of seconds shown and typed as m:ss, on a slider with a box, so a time never has to be typed in a format on a pad.
         public bool Clock { get; set; }
 
         // Shown only while each named option's value, or its default, is one of the listed values.
@@ -176,7 +176,7 @@ namespace XUIExample.Shared.Panel.Protocol
         public const string Text = "text";
         public const string Player = "player";
 
-        // A color as "r,g,b" (0 to 255) with the color square and hue strip; settingValue is the color it started from (2.1).
+        // A color as "r,g,b" (0 to 255) with the color square and hue strip; settingValue is the color it started from.
         public const string Color = "color";
     }
 }

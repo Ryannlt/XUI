@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Logs
 {
-    // The Logs tab's modes, each showing one or two kinds of row.
     public enum LogMode
     {
         Kills,
@@ -34,7 +33,6 @@ namespace Xui.Features.Logs
         public string Winner { get; set; } = string.Empty;
     }
 
-    // What the server logged since it started, for the panel: the last few rounds of each kind, damage only for a few minutes.
     public sealed class LogBook
     {
         // A busy round can log thousands of hits, so the book never holds more than this, oldest dropped first.
@@ -43,6 +41,9 @@ namespace Xui.Features.Logs
         private const int NoRound = -1;
 
         private readonly List<LogRow> _rows = new();
+
+        // Whether a round of this load has started, so any round before that came from the day file.
+        private bool _hasStarted;
 
         public List<RoundSummary> Rounds { get; } = new();
 
@@ -90,6 +91,8 @@ namespace Xui.Features.Logs
 
         public RoundSummary StartRound(RoundSummary round)
         {
+            if (!_hasStarted && IsBeforeRestart(round.Id)) ForgetEarlier();
+            _hasStarted = true;
             RoundSummary same = Rounds.Find(r => r.Id == round.Id);
             if (same != null) return same;
 
@@ -106,7 +109,6 @@ namespace Xui.Features.Logs
             Current.Winner = winner;
         }
 
-        // Keeps the last roundsKept rounds, and hits for damageMinutes.
         public void Prune(int roundsKept, TimeSpan damageLife, DateTime now)
         {
             if (Rounds.Count > roundsKept) Rounds.RemoveRange(0, Rounds.Count - roundsKept);
@@ -119,7 +121,9 @@ namespace Xui.Features.Logs
         // Rows from today's day file, put back after a map change started the mod over: they go before what this load logged, with their rounds rebuilt.
         public void Restore(List<LogRow> earlier)
         {
-            var kept = earlier.FindAll(row => row.Kind != LogKind.Hurt);
+            var kept = SinceRestart(earlier).FindAll(row => row.Kind != LogKind.Hurt);
+            if (_hasStarted && kept.Exists(row => row.Kind == LogKind.Round && row.Round >= Rounds[0].Id)) return;
+
             _rows.InsertRange(0, kept);
             var rounds = new List<RoundSummary>();
             foreach (LogRow row in kept)
@@ -128,6 +132,29 @@ namespace Xui.Features.Logs
             }
             Rounds.InsertRange(0, rounds);
             if (_rows.Count > MaxRows) _rows.RemoveRange(0, _rows.Count - MaxRows);
+        }
+
+        // The game numbers its rounds from 1 again after a server restart, so a round that starts at or below an earlier number has nothing to do with the lines before it.
+        private static List<LogRow> SinceRestart(List<LogRow> rows)
+        {
+            int start = 0, last = 0;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (rows[i].Kind != LogKind.Round) continue;
+
+                bool isStart = rows[i].Number == 0;
+                if (isStart && rows[i].Round <= last) start = i;
+                last = rows[i].Round;
+            }
+            return rows.GetRange(start, rows.Count - start);
+        }
+
+        private bool IsBeforeRestart(int startingId) => Rounds.Exists(round => round.Id >= startingId);
+
+        private void ForgetEarlier()
+        {
+            Rounds.Clear();
+            _rows.Clear();
         }
 
         // A round's first line names its map, mode and sides; its last, once ended, the winner and its length in seconds.
@@ -145,7 +172,7 @@ namespace Xui.Features.Logs
         }
 
         // Lines read from the game's own chat file, added once each in time order, each in the round it was said in.
-        // The file keeps every day the server ever ran, so a line from before the oldest round the book holds is left out (Ryan, 2026-12-10).
+        // The file keeps every day the server ever ran, so a line from before the oldest round the book holds is left out.
         public int AddFromFile(List<LogRow> lines)
         {
             // One pass over the book for the chat lines it holds, rather than one per file line: the book holds up to MaxRows.
@@ -179,7 +206,6 @@ namespace Xui.Features.Logs
             return NoRound;
         }
 
-        // After the last row logged at or before that time.
         private int PlaceOf(DateTime at)
         {
             int place = _rows.Count;
@@ -187,7 +213,6 @@ namespace Xui.Features.Logs
             return place;
         }
 
-        // When this account last left, for a quick rejoin.
         public DateTime? LastLeave(string backendId)
         {
             for (int i = _rows.Count - 1; i >= 0; i--)
@@ -198,14 +223,19 @@ namespace Xui.Features.Logs
             return null;
         }
 
-        public int JoinsSince(string backendId, DateTime since)
+        // Which join since then a player's next one is, 1 for the first; 0 when they never left, since the game announces everyone again on every map.
+        public int NextJoin(string backendId, DateTime since)
         {
             int joins = 0;
+            bool here = false;
             foreach (LogRow row in _rows)
             {
-                if (row.Kind == LogKind.Join && row.At >= since && string.Equals(row.Actor.BackendId, backendId, StringComparison.OrdinalIgnoreCase)) joins++;
+                if (row.At < since || !string.Equals(row.Actor.BackendId, backendId, StringComparison.OrdinalIgnoreCase)) continue;
+
+                if (row.Kind == LogKind.Join && !here) joins++;
+                if (row.Kind == LogKind.Join || row.Kind == LogKind.Leave) here = row.Kind == LogKind.Join;
             }
-            return joins;
+            return here ? 0 : joins + 1;
         }
 
         private bool HasRound(int id) => Rounds.Exists(r => r.Id == id);

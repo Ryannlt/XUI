@@ -22,7 +22,7 @@ namespace Xui.Shared.Panel.Pad
         Group = 8,
     }
 
-    // The back button undoes the nearest layer first: from deep in an open group it folds the group in one press (Ryan, 2026-12-07), and only then closes the panel.
+    // The back button undoes the nearest layer first: from deep in an open group it folds the group in one press, and only then closes the panel.
     public static class BackStep
     {
         public static BackAction Decide(OpenLayers open)

@@ -10,7 +10,6 @@ namespace Xui.Features.Bans
         Ban,
     }
 
-    // One warn, kick, mute or ban as asked for, before it is checked and given.
     public sealed class SanctionOrder
     {
         public OrderKind Kind { get; set; }

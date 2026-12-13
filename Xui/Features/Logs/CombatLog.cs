@@ -5,7 +5,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Logs
 {
-    // Kills and hurts from the game's callbacks, with the teamkill, melee and multicharge marks worked out here on the server.
     public sealed class CombatLog : IDisposable
     {
         private readonly LogSink _sink;
@@ -56,7 +55,7 @@ namespace Xui.Features.Logs
             return HarmKind.Other;
         }
 
-        // A teamkill needs two different players on one side; a suicide never counts (AdminHelper's rule).
+        // A teamkill needs two different players on one side, so a suicide never counts.
         public static bool IsTeamkill(LogPerson killer, LogPerson victim) =>
             killer.Id != victim.Id && killer.Faction.Length > 0 && string.Equals(killer.Faction, victim.Faction, StringComparison.Ordinal);
 

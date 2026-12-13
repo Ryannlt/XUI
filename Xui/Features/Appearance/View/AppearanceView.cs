@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Xui.Features.Appearance.Client;
@@ -10,7 +9,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Appearance.View
 {
-    // Settings' Appearance section: the picks on the left, their help, the custom colors and a sample on the right.
     // Every pick redraws the whole window through the new look, so nothing here holds a value of its own.
     public sealed class AppearanceView : ILayoutView
     {
@@ -18,15 +16,18 @@ namespace Xui.Features.Appearance.View
         public const string ThemeRow = "Theme";
         public const string AccentRow = "Accent";
         public const string TextRow = "Text size";
+        public const string WeightRow = "Text weight";
+        public const string GrayRow = "Gray text";
         public const string FontRow = "Font";
         public const string HeadingRow = "Heading font";
         public const string CompactRow = "Compact";
+        public const string HintRow = "Key hint";
         public const string SpotRow = "Window position";
         public const string ResetRow = "Reset";
         private const float OptionsWidth = 560f;
         private const float SpotsHeight = 122f;
 
-        private static readonly LookOption XuiFace = new(string.Empty, "LiberationSans", "XUI's own face.");
+        private static readonly LookOption XuiFace = new(string.Empty, "LiberationSans", "The default.");
         private static readonly LookOption SameFace = new(string.Empty, "Same as text", "Headings use the text font.");
 
         private readonly UiKit _kit;
@@ -60,20 +61,20 @@ namespace Xui.Features.Appearance.View
             Dropdown(Row(column, ThemeRow), ThemeRequest(choice));
             Accent(Row(column, AccentRow), choice);
             Gap(column);
-            _kit.Choices.Segments(Row(column, TextRow), TextSpecs(choice));
+            _kit.Choices.Segments(Row(column, TextRow), Segments(LookPresets.TextSizes, choice.Text, _presenter.SetText));
+            _kit.Choices.Segments(Row(column, WeightRow), Segments(LookPresets.Weights, choice.Weight, _presenter.SetWeight));
+            _kit.Choices.Segments(Row(column, GrayRow), Segments(LookPresets.Grays, choice.Gray, _presenter.SetGray));
             Dropdown(Row(column, FontRow), FaceRequest((choice.Font, _presenter.SetFont), XuiFace));
             Dropdown(Row(column, HeadingRow), FaceRequest((choice.Heading, _presenter.SetHeading), SameFace));
-            Gap(column);
             _kit.Choices.Switch(Row(column, CompactRow), choice.Compact, _presenter.SetCompact);
+            _kit.Choices.Switch(Row(column, HintRow), choice.KeyHint, _presenter.SetKeyHint);
             Spots(column, choice.Spot);
-            Gap(column);
-            _kit.Buttons.Press(Row(column, string.Empty, ResetRow), new ButtonSpec("Reset to defaults", _presenter.Reset));
         }
 
-        private Transform Row(Transform column, string label, string focus = null)
+        private Transform Row(Transform column, string label)
         {
             Transform control = _kit.Frames.Labeled(column, new LabelSpec(label, Sizes.FormLabel));
-            KitParts.OnHover(control.parent.gameObject, () => _presenter.SetFocus(focus ?? label));
+            KitParts.OnHover(control.parent.gameObject, () => _presenter.SetFocus(label));
             return control;
         }
 
@@ -94,8 +95,7 @@ namespace Xui.Features.Appearance.View
             return request;
         }
 
-        // A theme at a glance, as the mockup's strip: its background, panels, text and accent.
-        private static Color[] StripOf(Theme theme, Color accent) => new[] { theme.Window, theme.Raised, theme.Ink, accent };
+        private static Color[] StripOf(Theme theme, Color accent) => new[] { theme.Line, theme.Dim, theme.Ink, accent };
 
         private void Accent(Transform row, LookChoice choice)
         {
@@ -113,22 +113,23 @@ namespace Xui.Features.Appearance.View
             Dropdown(row, request);
         }
 
-        private List<ButtonSpec> TextSpecs(LookChoice choice)
+        private static List<ButtonSpec> Segments(IReadOnlyList<LookOption> options, string current, Action<string> picked)
         {
-            bool large = choice.Text == LookPresets.LargeText;
-            return new List<ButtonSpec> { new("Normal", () => _presenter.SetLarge(false), !large), new("Large", () => _presenter.SetLarge(true), large) };
+            var specs = new List<ButtonSpec>();
+            foreach (LookOption option in options) specs.Add(new ButtonSpec(option.Label, () => picked(option.Key), option.Key == current));
+            return specs;
         }
 
-        // Every face the game has loaded, after the default; a saved face not loaded yet stays listed so the pick still reads.
+        // Every font the game has loaded, after the default; a saved one not loaded yet stays listed so the pick still reads.
         private PopupRequest FaceRequest((string Current, Action<string> Picked) pick, LookOption first)
         {
             var request = new PopupRequest { Current = pick.Current, Picked = pick.Picked };
             Add(request, first);
-            foreach (TMP_FontAsset face in _w.Fonts.Available())
+            foreach (string family in _w.Fonts.Families())
             {
-                if (face.name != Fonts.Liberation) Add(request, new LookOption(face.name, Fonts.LabelOf(face.name), string.Empty));
+                if (family != Fonts.Liberation) Add(request, new LookOption(family, family, string.Empty));
             }
-            if (!request.Choices.Exists(c => c.Value == pick.Current)) Add(request, new LookOption(pick.Current, Fonts.LabelOf(pick.Current), "Not loaded yet."));
+            if (!request.Choices.Exists(c => c.Value == pick.Current)) Add(request, new LookOption(pick.Current, pick.Current, "Not loaded yet."));
             return request;
         }
 

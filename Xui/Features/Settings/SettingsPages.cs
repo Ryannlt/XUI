@@ -7,7 +7,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Settings
 {
-    // The Settings tab, right after Commands: the Server section drawn by the client's SettingsView, with this map's values for the categories the viewer may change.
     public sealed class SettingsPages : IPageSource
     {
         private const string Tab = "Settings";
@@ -26,8 +25,7 @@ namespace Xui.Features.Settings
             _access = access;
         }
 
-        // Two sections: Server for the categories this player may change, and Appearance, their own look, for everyone (phase 14).
-        // Without a category, Server explains how to get access, so the tab never hides now.
+        // Without a category, Server explains how to get access, so the tab never hides.
         public List<PanelPage> For(int viewerId)
         {
             List<SettingCategory> categories = _access.CategoriesOf(viewerId);

@@ -7,6 +7,8 @@ namespace XUIExample.Features.Showcase
     // Rows inside rows, for things a player builds: here a patrol with its stops, where each stop can be changed, moved and removed.
     public sealed class ListsPage
     {
+        private const int MostStops = 20;
+
         // Indented only to show what that looks like.
         private const int JoinedStop = 1;
 
@@ -20,8 +22,8 @@ namespace XUIExample.Features.Showcase
         {
             _xui = xui;
             _add = ShowcaseFeature.ForTab(xui, "addstop", Add).Text("name", "Place", "Where the patrol goes next.").Button("Add");
-            _rename = ShowcaseFeature.ForTab(xui, "renamestop", Rename).Number("stop", "Stop", 1, new Limits(1, 20), "Which stop.").Text("name", "Place", "What to call it.").Button("Save");
-            ShowcaseFeature.ForTab(xui, "removestop", Remove).Number("stop", "Stop", 1, new Limits(1, 20), "Which stop.");
+            _rename = ShowcaseFeature.ForTab(xui, "renamestop", Rename).Number("stop", "Stop", 1, new Limits(1, MostStops), "Which stop.").Text("name", "Place", "What to call it.").Button("Save");
+            ShowcaseFeature.ForTab(xui, "removestop", Remove).Number("stop", "Stop", 1, new Limits(1, MostStops), "Which stop.");
             ShowcaseFeature.ForTab(xui, "walk", _ => _walking = true);
             ShowcaseFeature.ForTab(xui, "preview", call => call.Reply($"The patrol would visit {string.Join(", ", _stops)}."));
             ShowcaseFeature.ForTab(xui, "halt", _ => _walking = false);
@@ -31,12 +33,14 @@ namespace XUIExample.Features.Showcase
         private void Add(CommandCall call)
         {
             if (call.Text("name").Length == 0) call.Refuse("Type a place first.");
+            else if (_stops.Count == MostStops) call.Refuse($"A patrol has at most {MostStops} stops. Remove one first.");
             else _stops.Add(call.Text("name"));
         }
 
         private void Rename(CommandCall call)
         {
-            if (TryStop(call, out int stop) && call.Text("name").Length > 0) _stops[stop] = call.Text("name");
+            if (call.Text("name").Length == 0) call.Refuse("Type a place first.");
+            else if (TryStop(call, out int stop)) _stops[stop] = call.Text("name");
         }
 
         private void Remove(CommandCall call)

@@ -6,7 +6,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Players.Client
 {
-    // The Players tab's state on the client: mode, layout, grouping, chips, search and the picked player, read from the page the server sent.
     // Search runs here on what the page holds, so typing never waits on the server.
     public sealed class RosterPresenter
     {
@@ -43,8 +42,9 @@ namespace Xui.Features.Players.Client
         // A Warn, Kick or Ban that opens the Bans tab's form: its word, the player id and name.
         public event Action<string, int, string> FormAsked;
 
-        // The picked player's message field is open.
         public bool Writing { get; private set; }
+
+        public bool HasCommands => VisibleCommandsTab() != null;
 
         // Read again only when the server sent new data, so the picks survive a redraw.
         public void Show(PanelPage page)
@@ -136,18 +136,19 @@ namespace Xui.Features.Players.Client
             if (message == null || string.IsNullOrWhiteSpace(text)) return;
 
             Writing = false;
-            _panel.RunAction(new PanelAction { Text = message.For(player.PlayerId, text.Trim()) });
+            _panel.RunAction(new PanelAction { Text = message.For(player.PlayerId, CommandText.OneCommand(text.Trim())) });
         }
 
-        // All commands: the Commands tab, acting on this player.
         public void OpenCommands(RosterPlayer player)
         {
             _panel.Finder.Pick(player.PlayerId, player.Name);
-            PanelTab commands = _panel.Book.Visible().Find(tab => tab.Name == CommandsTab);
+            PanelTab commands = VisibleCommandsTab();
             if (commands != null) _panel.SelectTab(commands);
         }
 
-        public static string ClassName(RosterPlayer player) => player.Spawn != null ? SearchWords.ClassName(player.Spawn.PlayerClass) : "Not spawned";
+        private PanelTab VisibleCommandsTab() => _panel.Book.Visible().Find(tab => tab.Name == CommandsTab);
+
+        public static string ClassName(RosterPlayer player) => ClassTitles.Of(player);
 
         public static string FactionName(RosterPlayer player) => player.Faction.HasValue ? FactionResolver.DisplayName(player.Faction.Value) : "No side";
 

@@ -6,7 +6,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Core
 {
-    // Reads a run's own words against the group's restriction on that command: only on themselves, a number's cap, the choices allowed.
     // A missing value is refused, since the game's own default may be beyond what the group was allowed.
     // Bots belong to nobody, so only on themselves still lets a member use the command on a bot, as a drill needs.
     public sealed class RestrictionCheck
@@ -34,10 +33,20 @@ namespace Xui.Features.Core
             foreach (string option in ChoiceOptions(restriction))
             {
                 string value = ValueOf(part, option, out bool hasSlot);
+                if (hasSlot && IsAlias(restriction, option, value)) return $"Give {option} by its name.";
                 if (hasSlot && (value.Length == 0 || !restriction.Allows(option, value))) return $"Your group may not use {(value.Length > 0 ? value : "the default")} for {option}.";
             }
             return string.Empty;
         }
+
+        // The game also reads a choice as its number, or as several joined with commas, which would slip past a list of excluded names.
+        private static bool IsAlias(AccessRestriction restriction, string option, string value)
+        {
+            if (!restriction.Excluded.TryGetValue(option, out List<string> excluded)) return false;
+            return value.Contains(AccessRestriction.ValueSeparator) || (IsNumber(value) && !excluded.Exists(IsNumber));
+        }
+
+        private static bool IsNumber(string value) => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
 
         private static List<string> ChoiceOptions(AccessRestriction restriction)
         {
@@ -48,8 +57,9 @@ namespace Xui.Features.Core
 
         private bool IsSelf(int playerId, RunPart part)
         {
-            int at = part.Rule.TargetWord;
-            if (at < 0) return true;
+            if (part.Rule.TargetWords.Length == 0) return true;
+
+            int at = part.Rule.TargetWords[0];
             if (at >= part.Words.Length) return false;
 
             string target = part.Words[at];

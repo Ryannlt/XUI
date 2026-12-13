@@ -5,7 +5,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // Where a staged form's rules live: what is staged, what the server holds for a rule, and how a change is staged.
     public readonly struct StagedRules
     {
         public StagedRules(IReadOnlyDictionary<string, string> staged, Func<string, string> current, Action<string, string, string> stage)
@@ -22,7 +21,6 @@ namespace Xui.Shared.Panel.Kit
         public Action<string, string, string> Stage { get; }
     }
 
-    // One row of a staged form: its label, the rule it sets, and its unit or placeholder.
     public readonly struct FormRow
     {
         public FormRow(string label, string rule, string hint = "")
@@ -37,7 +35,6 @@ namespace Xui.Shared.Panel.Kit
         public string Hint { get; }
     }
 
-    // The rows of a staged settings screen (Bans' Rules, Logs' Setup): each labeled at the form width, Gold while staged, staging its rule on a change.
     public sealed class StagedForm
     {
         private const string On = "on";
@@ -65,7 +62,7 @@ namespace Xui.Shared.Panel.Kit
             _kit.Numbers.Count(Labeled(column, row), new CountSpec(range, value, counted => Stage(row.Rule, NumberText.Of(counted)), row.Hint));
         }
 
-        // Free text, the row's hint as its placeholder.
+        // The row's hint is its placeholder.
         public void Text(Transform column, FormRow row) =>
             _kit.Fields.Text(Labeled(column, row), new FieldSpec(Value(row.Rule), row.Hint), text => Stage(row.Rule, (text ?? string.Empty).Trim()));
 

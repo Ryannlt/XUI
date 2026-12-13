@@ -8,7 +8,7 @@ namespace Xui.Shared.Panel.Pad
     public sealed class PadReader
     {
         // The panel holds shouldUnlockMouse, so every read must pass the cursor gate; chat and the console stay gated so typing there never drives the panel.
-        private const InputStateFlags Gates =
+        public const InputStateFlags Gates =
             InputStateFlags.IncludeWhileMenuOpen | InputStateFlags.IncludeWhileCursorUnlocked | InputStateFlags.IncludeWhileDead |
             InputStateFlags.IncludeWhileSpectating | InputStateFlags.IncludeWhileScoreboardOpen | InputStateFlags.IncludeWhileWheelOpen;
 
@@ -73,7 +73,6 @@ namespace Xui.Shared.Panel.Pad
             return text.Length > 0 ? text.ToString() : fallback;
         }
 
-        // One case per button reads better whole than split.
         public static GamepadBinding BindingOf(PadButton button)
         {
             switch (button)
@@ -102,7 +101,7 @@ namespace Xui.Shared.Panel.Pad
             return _queries != null && _queries.TryGetInputBindingState(binding, out state, Gates);
         }
 
-        // The game's movement and camera actions first: reading the stick elements gave zero in game for ClosingCircle, so they are only the fallback.
+        // The game's movement and camera actions come first: the stick elements can read zero in game, so they are only the fallback.
         private Vector2 Stick((ModInputAction X, ModInputAction Y) actions, (GamepadElement X, GamepadElement Y) elements)
         {
             var value = new Vector2(ActionAxis(actions.X), ActionAxis(actions.Y));
@@ -115,7 +114,7 @@ namespace Xui.Shared.Panel.Pad
             return Mathf.Clamp(state.AxisValue, -1f, 1f);
         }
 
-        // A whole-axis read came back unsigned in game, so each half is read on its own and subtracted.
+        // A whole-axis read comes back unsigned, so each half is read on its own and subtracted.
         private float Axis(GamepadElement element) => Half(element, AxisDirection.Positive) - Half(element, AxisDirection.Negative);
 
         private float Half(GamepadElement element, AxisDirection direction)

@@ -5,7 +5,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View.Blocks
 {
-    // The blocks that only say something: a heading, a note in a tone, the tab's status with one action, and facts.
     public sealed class TextBlocks
     {
         public IBlockBuilder Heading { get; } = new Simple(BlockTypes.Heading, (ctx, parent, block) =>

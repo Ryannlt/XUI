@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Text;
 using Holdfast.Modding;
@@ -7,7 +8,7 @@ using UnityEngine.Networking;
 
 namespace Xui.Shared.Storage
 {
-    // System.IO is denied even here, so files are read through UnityWebRequest on file:// and written by a WebClient PUT to file:// (spikes S7 and S8).
+    // System.IO is denied even here, so files are read through UnityWebRequest on file:// and written by a WebClient PUT to file://.
     [ServerOnly]
     public sealed class ServerFiles : IServerFiles
     {
@@ -16,6 +17,11 @@ namespace Xui.Shared.Storage
         private const string FolderNoteText = "XUI keeps its server data in this folder: groups, members and server settings, one cfg each. Edit them by hand while the server is down, or with the panel and rc admin while it runs.\n";
         private const string SmallPlayerFile = "app.info";
         private const string NoSuchFile = ".none";
+
+        // How .NET starts both its messages for a file or folder that isn't there.
+        private const string Missing = "Could not find";
+
+        private readonly HashSet<string> _unreadable = new();
 
         public ServerFiles()
         {
@@ -30,7 +36,29 @@ namespace Xui.Shared.Storage
 
         public void Read(string path, Action<string> done)
         {
-            Send(UnityWebRequest.Get(new Uri(path).AbsoluteUri), request => request.result == UnityWebRequest.Result.Success ? request.downloadHandler.text : null, done);
+            Send(UnityWebRequest.Get(new Uri(path).AbsoluteUri), request => request.result == UnityWebRequest.Result.Success ? request.downloadHandler.text : ReadAgain(path), text =>
+            {
+                if (text != null) _unreadable.Remove(path);
+                done(text);
+            });
+        }
+
+        public bool IsUnreadable(string path) => _unreadable.Contains(path);
+
+        // UnityWebRequest answers 404 for a file that is locked as for one that isn't there; WebClient's message tells them apart.
+        private string ReadAgain(string path)
+        {
+            _unreadable.Remove(path);
+            try
+            {
+                using var client = new WebClient();
+                return Encoding.UTF8.GetString(client.DownloadData(new Uri(path))).TrimStart('\uFEFF');
+            }
+            catch (WebException e)
+            {
+                if (!e.Message.StartsWith(Missing, StringComparison.Ordinal)) _unreadable.Add(path);
+                return null;
+            }
         }
 
         public bool Write(string path, string text, out string error)

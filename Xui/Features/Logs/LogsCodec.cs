@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Xui.Shared.Panel.Protocol;
+using static Xui.Shared.Panel.PageJson;
 
 namespace Xui.Features.Logs
 {
-    // LogsData as the page's data text. Rows travel as arrays of texts in a fixed order, since a round can hold hundreds of kills.
+    // Rows travel as arrays of texts in a fixed order, since a round can hold hundreds of kills.
     public static class LogsCodec
     {
         private enum Row
@@ -104,55 +105,5 @@ namespace Xui.Features.Logs
         public static long Unix(DateTime time) => (long)(time - DateTime.UnixEpoch).TotalSeconds;
 
         public static DateTime FromUnix(long seconds) => DateTime.UnixEpoch.AddSeconds(seconds);
-
-        private static void Cells<T>(JsonWriter json, List<T> rows, Func<T, string[]> cells)
-        {
-            json.BeginArray();
-            foreach (T row in rows) Texts(json, cells(row));
-            json.EndArray();
-        }
-
-        private static void Texts(JsonWriter json, IEnumerable<string> texts)
-        {
-            json.BeginArray();
-            foreach (string text in texts) json.String(text ?? string.Empty);
-            json.EndArray();
-        }
-
-        private static List<string[]> Rows(Dictionary<string, object> json, string name)
-        {
-            var rows = new List<string[]>();
-            if (!json.TryGetValue(name, out object value) || value is not List<object> items) return rows;
-
-            foreach (object item in items)
-            {
-                if (item is List<object> cells) rows.Add(cells.ConvertAll(cell => cell as string ?? string.Empty).ToArray());
-            }
-            return rows;
-        }
-
-        private static List<string> Texts(Dictionary<string, object> json, string name) =>
-            json.TryGetValue(name, out object value) && value is List<object> items ? items.ConvertAll(item => item as string ?? string.Empty) : new List<string>();
-
-        private static Dictionary<string, object> Child(Dictionary<string, object> json, string name) =>
-            json.TryGetValue(name, out object value) && value is Dictionary<string, object> child ? child : new Dictionary<string, object>();
-
-        private static string Str(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is string text ? text : string.Empty;
-
-        private static bool Flag(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is true;
-
-        private static double Number(Dictionary<string, object> json, string name) => json.TryGetValue(name, out object value) && value is double number ? number : 0;
-
-        private static string At(string[] cells, int index) => index < cells.Length ? cells[index] : string.Empty;
-
-        private static int ToInt(string text) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : 0;
-
-        private static long ToLong(string text) => long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out long value) ? value : 0;
-
-        private static string Int(int value) => value.ToString(CultureInfo.InvariantCulture);
-
-        private static string Long(long value) => value.ToString(CultureInfo.InvariantCulture);
-
-        private static string Bit(bool value) => value ? "1" : "0";
     }
 }

@@ -76,11 +76,16 @@ namespace Xui.Features.Access
 
         private static string ArgOr(string[] args, int index, string fallback) => args.Length > index ? args[index] : fallback;
 
-        private static int ImmunityOr(string[] args, int index, int fallback) => args.Length > index && int.TryParse(args[index], out int value) ? value : fallback;
+        // A word that isn't a number gives -1, which the book refuses.
+        private static int ImmunityOr(string[] args, int index, int fallback)
+        {
+            if (args.Length <= index) return fallback;
+            return int.TryParse(args[index], out int value) ? value : -1;
+        }
 
         private static string Describe(AccessBook book)
         {
-            if (book.Groups.Count == 0) return "No groups. Only superadmins can use XUI.";
+            if (book.Groups.Count == 0) return "No groups. Only admins can use XUI.";
 
             var text = new StringBuilder();
             foreach (AccessGroup group in book.Groups)

@@ -35,7 +35,6 @@ namespace Xui.Shared.Panel.Client
 
         public string Command { get; set; } = string.Empty;
 
-        // The entries whose changes it carries.
         public List<string> Keys { get; } = new();
     }
 }

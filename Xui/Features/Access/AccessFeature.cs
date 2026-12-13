@@ -16,14 +16,12 @@ using Xui.Shared.Storage;
 
 namespace Xui.Features.Access
 {
-    // The groups below superadmin: kept in the XUI folder's cfgs beside the server, edited with rc admin group, user and superadmin and the Groups tab.
     public sealed class AccessFeature : IDisposable
     {
         private readonly AccessStore _store;
         private readonly ModContext _context;
 
-        // On the server: the store, the rc words and the Groups page. On a client: the Groups tab's own view in XUI's window.
-        // modules is XUI's registry of the modules it has found, whose commands the Groups tab offers; null on a client.
+        // modules is null on a client.
         public AccessFeature(ModContext context, ModuleRegistry modules)
         {
             _context = context;

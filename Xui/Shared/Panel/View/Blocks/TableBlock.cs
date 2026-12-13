@@ -7,7 +7,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View.Blocks
 {
-    // A table: a header from its columns, then sections that fold, each with rows of cells and the row's buttons.
     // In a column it draws in place; at the top level it scrolls on its own.
     // A search block with this table's id filters its rows by their words, on the client.
     public sealed class TableBlock : IBlockBuilder
@@ -25,7 +24,7 @@ namespace Xui.Shared.Panel.View.Blocks
             AlignActions(ctx, header, lines);
         }
 
-        // Rows with buttons and rows without them must share one width for the buttons, or the cells after a weighted column shift (preview, 2026-12-11).
+        // Rows with buttons and rows without them must share one width for the buttons, or the cells after a weighted column shift.
         // Each button already holds its own preferred width, so the widest row is known before layout.
         private static void AlignActions(BlockContext ctx, GameObject header, List<(GameObject Line, Transform Actions)> lines)
         {

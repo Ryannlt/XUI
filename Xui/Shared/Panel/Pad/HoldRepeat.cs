@@ -6,7 +6,7 @@ namespace Xui.Shared.Panel.Pad
     {
         public const float Delay = 0.4f;
 
-        // The game's UI repeats ten times a second (RewiredStandaloneInputModule.inputActionsPerSecond).
+        // The game's own UI repeats ten times a second.
         public const float Every = 0.1f;
 
         private int _held = -1;

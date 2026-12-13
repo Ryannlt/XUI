@@ -5,7 +5,6 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Appearance.Client
 {
-    // One color a player sets in a custom theme, by its plain name.
     public sealed class ThemeRole
     {
         public ThemeRole(string name, Func<Theme, Color> get, Action<Theme, Color> set)
@@ -20,7 +19,7 @@ namespace Xui.Features.Appearance.Client
         public Action<Theme, Color> Set { get; }
     }
 
-    // The six colors a custom theme sets (Ryan, 2026-12-10, mockup appearance.html); Rail and Faint follow from them.
+    // Rail and Faint follow from these six.
     public static class ThemeRoles
     {
         private const float RailShade = 0.65f;

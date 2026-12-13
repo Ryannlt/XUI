@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Bans
 {
-    // Every ban, mute and warning XUI keeps, with the rules, answering what is in force for a player at a given time.
     // Ended bans and mutes stay for a while so the Bans tab can show them, then Prune drops them.
     public sealed class BanBook
     {
@@ -19,7 +18,6 @@ namespace Xui.Features.Bans
         public List<Sanction> ActiveMutes(string backendId, DateTime now) =>
             Sanctions.FindAll(s => s.Kind == SanctionKind.Mute && Is(s, backendId) && s.IsActive(now));
 
-        // What the player is muted from right now, every mute in force joined.
         public MuteScope MutedFrom(string backendId, DateTime now)
         {
             MuteScope scope = MuteScope.None;
@@ -39,7 +37,7 @@ namespace Xui.Features.Bans
 
         public void Add(Sanction sanction) => Sanctions.Add(sanction);
 
-        // Drops what ended over KeepEnded ago, and warnings past their days; returns whether anything went.
+        // Returns whether anything went.
         public bool Prune(DateTime now) =>
             Sanctions.RemoveAll(s => s.Kind == SanctionKind.Warning ? now >= s.At + Rules.WarningLife + KeepEnded : !s.IsActive(now) && now >= s.EndedAt + KeepEnded) > 0;
 

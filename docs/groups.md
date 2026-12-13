@@ -5,7 +5,7 @@
 | Superadmin | On the server's admin list | Everything, always. Nobody below can act on them. |
 | Admin | Logged in with `rc login` but not on the list | Every tab but Groups. Can't act on a superadmin. |
 | Groups | Players you put in a group | The commands and tabs the group is granted, on players below them |
-| User | Everyone else | How the panel looks for them, and what a mod opens to everyone |
+| User | Everyone else | The player list with no commands, how the panel looks for them, and what a mod opens to everyone |
 
 A group has a parent, an immunity from 0 to 99 and a list of grants.
 
@@ -14,6 +14,15 @@ A group has a parent, an immunity from 0 to 99 and a list of grants.
 * **Grants:** what the group may run and see.
 
 Superadmins edit all of it in the Groups tab, with `rc admin group` and `rc admin user`, or in `groups.cfg` and `members.cfg`.
+
+## The groups you start with
+
+XUI makes two groups the first time it runs. Change or delete them as you like.
+
+| Group | May |
+| --- | --- |
+| `moderator` | Warn, kick, slay, slap, revive, mute and message players, send them to their regiment, broadcast, and read the logs and chat. Mutes last a day at most. No bans and no settings |
+| `admin` | Every command and setting, and all of MDS and Closing Circle. Not the game's own log files |
 
 ## Grants
 
@@ -27,7 +36,8 @@ Superadmins edit all of it in the Groups tab, with `rc admin group` and `rc admi
 | `mds.*` | Everything a mod lets a group have |
 | `*` | Everything a group may have |
 
-Teleports, lists that show where players are, and server controls stay with admins. No grant opens them. Mods can keep
+Three commands stay with admins, and no grant opens them: the player list, which shows IP addresses, Server transfer,
+which takes the senior password, and Any command. A group with Delayed command can only queue what it may run. Mods can keep
 commands of theirs to admins the same way. Those don't show in the Groups tab.
 
 ## Restrictions
@@ -46,7 +56,7 @@ Restrictions work on the game's commands and XUI's own. Mods' commands ignore th
 
 ## Example: moderators
 
-Kick, mute and warn, and bans of a day at most:
+Kick, mute and warn, and bans of a day at most, which the moderator group doesn't start with:
 
 ```
 rc admin group moderator create user 50
@@ -58,7 +68,7 @@ rc admin group moderator restrict core.admin.ban only length 10m,30m,1h,6h,1d
 rc admin user add 12 moderator
 ```
 
-XUI makes a moderator group and an admin group the first time it runs, so you may only have to change them.
+Your server already has a moderator group from the first run, so you may only have to change it.
 
 ## Example: casters
 

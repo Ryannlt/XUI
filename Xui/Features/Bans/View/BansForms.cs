@@ -8,7 +8,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Bans.View
 {
-    // Act on a player: who, warn, kick, mute or ban, how long, the reason and its details, then a preview of what the player sees.
     public sealed class BansForms
     {
         private const float LabelWidth = 96f;

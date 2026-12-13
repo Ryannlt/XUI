@@ -6,7 +6,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // A label's size, color and alignment, named after its role in holdfast-ui-design.
     public readonly struct TextStyle
     {
         public TextStyle(float size, Color color, TextAlignmentOptions align = TextAlignmentOptions.Left, bool bold = false)
@@ -31,7 +30,6 @@ namespace Xui.Shared.Panel.Kit
         public Color Color { get; }
         public TextAlignmentOptions Align { get; }
 
-        // The mockup's headings, group names and primary labels are semibold; the borrowed font has bold, not semibold.
         public bool Bold { get; }
 
         // Read as rich text: only for strings the kit built (RichName), where a player's own words sit inside noparse.
@@ -66,7 +64,7 @@ namespace Xui.Shared.Panel.Kit
         public Action Clicked { get; }
         public bool Primary { get; }
 
-        // Set, the button asks twice: the first press arms it for a few seconds (holdfast-ui-design).
+        // Set, the button asks twice: the first press arms it for a few seconds.
         // The key names the action within its tab, so a rebuild while armed still shows it armed.
         public string ConfirmKey { get; }
 
@@ -99,7 +97,6 @@ namespace Xui.Shared.Panel.Kit
         public string Text(double value) => NumberText.Of(Snap(value), Step);
     }
 
-    // A whole count stepped and typed within its range: Bans' rule counts, Logs' kept rounds, a group's immunity; the unit reads after it.
     public readonly struct CountSpec
     {
         public CountSpec(NumberRange range, double value, Action<double> changed, string unit = "")
@@ -116,7 +113,6 @@ namespace Xui.Shared.Panel.Kit
         public string Unit { get; }
     }
 
-    // A slider with its value: where it starts, the bubble's words for a value, and what a move does.
     public readonly struct SliderSpec
     {
         public SliderSpec(NumberRange range, float start, Func<float, string> describe, Action<float> changed)
@@ -133,7 +129,6 @@ namespace Xui.Shared.Panel.Kit
         public Action<float> Changed { get; }
     }
 
-    // A number box: its text, the hint shown while empty, what typing it commits, and a unit after it.
     public readonly struct BoxSpec
     {
         public BoxSpec(string text, string hint, Action<string> typed, string unit = "")
@@ -174,7 +169,7 @@ namespace Xui.Shared.Panel.Kit
         // A swatch per choice value that has a color, as the arenas do; the default row ("") takes arena 1's.
         public Dictionary<string, Color> Colors { get; set; } = new();
 
-        // A strip of a few colors per choice value, drawn in place of the single swatch: a theme's window, panels, text and accent (phase 14).
+        // A strip of a few colors per choice value, drawn in place of the single swatch.
         public Dictionary<string, Color[]> Strips { get; set; } = new();
         public string Current { get; set; } = string.Empty;
         public Action<string> Picked { get; set; }
@@ -190,7 +185,7 @@ namespace Xui.Shared.Panel.Kit
         public float Height { get; set; } = Sizes.Control;
     }
 
-    // A text field: its starting text, the hint shown while empty, and its width (0 grows).
+    // A width of 0 grows.
     public readonly struct FieldSpec
     {
         public FieldSpec(string text, string hint, float width = 0f)
@@ -222,7 +217,6 @@ namespace Xui.Shared.Panel.Kit
         public float Weight { get; }
     }
 
-    // A form row's label: its words, the column's label width, and whether its value is staged (Gold).
     public readonly struct LabelSpec
     {
         public LabelSpec(string text, float width, bool staged = false)
@@ -269,7 +263,6 @@ namespace Xui.Shared.Panel.Kit
         public Color? Swatch { get; }
     }
 
-    // The staged bar along a tab's bottom: how many changes wait, and what Apply and Revert do.
     public readonly struct ApplySpec
     {
         public ApplySpec(string waiting, int count, (Action Apply, Action Revert) actions)
@@ -291,7 +284,6 @@ namespace Xui.Shared.Panel.Kit
 
         public static string Changes(int staged) => $"{staged} change{(staged == 1 ? string.Empty : "s")}";
 
-        // The words before Apply on a staged screen with nothing else in its bar.
         public static string WaitingFor(int staged) => staged == 0 ? "No changes. Changes wait here until Apply." : $"{Changes(staged)} waiting";
     }
 }

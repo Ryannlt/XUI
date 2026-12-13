@@ -24,7 +24,7 @@ namespace Xui.Shared.Panel.View.Blocks
         }
     }
 
-    // Today's list, options and help, drawn from the page's groups, filling the room under the bars.
+    // The classic list, options and help columns, drawn from the page's groups.
     public sealed class EntriesBlock : IBlockBuilder
     {
         public string Type => BlockTypes.Entries;

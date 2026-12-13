@@ -3,7 +3,7 @@ using Xui.Shared.Access;
 
 namespace Xui.Features.Logs
 {
-    // The Logs grants XUI gives the seeded moderator group the first time it runs with logs: every log, chat included, but not the server's files (Ryan, 2026-12-02).
+    // Given once, on the first run with logs: every log, chat included, but not the server's files.
     public static class LogDefaults
     {
         public const string Moderator = "moderator";

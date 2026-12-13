@@ -5,14 +5,12 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Settings.Client
 {
-    // The Mods section's state on the client: the search, the open pills and the hovered setting.
     // Values and waiting changes are the panel's own, as on any module's staged page, so Apply sends each mod its own.
     public sealed class ModSettingsPresenter
     {
         private readonly PanelPresenter _panel;
         private string _hoveredModule = string.Empty;
 
-        // Every pill starts folded, as in the Server section.
         private readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
 
         public ModSettingsPresenter(PanelPresenter panel)
@@ -68,7 +66,6 @@ namespace Xui.Features.Settings.Client
 
         public static PanelOption OptionOf(PanelEntry entry) => entry.Options[0];
 
-        // What the server has differs from what the config gave it.
         public static bool IsChanged(PanelEntry entry)
         {
             PanelOption option = OptionOf(entry);
@@ -92,7 +89,6 @@ namespace Xui.Features.Settings.Client
             return facts;
         }
 
-        // A switch reads On or Off, a choice its label, a number with its unit.
         public static string Words(PanelOption option, string value)
         {
             if (option.Type == OptionTypes.Flag) return value == CommandText.On ? "On" : "Off";

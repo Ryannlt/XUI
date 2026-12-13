@@ -8,6 +8,9 @@ namespace Xui.Features.Bans
         public const string Forever = "perm";
         public static readonly string[] Common = { "10m", "30m", "1h", "6h", "1d", "3d", "1w", "30d", Forever };
         private const int DaysInWeek = 7;
+
+        // Well past any real ban, and short enough that a date plus a length is still a date.
+        private static readonly TimeSpan Longest = TimeSpan.FromDays(1000000);
         // A count and its unit letter.
         private const int MinWord = 2;
 
@@ -18,18 +21,20 @@ namespace Xui.Features.Bans
             if (word == Forever || word == "0") return true;
             if (word.Length < MinWord || !int.TryParse(word.Substring(0, word.Length - 1), out int count) || count <= 0) return false;
 
-            length = word[word.Length - 1] switch
+            TimeSpan unit = word[word.Length - 1] switch
             {
-                'm' => TimeSpan.FromMinutes(count),
-                'h' => TimeSpan.FromHours(count),
-                'd' => TimeSpan.FromDays(count),
-                'w' => TimeSpan.FromDays(count * DaysInWeek),
+                'm' => TimeSpan.FromMinutes(1),
+                'h' => TimeSpan.FromHours(1),
+                'd' => TimeSpan.FromDays(1),
+                'w' => TimeSpan.FromDays(DaysInWeek),
                 _ => TimeSpan.Zero,
             };
-            return length > TimeSpan.Zero;
+            if (unit == TimeSpan.Zero || count > Longest.Ticks / unit.Ticks) return false;
+
+            length = TimeSpan.FromTicks(unit.Ticks * count);
+            return true;
         }
 
-        // The shortest word that reads back to the same length.
         public static string Word(TimeSpan length)
         {
             if (length <= TimeSpan.Zero) return Forever;
@@ -39,7 +44,6 @@ namespace Xui.Features.Bans
             return $"{(int)Math.Ceiling(length.TotalMinutes)}m";
         }
 
-        // For people: "Permanent", "1 week", "1 day 6 hours", "20 minutes".
         public static string Text(TimeSpan length)
         {
             if (length <= TimeSpan.Zero) return "Permanent";

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Maps
 {
-    // Reads the rotations out of a server config the way ServerConfigurationFileManager does (Legacy decompile 24023731).
+    // Rotations are read the way the game's own config loader reads them.
     // A global line outside a block is replayed into every rotation started after it, never into earlier ones.
     // An import is followed only from the main file, and a rotation left open at a new start or at the end is dropped.
     public static class RotationParser

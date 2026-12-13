@@ -33,7 +33,6 @@ namespace Xui.Features.Logs.Client
         Refused,
     }
 
-    // Which rows a mode's chips and the search let through.
     public static class LogFilters
     {
         // Every TextChatChannel by its name; Regiment and Friends never reach mods live, so Regiment chat only shows from the game's chat file.
@@ -70,7 +69,6 @@ namespace Xui.Features.Logs.Client
             _ => true,
         };
 
-        // A channel as its chip names it: Round reads All, Arty reads Artillery.
         public static string ChannelLabel(string channel)
         {
             if (!Channels.TryGetValue(channel ?? string.Empty, out LogChip chip)) return channel;
@@ -82,7 +80,6 @@ namespace Xui.Features.Logs.Client
             return channel;
         }
 
-        // Name, regiment tag, id or AGS id of anyone in the row, or words of its text.
         public static bool Matches(LogRow row, string search)
         {
             if (string.IsNullOrEmpty(search)) return true;

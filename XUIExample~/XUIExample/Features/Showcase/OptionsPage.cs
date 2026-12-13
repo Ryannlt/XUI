@@ -26,10 +26,10 @@ namespace XUIExample.Features.Showcase
             Words();
         }
 
-        private ModuleCommand Echo(string group, string name, string label, string help)
+        private ModuleCommand Echo(string group, string name, string help)
         {
             ModuleCommand command = null;
-            command = new ModuleCommand(name, label, call => call.Reply($"Got {string.Join(", ", command.Options.Select(o => $"{o.Name} {Shown(call.Text(o.Name))}"))}."))
+            command = new ModuleCommand(name, Capitalized(name), call => call.Reply($"Got {string.Join(", ", command.Options.Select(o => $"{o.Name} {Shown(call.Text(o.Name))}"))}."))
                 .Describe(help).For(ModuleAccess.AdminsOnly).OnlyInTab();
             _rows.Add((group, _xui.Command(command)));
             return command;
@@ -39,7 +39,7 @@ namespace XUIExample.Features.Showcase
 
         private void Numbers()
         {
-            Echo("Numbers", "numbers", "Numbers", "How a number is drawn depends on its range.")
+            Echo("Numbers", "numbers", "How a number is drawn depends on its range.")
                 .Option(new PanelOption { Name = "count", Label = "Count", Type = OptionTypes.Number, Min = 1, Max = 10, Step = 1, Value = "3", Description = "A whole number over a span of 20 or less gets a stepper." })
                 .Option(new PanelOption { Name = "distance", Label = "Distance", Type = OptionTypes.Number, Min = 1, Max = 60, Step = 1, Value = "12", Description = "A wider range gets a slider." })
                 .Option(new PanelOption { Name = "force", Label = "Force", Type = OptionTypes.Number, Min = 0, Max = 10, HardMax = 100, Step = 0.5, Typed = true, Value = "5", Description = "typed adds a box, which takes values past the slider up to hardMax." })
@@ -50,25 +50,25 @@ namespace XUIExample.Features.Showcase
         // An optional choice shows what happens when it is left alone, and when shows an option only while another has one of the listed values.
         private void Choices()
         {
-            ModuleCommand command = Echo("Choices", "choices", "Choices", "Pick Group as the target and another option appears.").Button("Choose");
-            command.Option(Set("target", "Target", "segments suits two to four short choices.", "player", "group")).Options.Last().Segments = true;
-            PanelOption size = Set("size", "Size", "Shown only while the target is a group. stepper suits values in order.", "2v2", "3v3", "4v4", "5v5");
+            ModuleCommand command = Echo("Choices", "choices", "Pick Group as the target and another option appears.").Button("Choose");
+            command.Option(Set("target", "segments suits two to four short choices.", "player", "group")).Options.Last().Segments = true;
+            PanelOption size = Set("size", "Shown only while the target is a group. stepper suits values in order.", "2v2", "3v3", "4v4", "5v5");
             size.Stepper = true;
             size.When["target"] = new List<string> { "group" };
-            PanelOption facing = Set("facing", "Facing", "A dropdown. Across is offered only for a group.", "north", "south", "across");
+            PanelOption facing = Set("facing", "A dropdown. Across is offered only for a group.", "north", "south", "across");
             facing.Word = true;
             facing.Values[0].Description = "Facing north.";
             facing.Values[2].When["target"] = new List<string> { "group" };
-            PanelOption drill = Set("drill", "Drill", "name lists things that exist.", "flank", "wall");
+            PanelOption drill = Set("drill", "name lists things that exist.", "flank", "wall");
             drill.Type = OptionTypes.Name;
-            PanelOption weather = Set("weather", "Weather", "Left alone it says what the mod uses instead.", "Clear", "Rain");
+            PanelOption weather = Set("weather", "Left alone it says what the mod uses instead.", "Clear", "Rain");
             (weather.Value, weather.Optional, weather.Setting, weather.SettingValue) = (string.Empty, true, "exampleWeather", "Clear");
             command.Option(facing).Option(size).Option(drill).Option(weather);
         }
 
         private void Places()
         {
-            Echo("Places and players", "places", "Places", "Arenas come from the page, with their colors. Players are found by name, tag or id.")
+            Echo("Places and players", "places", "Arenas come from the page, with their colors. Players are found by name, tag or id.")
                 .Option(new PanelOption { Name = "arena", Label = "Arena", Type = OptionTypes.Arena, Value = "1", Description = "One arena." })
                 .Option(new PanelOption { Name = "arenas", Label = "Arenas", Type = OptionTypes.Arenas, Value = "1,2", Description = "Any number of them." })
                 .Option(new PanelOption { Name = "point", Label = "Where", Type = OptionTypes.Point, Value = Here, HereValue = Here, Description = "A point on the map, or where you stand." })
@@ -77,19 +77,21 @@ namespace XUIExample.Features.Showcase
 
         private void Words()
         {
-            Echo("Words and colors", "words", "Words", "Text takes the rest of the line, so it comes last.")
+            Echo("Words and colors", "words", "Text takes the rest of the line, so it comes last.")
                 .Switch("loud", "Loud", "On sends the option's name, off sends nothing.")
                 .Option(new PanelOption { Name = "color", Label = "Color", Type = OptionTypes.Color, Value = "60,140,255", SettingValue = "255,60,60", Description = "Red, green and blue from 0 to 255." })
                 .Option(new PanelOption { Name = "title", Label = "Title", Type = OptionTypes.Name, Free = true, Optional = true, DefaultLabel = "None", Placeholder = "One word", Description = "free lets a new name be typed." })
                 .Text("words", "Message", "Anything at all.");
         }
 
-        private static PanelOption Set(string name, string label, string description, params string[] values)
+        private static PanelOption Set(string name, string description, params string[] values)
         {
-            var option = new PanelOption { Name = name, Label = label, Description = description, Type = OptionTypes.Set, Value = values[0] };
-            foreach (string value in values) option.Values.Add(new PanelChoice { Value = value, Label = char.ToUpperInvariant(value[0]) + value.Substring(1) });
+            var option = new PanelOption { Name = name, Label = Capitalized(name), Description = description, Type = OptionTypes.Set, Value = values[0] };
+            foreach (string value in values) option.Values.Add(new PanelChoice { Value = value, Label = Capitalized(value) });
             return option;
         }
+
+        private static string Capitalized(string word) => char.ToUpperInvariant(word[0]) + word.Substring(1);
 
         public PanelPage Build()
         {

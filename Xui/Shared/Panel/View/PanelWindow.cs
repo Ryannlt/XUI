@@ -76,7 +76,6 @@ namespace Xui.Shared.Panel.View
 
         public Fonts Font { get; }
 
-        // A view for pages that name this layout; make gets the window's own kit.
         public void AddLayout(string layout, Func<UiKit, ILayoutView> make) => _layouts[layout] = make(_kit);
 
         public void Dispose()
@@ -93,6 +92,7 @@ namespace Xui.Shared.Panel.View
             if (_root != null) Object.Destroy(_root);
             _root = null;
             _shapes.Dispose();
+            Font.Dispose();
             _sheets.Dispose();
         }
 
@@ -113,6 +113,7 @@ namespace Xui.Shared.Panel.View
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             _focus.Take();
+            _kit.Lists.DrawNear();
             if (Input.GetKeyDown(KeyCode.Escape) && _popup.IsOpen) _popup.Close();
             _pad.Step();
         }
@@ -130,10 +131,12 @@ namespace Xui.Shared.Panel.View
             _popup.Close();
             _w.ReleaseContentListeners();
             _kit.Confirms.Forget();
+            _kit.Lists.ForgetLong();
             KitParts.Clear(_tabs);
             KitParts.Clear(_body);
             DrawTabs();
             DrawBody();
+            _kit.Lists.DrawNear();
             DrawWire();
         }
 
@@ -141,7 +144,7 @@ namespace Xui.Shared.Panel.View
         private void Restyle()
         {
             LookValues look = Look.Current;
-            Font.Want(look.TextFace, look.HeadingFace);
+            Font.Want(look.TextFace, look.HeadingFace, look.Dilate);
             _spotPending |= look.Spot >= 0 && look.Spot != _placedSpot;
             if (_root == null) return;
 
@@ -183,7 +186,7 @@ namespace Xui.Shared.Panel.View
         }
 
         // The pad's back button is also the game's crouch, so a panel it closed keeps the player still until it has been let go for a couple of frames.
-        // Released in the same frame, the game read the button and crouched (Ryan, 2026-12-07).
+        // Released in the same frame, the game reads the button and crouches.
         private void ReleaseAfterLetGo()
         {
             if (_framesLetGo < 0) return;
@@ -193,7 +196,7 @@ namespace Xui.Shared.Panel.View
             _focus.Release();
         }
 
-        // Ten tabs with their letters overran the window and every name ended in an ellipsis (preview, 2026-12-11), so the letters go first.
+        // Many tabs with their letters overrun the window and every name ends in an ellipsis, so the letters go first.
         private void DrawTabs()
         {
             PanelTab current = _presenter.CurrentTab();
@@ -203,11 +206,10 @@ namespace Xui.Shared.Panel.View
             if (width > Sizes.Window.x) icons.ForEach(icon => icon.SetActive(false));
         }
 
-        // The mockup's pop-out tabs: Rail with a Line border, the current one taller, Window-colored and Dim-bordered, joined to the body.
         // Each runs a corner's height below the bar, where the bar's mask cuts it off, so only its top corners are rounded.
         private float Tab(PanelTab tab, bool current, List<GameObject> icons)
         {
-            GameObject node = _w.Node("Tab", _tabs);
+            GameObject node = _w.Node(KitNames.Tab, _tabs);
             KitParts.Size(node, 0f, (current ? Sizes.TabBar : Sizes.Tab) + Sizes.Corner);
             _w.Box(node, current ? Palette.Window : Palette.Rail, current ? Palette.Dim : Palette.Line);
             _w.Hoverable(node, () => _presenter.SelectTab(tab));
@@ -269,16 +271,15 @@ namespace Xui.Shared.Panel.View
             return bar;
         }
 
-        // A panel with nothing usable shows one view explaining how to get access (holdfast-ui-design).
+        // A panel with nothing usable shows one view explaining how to get access.
         private void Locked() => _layouts[LockedView.Layout].Build(_body, null);
 
-        private GameObject Note(string text)
+        private void Note(string text)
         {
             GameObject box = _w.Node("Note", _body);
             _w.Column(box, Sizes.Group, KitParts.Even(Sizes.Pad));
             KitParts.Size(box, 0f, 0f).flexibleHeight = 1f;
             _w.Paragraph(box.transform, text, TextStyle.BodyDim);
-            return box;
         }
 
         private void DrawWire()
@@ -291,7 +292,6 @@ namespace Xui.Shared.Panel.View
         {
             WireState.Ok => Palette.Ok,
             WireState.Refused => Palette.Refused,
-            WireState.Sent => Palette.Dim,
             _ => Palette.Dim,
         };
 
@@ -360,7 +360,7 @@ namespace Xui.Shared.Panel.View
             _body = body.transform;
         }
 
-        // The wire strip: the last command and its answer. Square on top where it meets the body, rounded only below, as in the mockup.
+        // Square on top where it meets the body, rounded only below.
         private void BuildWire()
         {
             GameObject wire = _w.Node("Wire", _window.transform);
@@ -375,14 +375,14 @@ namespace Xui.Shared.Panel.View
             Draggable(wire);
         }
 
-        // The X sits inside the panel's top-right corner, never as a tab (Ryan, 2026-11-17), and wholly inside the page row so no line runs through it (2026-11-18).
+        // The X sits inside the panel's top-right corner, never as a tab, and wholly inside the page row so no line runs through it.
         private void BuildClose()
         {
-            GameObject close = _w.Node("Close", _window.transform);
+            GameObject close = _w.Node(KitNames.Close, _window.transform);
             var rect = (RectTransform)close.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.sizeDelta = new Vector2(Sizes.Close, Sizes.Close);
-            // The same gap from the top and the right edge, so the X sits square in the corner (Ryan, 2026-12-02).
+            // The same gap from the top and the right edge, so the X sits square in the corner.
             float gap = Sizes.Border + (Sizes.PageStrip - Sizes.Border - Sizes.Close) * Half;
             rect.anchoredPosition = new Vector2(-gap, -(Sizes.TabBar + gap));
             _w.Box(close, Palette.Rail, Palette.Line);
@@ -391,7 +391,6 @@ namespace Xui.Shared.Panel.View
             KitParts.Stretch(_w.Text(close.transform, "X", TextStyle.BodyDim.Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);
         }
 
-        // Dragging the tab bar's free space or the wire strip moves the window; it stays on screen, and the spot is kept for next time.
         private void Draggable(GameObject handle)
         {
             var drag = handle.AddComponent<DragHandle>();

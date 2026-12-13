@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Xui.Shared.Panel.Client;
+using Xui.Shared.Panel.Kit;
 using Xui.Shared.Panel.Protocol;
 using Xui.Shared.Players;
 
 namespace Xui.Features.Bans.Client
 {
-    // The Bans tab's state on the client: the mode, search, chips, the picked row, the open form and staged rules, read from the page the server sent.
     // Every action is an rc admin line sent through the panel, so the server checks it as it would a typed rc.
     public sealed class BansPresenter
     {
@@ -17,7 +17,7 @@ namespace Xui.Features.Bans.Client
         private readonly PanelPresenter _panel;
         private readonly HashSet<BansChip> _chips = new() { BansChip.Xui, BansChip.GameList };
         private readonly HashSet<RecordCategory> _categories = new((RecordCategory[])Enum.GetValues(typeof(RecordCategory)));
-        private readonly Dictionary<string, string> _staged = new(StringComparer.OrdinalIgnoreCase);
+        private readonly StagedChanges _staged = new();
         private string _readData;
 
         public BansPresenter(PanelPresenter panel)
@@ -37,7 +37,7 @@ namespace Xui.Features.Bans.Client
         // Null while closed.
         public BansForm Form { get; private set; }
 
-        public IReadOnlyDictionary<string, string> Staged => _staged;
+        public IReadOnlyDictionary<string, string> Staged => _staged.All;
 
         public DateTime Now => DateTime.UnixEpoch.AddSeconds(Data.Now);
 
@@ -53,6 +53,18 @@ namespace Xui.Features.Bans.Client
             if (Mode == BansMode.Rules && !Data.May.Rules) Mode = BansMode.Bans;
             if (Mode == BansMode.Record && !Data.May.Record) Mode = BansMode.Bans;
             if (Picked.Length > 0 && !StillThere(Picked)) Picked = string.Empty;
+            if (Form?.Player != null) Form.Player = Current(Form.Player);
+            _staged.Settle((rule, value) => value == RuleNow(rule));
+        }
+
+        // Player ids are reused, so a form left open while its player goes would otherwise land on whoever joins next.
+        private FormPlayer Current(FormPlayer player)
+        {
+            if (player.BackendId.Length == 0) return Data.Players.Find(p => p.PlayerId == player.PlayerId && p.Name == player.Name) ?? player;
+
+            List<FormPlayer> same = Data.Players.FindAll(p => p.BackendId == player.BackendId);
+            if (same.Count == 0) return new FormPlayer { BackendId = player.BackendId, Name = player.Name, Above = player.Above };
+            return same.Find(p => p.PlayerId == player.PlayerId) ?? same[0];
         }
 
         // Rows are picked by what they are, not their place, so a page that adds or drops rows never moves the pick.
@@ -83,14 +95,14 @@ namespace Xui.Features.Bans.Client
             return modes;
         }
 
-        // Each row with its place in Data.Rows, newest first, as the chips and search allow.
-        public List<(BanRow Row, int Index)> Shown(BanRowKind kind)
+        // Newest first.
+        public List<BanRow> Shown(BanRowKind kind)
         {
-            var shown = new List<(BanRow, int)>();
+            var shown = new List<BanRow>();
             for (int i = Data.Rows.Count - 1; i >= 0; i--)
             {
                 BanRow row = Data.Rows[i];
-                if (InList(row, kind) && Matches(row.Name, row.BackendId, row.SteamId)) shown.Add((row, i));
+                if (InList(row, kind) && Matches(row.Name, row.BackendId, row.SteamId)) shown.Add(row);
             }
             return shown;
         }
@@ -110,13 +122,13 @@ namespace Xui.Features.Bans.Client
             return groups;
         }
 
-        public List<(RecordRow Row, int Index)> ShownRecord()
+        public List<RecordRow> ShownRecord()
         {
-            var shown = new List<(RecordRow, int)>();
+            var shown = new List<RecordRow>();
             for (int i = Data.Record.Count - 1; i >= 0; i--)
             {
                 RecordRow row = Data.Record[i];
-                if (_categories.Contains(row.Category) && (Matches(row.Name, row.BackendId, string.Empty) || Has(row.Actor) || Has(row.Action))) shown.Add((row, i));
+                if (_categories.Contains(row.Category) && (Matches(row.Name, row.BackendId, string.Empty) || Has(row.Actor) || Has(row.Action))) shown.Add(row);
             }
             return shown;
         }
@@ -146,7 +158,6 @@ namespace Xui.Features.Bans.Client
             Form = null;
         });
 
-        // The whole record of one player, from a picked row's Whole record button.
         public void ShowRecordOf(string name) => Change(() =>
         {
             Mode = BansMode.Record;
@@ -154,7 +165,6 @@ namespace Xui.Features.Bans.Client
             Picked = string.Empty;
         });
 
-        // From the Bans tab's New, a row's Warn again or Change length, or the Players tab's Warn, Kick and Ban.
         public void OpenForm(OrderKind kind, FormPlayer player) => Change(() =>
         {
             Picked = string.Empty;
@@ -235,25 +245,38 @@ namespace Xui.Features.Bans.Client
         // A ban or kick asks twice once the form is complete; an incomplete one is refused on the first press, never armed.
         public string SubmitConfirmKey => (Form?.Kind == OrderKind.Ban || Form?.Kind == OrderKind.Kick) && Missing().Length == 0 ? FormKey : string.Empty;
 
-        // Unban, Unmute or Remove on a picked row; the view asks twice.
+        // The view asks twice.
         public void Lift(BanRow row) => _panel.RunAction(new PanelAction { Text = BansRunText.Lift(row) });
+
+        // A rule as the server holds it, written as rc admin bans set takes it.
+        public string RuleNow(string rule) => rule switch
+        {
+            RuleLines.KickAt => NumberText.Of(Data.Rules.KickAt),
+            RuleLines.BanAt => NumberText.Of(Data.Rules.BanAt),
+            RuleLines.WarningDays => NumberText.Of(Data.Rules.WarningDays),
+            RuleLines.LadderBan => Data.Rules.LadderBan,
+            RuleLines.Mirror => Data.Rules.Mirror ? "on" : "off",
+            RuleLines.Appeal => Data.Rules.Appeal,
+            RuleLines.GameList => Data.Rules.GameList,
+            RuleLines.Reasons => string.Join(", ", Data.Rules.Reasons),
+            _ => string.Empty,
+        };
 
         public void Stage(string rule, string value, string current) => Change(() =>
         {
             if (value == current) _staged.Remove(rule);
-            else _staged[rule] = value;
+            else _staged.Set(rule, value);
         });
 
         public void ApplyRules()
         {
             if (_staged.Count == 0) return;
 
-            string text = BansRunText.Rules(_staged);
-            _staged.Clear();
-            _panel.RunAction(new PanelAction { Text = text });
+            List<KeyValuePair<string, string>> sent = _staged.Take();
+            _panel.RunStaged(BansRunText.Rules(sent), () => _staged.PutBack(sent));
         }
 
-        public void RevertRules() => Change(() => _staged.Clear());
+        public void RevertRules() => Change(_staged.Clear);
 
         // One account can be on twice (two local clients share an AGS id), so the copy the viewer may act on comes first.
         public FormPlayer PlayerOf(BanRow row) =>

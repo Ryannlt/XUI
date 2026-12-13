@@ -13,7 +13,6 @@ namespace Xui.Features.Logs
         ToRegiment,
     }
 
-    // The Logs tab's page data, built per viewer for the mode and round they look at.
     // Rows carry no positions or IPs, so they may go to any group member allowed the log.
     public sealed class LogsData
     {
@@ -57,7 +56,7 @@ namespace Xui.Features.Logs
 
         public bool Setup { get; set; }
 
-        // Admin chat stays with rc admins and superadmins, whatever a group is granted (Ryan, 2026-12-02).
+        // Admin chat stays with rc admins and superadmins, whatever a group is granted.
         public bool AdminChat { get; set; }
     }
 
@@ -72,7 +71,6 @@ namespace Xui.Features.Logs
         public bool May(LogAction action) => (Allowed & (1 << (int)action)) != 0;
     }
 
-    // The Server files mode: which file, which page, and its lines.
     public sealed class LogsFileView
     {
         // A GameLog's name, or a day for XUI's own file.

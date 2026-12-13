@@ -57,6 +57,7 @@ namespace Xui.Shared.Players
         // It fires again every round.
         public void OnPlayerJoined(int playerId, ulong steamId, string backendId, string name, string regimentTag)
         {
+            if (FindBase(playerId) is { } held && IsSomeoneElse(held, backendId)) OnPlayerDisconnected(playerId);
             PlayerBase player = FindBase(playerId);
             if (player == null)
             {
@@ -69,6 +70,10 @@ namespace Xui.Shared.Players
             _log.Debug($"Joined: {player}, backend id {backendId}.");
             if (player is Player human) PlayerJoined?.Invoke(human);
         }
+
+        // Ids are reused, so after a missed disconnect a new player would keep the last one's group and admin rank.
+        private static bool IsSomeoneElse(PlayerBase held, string backendId) =>
+            held is not Player human || (human.BackendId.Length > 0 && !string.IsNullOrEmpty(backendId) && human.BackendId != backendId);
 
         // The obsolete OnPlayerJoined is the only callback that names a bot, and it can arrive before the first spawn.
         public void OnBotNamed(int playerId, string name, string regimentTag)

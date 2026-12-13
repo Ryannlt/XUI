@@ -57,9 +57,10 @@ namespace Xui
         {
             if (!OnServer) return;
 
+            string command = _context.TypedRc.Next(playerId, input);
             _context.Admins.OnAdminProof(playerId);
-            _context.Commands.Handle(playerId, input);
-            _context.Feed.OnRc(playerId, input, output, success);
+            _context.Commands.Handle(playerId, command);
+            _context.Feed.OnRc(playerId, command, output, success);
         }
 
         public void OnConsoleCommand(string input, string output, bool success)

@@ -207,7 +207,7 @@ namespace XUIExample.Shared.Panel.Join
             Viewer viewer = _viewers[playerId];
             PlayerRights rights = _meeting.RightsOf(playerId);
             viewer.Rights = rights.Write(playerId);
-            foreach (PanelPage page in Compat.ReadsPlaces(viewer.Hello) ? PagesFor(rights) : TooOld(viewer.Hello))
+            foreach (PanelPage page in Compat.CanRead(viewer.Hello) ? PagesFor(rights) : TooOld(viewer.Hello))
             {
                 foreach ((string name, byte[] data) in PanelWire.PageMessages(PanelCodec.Write(page)))
                 {

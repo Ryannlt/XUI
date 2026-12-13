@@ -1,32 +1,48 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // The panel's faces: TMP's own LiberationSans, which the client keeps in its Resources, a regular-weight Arial match like the mockup's.
-    // The game's labels use NotoSans Medium, which reads bold beside the mockup (Ryan, 2026-11-18); it is only borrowed off a live label if LiberationSans is gone.
-    // A player may pick one of the game's loaded faces instead, and one for headings and group names (phase 14); a face not loaded yet is looked for again every few seconds.
-    // Only the font asset is taken, never a label's material, which would bring that label's color and outline along.
-    public sealed class Fonts
+    // The default is TMP's own LiberationSans, which the client keeps in its Resources.
+    // The game's labels use NotoSans Medium, which reads bold, so it is only borrowed off a live label if LiberationSans is gone.
+    // A face is picked by its family, since the game has several assets of one and which are loaded depends on the scene.
+    // A picked family that isn't loaded yet is looked for again every few seconds.
+    public sealed class Fonts : IDisposable
     {
-        public const string Liberation = "LiberationSans SDF";
-        public const string Noto = "Noto Font Asset - Latin";
-        public const string Optimus = "OptimusPrinceps - Size 55";
+        public const string Liberation = "LiberationSans";
+        private const string Princeps = "OptimusPrinceps";
         private const string Regular = "Fonts & Materials/LiberationSans SDF";
+        private const string MainTexture = "_MainTex";
+        private const string TextureWidth = "_TextureWidth";
+        private const string TextureHeight = "_TextureHeight";
+        private const string GradientScale = "_GradientScale";
+        private const string FaceColor = "_FaceColor";
+        private const string FaceDilate = "_FaceDilate";
+        private const string OutlineWidth = "_OutlineWidth";
         private const float RetrySeconds = 1f;
         private const float LookAgainSeconds = 5f;
 
+        // Princeps has hairline strokes, so it starts as thick as the game's own options menu draws it.
+        private const float PrincepsDilate = 0.07f;
         private const char LatinSample = 'A';
 
+        private static readonly string[] FamilyEnds = { " SDF", " Font Asset", " - ", " (" };
+
         private readonly string _ownPrefix;
-        private readonly List<TMP_FontAsset> _available = new();
+        private readonly Dictionary<string, TMP_FontAsset> _families = new();
+        private readonly Dictionary<int, Material> _materials = new();
+        private readonly List<Material> _retired = new();
+        private int _retiredAt;
         private float _nextListAt;
         private bool _triedRegular;
         private float _nextAttemptAt;
         private float _nextSearchAt;
         private string _wantedText = string.Empty;
         private string _wantedHeading = string.Empty;
+        private float _dilate;
         private TMP_FontAsset _regular;
 
         public Fonts(string ownPrefix)
@@ -39,12 +55,37 @@ namespace Xui.Shared.Panel.Kit
         // Null while headings use the text face.
         public TMP_FontAsset Heading { get; private set; }
 
-        // Faces named by the player's look; an empty name is the default.
-        public void Want(string textFace, string headingFace)
+        public void Dispose()
         {
-            _wantedText = textFace ?? string.Empty;
-            _wantedHeading = headingFace ?? string.Empty;
+            Retire();
+            DestroyRetired();
+        }
+
+        // The labels of the old look go at the end of this frame and still reach for their material as they do, so it outlives them.
+        private void Retire()
+        {
+            _retired.AddRange(_materials.Values);
+            _materials.Clear();
+            _retiredAt = Time.frameCount;
+        }
+
+        private void DestroyRetired()
+        {
+            foreach (Material material in _retired)
+            {
+                if (material != null) Object.Destroy(material);
+            }
+            _retired.Clear();
+        }
+
+        // Families named by the player's look, an empty name being the default, and how much thicker every stroke is drawn.
+        public void Want(string textFamily, string headingFamily, float dilate)
+        {
+            _wantedText = textFamily ?? string.Empty;
+            _wantedHeading = headingFamily ?? string.Empty;
             _nextSearchAt = 0f;
+            _dilate = dilate;
+            Retire();
             Current = _regular;
             Heading = null;
         }
@@ -52,6 +93,7 @@ namespace Xui.Shared.Panel.Kit
         // True on the frame a face is first found, so labels already built can take it.
         public bool TryFind()
         {
+            if (_retired.Count > 0 && Time.frameCount > _retiredAt + 1) DestroyRetired();
             bool found = TryFindRegular();
             if (!IsWanted(Current, _wantedText) || !IsWanted(Heading, _wantedHeading)) found |= TrySearch();
             return found;
@@ -62,33 +104,75 @@ namespace Xui.Shared.Panel.Kit
         {
             if (label == null) return;
             TMP_FontAsset face = bold && Heading != null ? Heading : Current;
-            if (face != null) label.font = face;
+            if (face == null) return;
+
+            label.font = face;
+            label.fontSharedMaterial = MaterialOf(face);
         }
 
-        // Every face the game has loaded that has Latin letters, by name, so a player can pick any of them (Ryan, 2026-12-10).
+        // Every loaded family with Latin letters, in order.
         // The list is made again every few seconds at most, since some faces load late.
-        public IReadOnlyList<TMP_FontAsset> Available()
+        public List<string> Families()
         {
-            if (_available.Count > 0 && Time.realtimeSinceStartup < _nextListAt) return _available;
+            if (_families.Count == 0 || Time.realtimeSinceStartup >= _nextListAt) ReadFamilies();
+            var names = new List<string>(_families.Keys);
+            names.Sort(StringComparer.OrdinalIgnoreCase);
+            return names;
+        }
 
+        // "OptimusPrinceps SDF" and "OptimusPrinceps - Size 55" are one family.
+        public static string FamilyOf(string name)
+        {
+            string family = name ?? string.Empty;
+            foreach (string end in FamilyEnds)
+            {
+                int at = family.IndexOf(end, StringComparison.Ordinal);
+                if (at > 0) family = family.Substring(0, at);
+            }
+            return family.Trim();
+        }
+
+        private void ReadFamilies()
+        {
             _nextListAt = Time.realtimeSinceStartup + LookAgainSeconds;
-            _available.Clear();
-            var seen = new HashSet<string>();
+            _families.Clear();
             foreach (TMP_FontAsset font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
             {
-                if (font != null && seen.Add(font.name) && HasLatin(font)) _available.Add(font);
+                if (font == null || !IsUsable(font)) continue;
+
+                string family = FamilyOf(font.name);
+                if (!_families.TryGetValue(family, out TMP_FontAsset known) || IsSharper(font, known)) _families[family] = font;
             }
-            _available.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
-            return _available;
         }
 
-        // A face's asset name without TMP's suffixes, for a dropdown.
-        public static string LabelOf(string name) => (name ?? string.Empty).Replace(" SDF", string.Empty).Replace(" Font Asset", string.Empty).Trim();
+        // The asset drawn from the larger letters keeps more of each shape.
+        private static bool IsSharper(TMP_FontAsset font, TMP_FontAsset other) => font.faceInfo.pointSize > other.faceInfo.pointSize;
 
         // The CJK, Arabic and Thai sets the game loads have no Latin letters of their own, and would draw every label as boxes.
-        private static bool HasLatin(TMP_FontAsset font) => font.characterLookupTable != null && font.characterLookupTable.ContainsKey(LatinSample);
+        // A bitmap face has no stroke width to set and breaks up at panel sizes.
+        private static bool IsUsable(TMP_FontAsset font) =>
+            font.characterLookupTable != null && font.characterLookupTable.ContainsKey(LatinSample) && font.material != null && font.material.HasProperty(FaceDilate);
 
-        private static bool IsWanted(TMP_FontAsset face, string wanted) => wanted.Length == 0 || face != null && face.name == wanted;
+        private static bool IsWanted(TMP_FontAsset face, string wanted) => wanted.Length == 0 || face != null && FamilyOf(face.name) == wanted;
+
+        // The game styles a face's own material for one menu, so Princeps' is thin, see-through and outlined in black, and a font the mod ships brings a shader of its own.
+        // The panel draws every face with the default font's material instead, given the face's letters.
+        private Material MaterialOf(TMP_FontAsset face)
+        {
+            int key = face.GetInstanceID();
+            if (_materials.TryGetValue(key, out Material plain) && plain != null) return plain;
+
+            plain = new Material(_regular != null ? _regular.material : face.material) { name = _ownPrefix + face.name };
+            plain.SetTexture(MainTexture, face.atlasTexture);
+            plain.SetFloat(TextureWidth, face.atlasWidth);
+            plain.SetFloat(TextureHeight, face.atlasHeight);
+            plain.SetFloat(GradientScale, face.material.GetFloat(GradientScale));
+            plain.SetColor(FaceColor, Color.white);
+            plain.SetFloat(OutlineWidth, 0f);
+            plain.SetFloat(FaceDilate, _dilate + (FamilyOf(face.name) == Princeps ? PrincepsDilate : 0f));
+            _materials[key] = plain;
+            return plain;
+        }
 
         private bool TryFindRegular()
         {
@@ -108,21 +192,19 @@ namespace Xui.Shared.Panel.Kit
             if (Time.realtimeSinceStartup < _nextSearchAt) return false;
 
             _nextSearchAt = Time.realtimeSinceStartup + LookAgainSeconds;
+            ReadFamilies();
             bool found = false;
-            foreach (TMP_FontAsset font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+            if (!IsWanted(Current, _wantedText) && _families.TryGetValue(_wantedText, out TMP_FontAsset text))
             {
-                if (font == null) continue;
-                if (_wantedText.Length > 0 && font.name == _wantedText && Current != font) found = Take(font, true);
-                if (_wantedHeading.Length > 0 && font.name == _wantedHeading && Heading != font) found = Take(font, false);
+                Current = text;
+                found = true;
+            }
+            if (!IsWanted(Heading, _wantedHeading) && _families.TryGetValue(_wantedHeading, out TMP_FontAsset heading))
+            {
+                Heading = heading;
+                found = true;
             }
             return found;
-        }
-
-        private bool Take(TMP_FontAsset font, bool isText)
-        {
-            if (isText) Current = font;
-            else Heading = font;
-            return true;
         }
 
         private bool TryBorrow()

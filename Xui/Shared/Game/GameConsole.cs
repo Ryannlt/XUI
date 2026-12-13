@@ -51,6 +51,7 @@ namespace Xui.Shared.Game
         private (bool Success, string Output) Run(string command, bool forCurrentRound, int adminId)
         {
             if (_console == null) return (false, string.Empty);
+            command = OneCommand(command);
 
             bool success = forCurrentRound
                 ? _console.ExecuteForCurrentRound(command, out string output, out Exception exception, adminId)
@@ -60,6 +61,9 @@ namespace Xui.Shared.Game
             _log.Error($"Command '{command}' threw: {exception}");
             return (false, output);
         }
+
+        // The console reads ";" as the start of another command and runs it as the server, and names and reasons players typed end up in these texts.
+        public static string OneCommand(string text) => text.Replace(';', ',');
 
         private void Report(string command, (bool Success, string Output) result, bool logResult)
         {

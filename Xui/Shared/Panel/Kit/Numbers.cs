@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // Every number: the joined stepper for small counts, the slider with its value in a bubble, and the slider with a box (and unit) for values past its range.
     public sealed class Numbers
     {
         private const float Half = 0.5f;
@@ -19,7 +18,6 @@ namespace Xui.Shared.Panel.Kit
             _fields = fields;
         }
 
-        // Minus, the box and plus as one control: shared borders, only the outer corners rounded (Ryan, 2026-12-09).
         public TMP_InputField Stepper(Transform parent, StepperSpec spec)
         {
             GameObject stepper = _p.Node("Stepper", parent);
@@ -38,7 +36,7 @@ namespace Xui.Shared.Panel.Kit
             return box;
         }
 
-        // A whole count, stepped by the range's step and kept in it; a typed number is snapped the same way.
+        // A typed number is snapped to the range's step too.
         public TMP_InputField Count(Transform parent, CountSpec spec)
         {
             NumberRange range = spec.Range;
@@ -57,7 +55,6 @@ namespace Xui.Shared.Panel.Kit
             KitParts.Stretch(_p.Text(node.transform, end.Label, TextStyle.Heading.Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);
         }
 
-        // The mockup's "slider with value": a round thumb on a thin Line track, the value in a bubble riding above it, and the ends below.
         public Slider Valued(Transform parent, SliderSpec spec)
         {
             GameObject wrap = _p.Node("ValueSlider", parent);
@@ -106,7 +103,6 @@ namespace Xui.Shared.Panel.Kit
             spec.Changed(snapped);
         }
 
-        // Puts the thumb on the range's step and returns where it landed.
         private static float SnapTo(Slider slider, NumberRange range)
         {
             float snapped = (float)range.Snap(slider.value);

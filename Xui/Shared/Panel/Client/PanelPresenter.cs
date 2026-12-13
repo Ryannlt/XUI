@@ -30,16 +30,17 @@ namespace Xui.Shared.Panel.Client
         Refused,
     }
 
-    // The panel's truth on the client: which tab, page, group and entry are open, what the player typed, and the last answer.
-    // Views draw from it and call back into it; nothing here touches Unity, so the unit tests drive it directly.
+    // Nothing here touches Unity, so the unit tests drive it directly.
     public sealed class PanelPresenter
     {
         public const float ReplyTimeoutSeconds = 5f;
-        public const float ConfirmSeconds = 3f;
+        private const float OpeningSeconds = 1.5f;
+        private const float SettleSeconds = 0.1f;
 
         // The Favorites pill's group number, kept apart from the page's own groups.
         public const int FavoritesGroup = -2;
         public const int NoGroup = -1;
+
         // The option a stored item takes its name from, as MDS's programs do.
         private const string NameOption = "name";
 
@@ -54,8 +55,10 @@ namespace Xui.Shared.Panel.Client
         private readonly OptionRules _rules;
         private EntryIndex _index;
         private int _nextSeq = 1;
-        private string _armedKey = string.Empty;
-        private float _armedUntil;
+        private bool _isStale;
+        private float _openedAt = float.MinValue;
+        private float _arrivedAt;
+        private string _drawnTabs = string.Empty;
         private string _favoritesTab = string.Empty;
 
         public PanelPresenter(IPanelChannel channel, IClock clock)
@@ -63,6 +66,7 @@ namespace Xui.Shared.Panel.Client
             _channel = channel;
             _clock = clock;
             _rules = new OptionRules(Stored);
+            Confirms = new ConfirmArming(clock);
         }
 
         // Structure changed: a tab, page, group or entry was picked, a page arrived, or the wire line changed. Views rebuild.
@@ -74,12 +78,11 @@ namespace Xui.Shared.Panel.Client
         // The option whose help the right column shows changed: views redraw that column alone.
         public event Action FocusChanged;
 
-        // A confirming button's arming ran out, acted or passed to another button: views put the plain labels back.
-        public event Action ConfirmEnded;
-
         public string FocusedOption { get; private set; } = string.Empty;
 
         public PanelBook Book { get; } = new();
+
+        public ConfirmArming Confirms { get; }
 
         // The Commands tab's picked player, command search and Player commands only chip; they stay through tab changes.
         public CommandFinder Finder { get; } = new();
@@ -100,6 +103,7 @@ namespace Xui.Shared.Panel.Client
         public void Open()
         {
             IsOpen = true;
+            _openedAt = _clock.RealSeconds;
             _channel.SendHello();
             Raise();
         }
@@ -134,7 +138,7 @@ namespace Xui.Shared.Panel.Client
             return tab?.PageAt(PageIndex(tab));
         }
 
-        // Every group starts folded (Ryan, 2026-12-09), except the only group of a page that has one.
+        // Every group starts folded, except the only group of a page that has one.
         public int OpenGroup() => _groupOf.TryGetValue(PageKey(), out int group) ? group : CurrentPage()?.Groups.Count == 1 ? 0 : NoGroup;
 
         // Pins for one tab's top-level entries, by label; null where no tab has them.
@@ -156,7 +160,7 @@ namespace Xui.Shared.Panel.Client
             Raise();
         }
 
-        // XUI's own pins go by label, as players have saved them since phase 6; a mod's by its key and id, so two mods never share one.
+        // XUI's own pins go by label, since that is how players' saved lists name them; a mod's go by its key and id, so two mods never share one.
         private string PinOf(PanelEntry entry) => Book.PageOf(entry) is { } page ? $"{page.Module}/{EntryIndex.NameOf(entry)}" : entry.Label;
 
         // The mod whose entry this is, as players know it; empty for an entry of the tab's own.
@@ -211,7 +215,7 @@ namespace Xui.Shared.Panel.Client
             Raise();
         }
 
-        // The pad passing over a parent picks it and leaves it folded (Ryan, 2026-12-11); a press then opens it through Pick.
+        // The pad passing over a parent picks it and leaves it folded; a press then opens it through Pick.
         public void Land(PanelEntry entry)
         {
             PickedKey = Index().KeyOf(entry);
@@ -295,7 +299,6 @@ namespace Xui.Shared.Panel.Client
             Raise();
         }
 
-        // The facts under a small mod's command; none for an entry of the tab's own.
         public List<(string Key, string Value)> FactsOf(PanelEntry entry) =>
             Book.PageOf(entry) is { } page ? ModFacts.Of(entry, page, Book.ManifestOf(page.Module)) : new List<(string Key, string Value)>();
 
@@ -337,7 +340,7 @@ namespace Xui.Shared.Panel.Client
 
         public string CommandOf(PanelEntry entry) => CommandText.Build(entry, ValuesOf(entry));
 
-        // A saved item's row follows the name being typed for it, in Gold until Save, so a rename shows in the list at once (Ryan, 2026-12-11).
+        // A saved item's row follows the name being typed for it, in Gold until Save, so a rename shows in the list at once.
         public string LabelOf(PanelEntry entry) => IsRenamed(entry) ? TypedName(entry) : entry.Label;
 
         public bool IsRenamed(PanelEntry entry)
@@ -365,6 +368,9 @@ namespace Xui.Shared.Panel.Client
 
         // entry is the one whose button it is; a button of the page itself has none and goes to the tab's own module.
         public void RunAction(PanelAction action, PanelEntry entry = null) => Send(action.Text, ModuleOf(entry));
+
+        // A view's own staged changes: refused runs when the server turns them down, never answers or never got them, so the view can stage them again.
+        public void RunStaged(string text, Action refused) => Send(text, ModuleOf(null), new Typed(null, false, refused));
 
         // For a view that keeps state of its own, as the Groups tab does: the window draws again.
         public void Refresh() => Raise();
@@ -400,7 +406,22 @@ namespace Xui.Shared.Panel.Client
             int place = Index().PlaceOf(PickedKey);
             Book.Accept(page);
             FollowRenamed(place);
-            Raise();
+            _arrivedAt = _clock.RealSeconds;
+            _isStale |= Shows(page);
+        }
+
+        // Only a page on screen, or one that changes the tabs, is worth a redraw.
+        private bool Shows(PanelPage page) => CurrentTab() is not { } current || page.Tab == current.Name || SharedPlaces.IsPlaced(page) || TabNames() != _drawnTabs;
+
+        private string TabNames() => string.Join("|", Book.Visible().ConvertAll(tab => tab.Name));
+
+        // Opening brings every mod's pages within a moment, and drawing the tab again for each would freeze the game, so they are drawn together once they stop coming.
+        private void DrawArrived(float now)
+        {
+            if (!_isStale) return;
+
+            bool opening = now - _openedAt < OpeningSeconds;
+            if (!opening || now - _arrivedAt >= SettleSeconds) Raise();
         }
 
         // Renaming a program changes its label and so its key, but it keeps its place, so the pick and its fold follow it there.
@@ -433,29 +454,8 @@ namespace Xui.Shared.Panel.Client
                 Restage(pending.Value.Typed);
                 ShowWire($"No answer from {pending.Value.Module}.", WireState.Refused);
             }
-            if (_armedKey.Length > 0 && now > _armedUntil) Disarm();
-        }
-
-        // The first press of a confirming button only arms it; a second press of the same button within ConfirmSeconds acts.
-        public bool PressConfirm(string key)
-        {
-            bool acts = _armedKey == key && _clock.RealSeconds <= _armedUntil;
-            Disarm();
-            if (acts) return true;
-
-            _armedKey = key;
-            _armedUntil = _clock.RealSeconds + ConfirmSeconds;
-            return false;
-        }
-
-        public bool IsArmed(string key) => _armedKey == key;
-
-        private void Disarm()
-        {
-            if (_armedKey.Length == 0) return;
-
-            _armedKey = string.Empty;
-            ConfirmEnded?.Invoke();
+            Confirms.Tick();
+            DrawArrived(now);
         }
 
         // What was typed again while the answer was on its way is newer than what the server took, so it stays.
@@ -471,6 +471,7 @@ namespace Xui.Shared.Panel.Client
         private void Restage(Typed typed)
         {
             if (typed.IsStaged) _staged.UnionWith(typed.Keys);
+            typed.Refused?.Invoke();
         }
 
         private void Send(string command, string module, Typed typed = default)
@@ -500,8 +501,13 @@ namespace Xui.Shared.Panel.Client
 
         private Dictionary<string, string> ValuesOf(PanelEntry entry)
         {
+            bool isOwn = ModuleOf(entry) == SharedPlaces.Host;
             var values = new Dictionary<string, string>();
-            foreach (PanelOption option in entry.Options) values[option.Name] = ValueOf(entry, option);
+            foreach (PanelOption option in entry.Options)
+            {
+                string value = ValueOf(entry, option);
+                values[option.Name] = isOwn && option.Type == OptionTypes.Text && !CommandText.IsWholeCommand(entry, option) ? CommandText.OneCommand(value) : value;
+            }
             return values;
         }
 
@@ -520,21 +526,30 @@ namespace Xui.Shared.Panel.Client
             return _index;
         }
 
-        private void Raise() => Changed?.Invoke();
+        private void Raise()
+        {
+            _isStale = false;
+            _drawnTabs = TabNames();
+            Changed?.Invoke();
+        }
 
         // The entries whose typed values a command carries, dropped once the server takes it.
         private readonly struct Typed
         {
             private readonly IReadOnlyList<string> _keys;
 
-            public Typed(IReadOnlyList<string> keys, bool isStaged)
+            public Typed(IReadOnlyList<string> keys, bool isStaged, Action refused = null)
             {
                 _keys = keys;
                 IsStaged = isStaged;
+                Refused = refused;
             }
 
             public IReadOnlyList<string> Keys => _keys ?? Array.Empty<string>();
             public bool IsStaged { get; }
+
+            // Null unless a view keeps its staged changes itself.
+            public Action Refused { get; }
         }
 
         private readonly struct Pending

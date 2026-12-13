@@ -7,8 +7,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Bans.View
 {
-    // The Bans tab: a top bar of modes, search and New, then one list, with a picked row's details or the form sliding in on the right.
-    // It draws what the presenter holds and sends every click back to it; the list keeps its scroll through a redraw.
     public sealed class BansView : ILayoutView
     {
         private const float SideWidth = 430f;
@@ -52,7 +50,7 @@ namespace Xui.Features.Bans.View
             _kit.Choices.Sections(bar, ModeSpecs());
             if (_presenter.Mode == BansMode.Rules) return;
 
-            // The search takes the room up to New, which sits at the right end, so its hint is never cut short (Ryan, 2026-12-10).
+            // The search takes the room up to New at the right end, so its hint is never cut short.
             KitParts.Grow(_kit.Fields.Search(bar, new FieldSpec(_presenter.Search, SearchHint()), _presenter.SetSearch).gameObject);
             if (_presenter.MayAct) _kit.Buttons.Press(bar, new ButtonSpec(NewLabel, () => _presenter.OpenForm(DefaultKind(), null), true));
         }

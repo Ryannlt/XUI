@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Xui.Features.Settings
 {
-    // How long an applied change lasts: until the next map loads, or the game's own way, until a restart (Ryan, 2026-12-03).
+    // Until the next map loads, or the game's own way, until a restart.
     // A rotation whose config sets the variable gets the config's value either way, since its lines run after each map load.
     public enum SettingKeep
     {
@@ -45,10 +45,11 @@ namespace Xui.Features.Settings
             return true;
         }
 
-        // The run texts for these changes, each within maxBytes, in order.
-        public static List<string> Write(SettingKeep keep, IEnumerable<KeyValuePair<string, string>> pairs, int maxBytes)
+        // The run texts for these changes, each within maxBytes, in order, with how many changes each one carries.
+        public static List<(string Text, int Count)> Write(SettingKeep keep, IEnumerable<KeyValuePair<string, string>> pairs, int maxBytes)
         {
-            var runs = new List<string>();
+            var runs = new List<(string, int)>();
+            int count = 0;
             string head = Prefix + (keep == SettingKeep.Keep ? KeepWord : RotationWord);
             var run = new StringBuilder(head);
             foreach (KeyValuePair<string, string> pair in pairs)
@@ -56,12 +57,14 @@ namespace Xui.Features.Settings
                 string part = $" {pair.Key} {Quoted(pair.Value)}";
                 if (run.Length > head.Length && Encoding.UTF8.GetByteCount(run + part) > maxBytes)
                 {
-                    runs.Add(run.ToString());
+                    runs.Add((run.ToString(), count));
                     run = new StringBuilder(head);
+                    count = 0;
                 }
                 run.Append(part);
+                count++;
             }
-            if (run.Length > head.Length) runs.Add(run.ToString());
+            if (count > 0) runs.Add((run.ToString(), count));
             return runs;
         }
 

@@ -6,7 +6,7 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {
-    // The wire strip's pad hints drawn as the pad's own buttons: the game's own glyphs (Ryan, 2026-12-10), else drawn badges (2026-12-07).
+    // The game's own glyphs when its pad sheet is loaded, else drawn badges.
     // A drawn badge is a colored letter on an Xbox pad, one of the four shapes on a PlayStation one, a keycap for the rest.
     public sealed class PadHintBar
     {

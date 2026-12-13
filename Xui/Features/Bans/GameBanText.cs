@@ -4,7 +4,6 @@ using System.Text;
 
 namespace Xui.Features.Bans
 {
-    // One line of the game's ban list.
     public sealed class GameBan
     {
         private const string Dash = " - ";

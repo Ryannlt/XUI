@@ -8,8 +8,6 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Settings.View
 {
-    // The middle column: a Favorites pill first, then a pill per category that opens in place, ULX style (xui-pill-groups).
-    // Each row is the pin, the label, the setting's control and its mark (Config, Rotation, Persistent or Changed).
     public sealed class SettingsList
     {
         private const float LabelWidth = 250f;
@@ -30,7 +28,6 @@ namespace Xui.Features.Settings.View
         private readonly Action _hovered;
         private readonly List<(string Name, Image Fill)> _fills = new();
 
-        // hovered redraws the help column when the pointer or the pad moves onto another row.
         public SettingsList(SettingControls controls, UiKit kit, (SettingsPresenter Presenter, Action Hovered) owner)
         {
             _controls = controls;
@@ -40,69 +37,73 @@ namespace Xui.Features.Settings.View
             _hovered = owner.Hovered;
         }
 
-        public void Build(Transform list)
+        public static float RowHeight => Sizes.Control + Sizes.Gap;
+
+        public void Build(LongList list)
         {
             _fills.Clear();
             List<SettingSpec> favorites = _presenter.Favorites();
             if (Pill(list, SettingsPresenter.FavoritesPill, favorites) && _presenter.IsOpen(SettingsPresenter.FavoritesPill) && favorites.Count == 0)
             {
-                Note(list, "Pin a setting with the star before its name to keep it here. Your pins stay on this computer.");
+                _kit.Frames.PillNote(list.Now(), "Pin a setting with the star before its name to keep it here. Your pins stay on this computer.");
             }
             int shown = 0;
             foreach (SettingCategory category in _presenter.Categories())
             {
                 if (Pill(list, category.Name, new List<SettingSpec>(category.Settings))) shown++;
             }
-            if (shown == 0 && _presenter.IsFiltering) Note(list, _presenter.ConfigOnly && _presenter.Search.Length == 0 ? "This rotation's config changes none of these settings." : "Nothing matches. Clear the search or the buttons above.");
+            if (shown == 0 && _presenter.IsFiltering) Note(list.Now(), _presenter.ConfigOnly && _presenter.Search.Length == 0 ? "This rotation's config changes none of these settings." : "Nothing matches. Clear the search or the buttons above.");
         }
 
         // While filtering, a pill with nothing to show is left out and every other one is open.
-        private bool Pill(Transform list, string name, List<SettingSpec> settings)
+        private bool Pill(LongList list, string name, List<SettingSpec> settings)
         {
             List<SettingSpec> rows = _presenter.Shown(settings);
             if (_presenter.IsFiltering && rows.Count == 0) return false;
 
             bool open = _presenter.IsOpen(name);
-            PillHeader(list, name, (open, settings.Exists(_presenter.IsStaged)));
+            PillHeader(list.Now(), name, (open, settings.Exists(_presenter.IsStaged)));
             if (!open) return true;
 
             string section = string.Empty;
             foreach (SettingSpec setting in rows)
             {
-                if (setting.Section.Length > 0 && setting.Section != section && name != SettingsPresenter.FavoritesPill) Section(list, setting.Section);
+                if (setting.Section.Length > 0 && setting.Section != section && name != SettingsPresenter.FavoritesPill) Section(list.Now(), setting.Section);
                 section = setting.Section;
-                Row(list, setting);
+                if (IsTall(setting)) Row(list.Now(), setting);
+                else list.Add(parent => Row(parent, setting));
             }
-            _kit.Lists.GroupEnd(list);
+            _kit.Lists.GroupEnd(list.Now());
             return true;
         }
 
-        // A setting's row sits inside its pill's width, as a command's does, so its highlight is never wider than the pill (Ryan, 2026-12-09).
+        private static bool IsTall(SettingSpec setting) => SettingsState.IsPerSide(setting) && !setting.IsReadOnly;
+
+        // A setting's row sits inside its pill's width, as a command's does, so its highlight is never wider than the pill.
         private GameObject Slot(Transform list, string name, bool tall)
         {
             GameObject slot = _w.Node(name, list);
             _w.Row(slot, 0f, new RectOffset((int)Sizes.RowInset, (int)Sizes.RowInset, 0, 0)).childControlHeight = true;
             GameObject row = _w.Node("Setting", slot.transform);
-            KitParts.Grow(row, tall ? 0f : Sizes.Control + Sizes.Gap);
+            KitParts.Grow(row, tall ? 0f : RowHeight);
             return row;
         }
 
-        // A pill is open or folded, and its name turns Gold while one of its settings is staged.
         private void PillHeader(Transform list, string name, (bool Open, bool Staged) state) =>
             _kit.Lists.GroupPill(list, new ButtonSpec(name, () => _presenter.TogglePill(name), state.Open), state.Staged ? Palette.Gold : Palette.Ink);
 
         private void Row(Transform list, SettingSpec setting)
         {
-            bool tall = SettingsState.IsPerSide(setting) && !setting.IsReadOnly;
+            bool tall = IsTall(setting);
             GameObject row = Slot(list, setting.Name, tall);
             _w.Row(row, Sizes.Gap, new RectOffset(RowPad, RowPad, tall ? (int)TallPad : 0, tall ? (int)TallPad : 0)).childAlignment = tall ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             // A clear fill still takes the pointer, so hovering anywhere on the row shows its help.
-            _fills.Add((setting.Name, _w.Box(row, _presenter.Picked == setting.Name ? Palette.Hover : Color.clear, Color.clear)));
+            _fills.Add((setting.Name, _w.Box(row, _presenter.Picked == setting.Name ? Palette.RowHover : Color.clear, Color.clear)));
             KitParts.OnHover(row, () =>
             {
                 if (!_presenter.Pick(setting)) return;
 
-                foreach ((string name, Image fill) in _fills) fill.color = name == _presenter.Picked ? Palette.Hover : Color.clear;
+                foreach ((string name, Image fill) in _fills) fill.color = name == _presenter.Picked ? Palette.RowHover : Color.clear;
                 _hovered();
             });
             _kit.Choices.Pin(row.transform, _presenter.IsFavorite(setting), () => _presenter.ToggleFavorite(setting));

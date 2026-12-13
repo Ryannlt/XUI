@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // Where each scrolling column of a screen stood, so drawing the same screen again never jumps a list back to the top.
     // A column keeps its place only under the same name on the same screen: a view names a column after what it shows (Options|<pick>) to start it at the top when that changes.
     public sealed class ScrollMemory
     {

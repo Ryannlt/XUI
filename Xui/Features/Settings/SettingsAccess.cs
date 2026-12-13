@@ -4,7 +4,6 @@ using Xui.Shared.Groups;
 
 namespace Xui.Features.Settings
 {
-    // Who may change which settings: a grant per category, settings.@Combat, given in the Groups tab (Ryan, 2026-12-03).
     // Superadmins have every category. rc admins have every one but Network, which stays with superadmins until a group is granted it.
     public sealed class SettingsAccess
     {
@@ -23,7 +22,6 @@ namespace Xui.Features.Settings
 
         public static string GrantOf(string category) => Key + CategoryMark + category;
 
-        // The access a setting is checked under, so a category grant covers it.
         public static string AccessOf(SettingSpec setting) => $"{Key}.{setting.Name}";
 
         public bool MayChange(int playerId, SettingCategory category)
@@ -51,7 +49,6 @@ namespace Xui.Features.Settings
             return categories;
         }
 
-        // The Groups tab's Settings pill: one grant per category.
         public static GrantCategory GrantCategory(SettingsIndex index)
         {
             var grants = new GrantCategory { Name = GroupName, Key = Key };

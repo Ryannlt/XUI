@@ -4,13 +4,12 @@ using UnityEngine.UI;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // A table's parts: lines of cells, a header, names with their regiment tag, badges, stripes and sorting headers.
     // Cells share a line by fixed width or weight, never by what they hold, so the columns of every row line up.
     public sealed class Tables
     {
         private const float BadgeInset = 5f;
-        private const int DropPad = 8;
-        private const int Sides = 2;
+        private const int DropTop = 4;
+        private const int DropBottom = 10;
 
         private readonly KitParts _p;
 
@@ -19,7 +18,6 @@ namespace Xui.Shared.Panel.Kit
             _p = parts;
         }
 
-        // A one-line row of cells, inset at the sides as every list's rows are.
         public GameObject Line(Transform parent, float height, string name = "Line")
         {
             GameObject row = _p.Node(name, parent);
@@ -28,7 +26,6 @@ namespace Xui.Shared.Panel.Kit
             return row;
         }
 
-        // A line that takes clicks, Raised while picked, as the list rows are.
         public GameObject PickLine(Transform parent, bool picked, System.Action clicked)
         {
             GameObject row = Line(parent, Sizes.Row, KitNames.Row);
@@ -36,7 +33,7 @@ namespace Xui.Shared.Panel.Kit
             return row;
         }
 
-        // A row's own buttons, right-aligned; width 0 lets the area take what the cells leave.
+        // A width of 0 lets the area take what the cells leave.
         public Transform Actions(Transform line, float width)
         {
             GameObject area = _p.Node("Actions", line);
@@ -45,26 +42,22 @@ namespace Xui.Shared.Panel.Kit
             return area.transform;
         }
 
-        // The box that opens under a picked row: indented, Raised, rounded at the bottom, with a colored edge on its left; its contents stack with a Gap.
-        public Transform Drop(Transform list, (float Indent, Color Edge) look)
+        // Joined to the picked row above it: one fill and one stripe down both, its content starting at the indent.
+        public Transform Drop(GameObject row, (float Indent, Color Stripe) look)
         {
-            GameObject holder = _p.Node("Actions", list);
-            _p.Column(holder, 0f, new RectOffset((int)look.Indent, (int)Sizes.Pad, 0, DropPad));
-            GameObject box = _p.Node("Box", holder.transform);
+            _p.Round(row, Corners.Top);
+            GameObject box = _p.Node("Actions", row.transform.parent);
             _p.Box(box, Palette.Raised, Color.clear);
             _p.Round(box, Corners.Bottom);
-            Stripe(box.transform, look.Edge);
-            _p.Column(box, Sizes.Gap, new RectOffset(DropPad + (int)Sizes.Stripe, DropPad, DropPad, DropPad));
+            Stripe(box.transform, look.Stripe);
+            _p.Column(box, Sizes.Gap, new RectOffset((int)look.Indent, (int)Sizes.Pad, DropTop, DropBottom));
             return box.transform;
         }
 
-        // What a drop's contents may fill, from the list's width and the drop's indent.
-        public static float DropInner(float listWidth, float indent) => listWidth - indent - Sizes.Pad - DropPad * Sides - Sizes.Stripe;
+        public static float DropInner(float listWidth, float indent) => listWidth - indent - Sizes.Pad;
 
-        // Any row or tile that picks something: Raised while picked, with the marker the pad reads, hover otherwise.
         public void Pickable(GameObject node, bool picked, System.Action clicked) => _p.Pickable(node, picked, clicked);
 
-        // The column labels over a table, Dim and uppercase, with a Line under them.
         public GameObject Header(Transform parent)
         {
             GameObject header = Line(parent, Sizes.Header, "Header");
@@ -83,7 +76,6 @@ namespace Xui.Shared.Panel.Kit
             return text;
         }
 
-        // A player's name with the regiment tag in Gold; a bot says so after its name.
         public TextMeshProUGUI Name(Transform line, CellSpec cell, bool isBot = false)
         {
             TextMeshProUGUI text = _p.Text(line, isBot ? RichName.Bot(cell.Text) : RichName.Tagged(cell.Text), cell.Style.Rich());
@@ -91,7 +83,6 @@ namespace Xui.Shared.Panel.Kit
             return text;
         }
 
-        // A short word in a box bordered in its own color: a kind of kill, a setting's origin.
         public void Badge(Transform line, (string Text, Color Color) mark, float width)
         {
             GameObject slot = _p.Node("Mark", line);
@@ -102,7 +93,6 @@ namespace Xui.Shared.Panel.Kit
             KitParts.Stretch(_p.Text(box.transform, mark.Text, TextStyle.Small.Colored(mark.Color).Aligned(TextAlignmentOptions.Center)).rectTransform, 0f);
         }
 
-        // A thin bar of color down a row's left edge: a faction, a teamkill.
         public void Stripe(Transform line, Color color) => _p.Strip(line, color, (Side.Left, Sizes.Stripe));
 
         // A header label that sorts: its own node takes the click, so the label never lights up as a bar.

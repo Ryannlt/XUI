@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Object = UnityEngine.Object;
+using Xui.Shared.Panel.Kit;
 
 namespace Xui.Shared.Panel.Pad
 {
@@ -13,11 +13,10 @@ namespace Xui.Shared.Panel.Pad
         Triangle,
     }
 
-    // A PlayStation pad's face button shapes, drawn at runtime as white sprites the hint tints: the game's own button sprites aren't reachable from a mod, and the font has no such glyphs.
-    public sealed class PadGlyphs : IDisposable
+    // Drawn at runtime for when the game's pad sheet isn't loaded, since the font has no such glyphs.
+    public sealed class PadGlyphs
     {
         private const int Size = 32;
-        private const int Samples = 4;
         private const float Stroke = 3.4f;
         private const float Half = 0.5f;
         private const float CircleRadius = 9.5f;
@@ -33,21 +32,22 @@ namespace Xui.Shared.Panel.Pad
         // A triangle's inradius is half its corner radius, so the inner corners sit twice the stroke closer.
         private const float StrokeToCorner = 2f;
 
+        private readonly Shapes _shapes;
         private readonly Dictionary<FaceShape, Sprite> _sprites = new();
-        private readonly List<Object> _made = new();
+
+        public PadGlyphs(Shapes shapes)
+        {
+            _shapes = shapes;
+        }
 
         public Sprite Of(FaceShape shape)
         {
-            if (!_sprites.TryGetValue(shape, out Sprite sprite)) _sprites[shape] = sprite = Make(InsideOf(shape));
-            return sprite;
-        }
+            if (_sprites.TryGetValue(shape, out Sprite sprite)) return sprite;
 
-        public void Dispose()
-        {
-            foreach (Object made in _made)
-                if (made != null) Object.Destroy(made);
-            _made.Clear();
-            _sprites.Clear();
+            Func<Vector2, bool> inside = InsideOf(shape);
+            sprite = _shapes.Draw(Size, pixel => Coverage.Of(pixel, inside));
+            _sprites[shape] = sprite;
+            return sprite;
         }
 
         private static Func<Vector2, bool> InsideOf(FaceShape shape)
@@ -73,7 +73,7 @@ namespace Xui.Shared.Panel.Pad
         {
             Vector2[] outer = Triangle(center, TriangleRadius);
             Vector2[] inner = Triangle(center, TriangleRadius - Stroke * StrokeToCorner);
-            return p => Inside(p, outer) && !Inside(p, inner);
+            return p => Coverage.Inside(p, outer) && !Coverage.Inside(p, inner);
         }
 
         private static Vector2[] Triangle(Vector2 center, float radius)
@@ -85,39 +85,6 @@ namespace Xui.Shared.Panel.Pad
                 points[i] = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
             }
             return points;
-        }
-
-        // Even-odd ray cast to the right.
-        private static bool Inside(Vector2 at, Vector2[] polygon)
-        {
-            bool inside = false;
-            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
-            {
-                Vector2 a = polygon[i], b = polygon[j];
-                if ((a.y > at.y) != (b.y > at.y) && at.x < (b.x - a.x) * (at.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
-            }
-            return inside;
-        }
-
-        // Each pixel's alpha is the share of its sub-samples inside the shape.
-        private Sprite Make(Func<Vector2, bool> inside)
-        {
-            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            for (int y = 0; y < Size; y++)
-                for (int x = 0; x < Size; x++) texture.SetPixel(x, y, new Color(1f, 1f, 1f, Coverage(new Vector2(x, y), inside)));
-            texture.Apply();
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, Size, Size), new Vector2(Half, Half));
-            _made.Add(texture);
-            _made.Add(sprite);
-            return sprite;
-        }
-
-        private static float Coverage(Vector2 pixel, Func<Vector2, bool> inside)
-        {
-            int hits = 0;
-            for (int i = 0; i < Samples * Samples; i++)
-                if (inside(new Vector2(pixel.x + (i % Samples + Half) / Samples, pixel.y + (i / Samples + Half) / Samples))) hits++;
-            return hits / (float)(Samples * Samples);
         }
     }
 }

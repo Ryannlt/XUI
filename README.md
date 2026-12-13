@@ -41,3 +41,7 @@ Anyone can open the panel. What you see and can run depends on your rank.
 ## Support
 
 Feedback & bugs: open a GitHub issue or DM **@ryanlt** on Discord.
+
+## Fonts
+
+XUI comes with Inter, Lato and Roboto. Their licenses are in [Fonts/NOTICE.md](Fonts/NOTICE.md).

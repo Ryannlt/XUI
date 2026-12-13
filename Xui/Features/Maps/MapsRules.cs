@@ -9,7 +9,7 @@ namespace Xui.Features.Maps
         private static readonly (string Attacking, string Defending) Defaults = ("British", "French");
         private static readonly (string Attacking, string Defending) FrontlinesDefaults = ("Allied", "Central");
 
-        // The results screen lasts TimeBetweenRounds, 17 s, or 5 s in MeleeArena, before the game loads the next rotation itself (Legacy decompile 24023731).
+        // The results screen lasts 17 s, or 5 s in MeleeArena, before the game loads the next rotation itself.
         // A mapRotation run inside that window replaces the game's own change, so the queue runs 3 s before it ends.
         private const float ResultsSeconds = 17f;
         private const float ArenaResultsSeconds = 5f;
@@ -23,7 +23,7 @@ namespace Xui.Features.Maps
             return real.Length > 0 ? MapNames.TitleOf(real) : rotation.Map;
         }
 
-        // A side the config doesn't name plays the game's default: British against French, or Allied against Central on a frontlines_mode server (Ryan, 2026-12-07).
+        // A side the config doesn't name plays the game's default: British against French, or Allied against Central on a frontlines_mode server.
         public static (string Attacking, string Defending) SidesOf(MapRotation rotation, bool frontlines)
         {
             (string Attacking, string Defending) defaults = frontlines ? FrontlinesDefaults : Defaults;

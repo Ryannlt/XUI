@@ -3,7 +3,6 @@ using Xui.Shared.Game;
 
 namespace Xui.Shared.Commands
 {
-    // One rc admin word whose handler checks access itself: checks its word count, then hands the rest to its handler and sends back the reply.
     // The router lets a group member's panel run reach it, so the handler must ask its feature's access rules.
     public sealed class HandlerWord : ISelfCheckedCommand
     {

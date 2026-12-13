@@ -6,7 +6,6 @@ namespace Xui.Shared.Panel.Pad
     // What the pad keyboard has typed; the field only hears it as the text changes and on Done.
     public sealed class PadTyping
     {
-        // Letters for names and reasons, then a page of the punctuation rc arguments, tags and messages use.
         public static readonly IReadOnlyList<string> Letters = new[] { "1234567890", "qwertyuiop", "asdfghjkl'", "zxcvbnm,.-" };
         public static readonly IReadOnlyList<string> Symbols = new[] { "1234567890", "!?@#&()[]_", ":;/\\+=*\"%~", "<>{}|^$`,." };
 

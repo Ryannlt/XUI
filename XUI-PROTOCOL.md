@@ -1,4 +1,4 @@
-# XUI protocol, version 2.2
+# XUI protocol, version 1.0
 
 How a mod joins XUI's admin panel: with a few commands and settings in XUI's own tabs, or with a tab of its own. Your mod
 needs no client code. XUI draws everything from the pages your server sends.
@@ -15,15 +15,14 @@ No API gives a mod its own id or lists the loaded mods, so the server halves mee
    `OnModLoaded` is never echoed to the server). `OnServerModSyncedSessionDataChanged` then fires with your id as
    `modId`. Write a new value each try: an identical value isn't replicated, so it isn't echoed.
 2. **Announce yourself.** Under a root GameObject named `AdminPanel.Registry` (make it if it's missing), add a child
-   named `module <key> <your id> v2.2`. `<key>` is your mod's short name: one word of letters, digits, `-` and `_`. Remove
+   named `module <key> <your id> v1.0`. `<key>` is your mod's short name: one word of letters, digits, `-` and `_`. Remove
    it on unload. The first mod to use a key keeps it, and XUI's log names the second. `xui`, `core`, `settings` and `admin`
    are XUI's own.
-3. **Find XUI.** Look for a child named `host <id> v2.2` once a second until you find it, then call
+3. **Find XUI.** Look for a child named `host <id> v1.0` once a second until you find it, then call
    `RegisterModMessageListener(<that id>)`.
 4. **Tell your clients** by writing `Panel.Host` to your store: XUI's id, or `none` if it never turns up. A client that
    reads `none` may show its own panel instead.
-
-5. **Say what you have (2.2)** by writing `Panel.Manifest` to your store (see Manifest).
+5. **Say what you have** by writing `Panel.Manifest` to your store (see Manifest).
 
 XUI writes `Panel.Modules` to its own store (`key=id` lines) so its clients listen on your channel.
 
@@ -33,7 +32,7 @@ Every message goes on its sender's own channel.
 
 | Name | From | Payload | Your server does |
 | --- | --- | --- | --- |
-| `Panel.Hello` | XUI's client, on XUI's channel | XUI's version, `2.2` (a v1 XUI sends `1`) | Sends that player every page you have for them |
+| `Panel.Hello` | XUI's client, on XUI's channel | XUI's version, `1.0` | Sends that player every page you have for them |
 | `Panel.Bye` | XUI's client, on XUI's channel | nothing | Stops pushing pages to that player |
 | `Panel.Run` | XUI's client, on XUI's channel | `<key>\n<seq>\n<command>` | Ignores it unless `<key>` is yours; runs the command; sends `Panel.Reply` |
 | `Panel.Page` | your server, on your channel, to one player | one page as JSON | |
@@ -51,8 +50,8 @@ Every message goes on its sender's own channel.
 - **A player who may not use your tab** gets one page with `"denied": true`. XUI hides the tab. The same goes for a placed
   page, which takes your pill away.
 - **XUI logs every run** a ranked player sends you in Logs > Admin, apart from commands your manifest opens to everyone.
-- **Positions:** XUI keeps teleports and the lists that show positions for superadmins (the server's admin list or an
-  rc login), and no group grant unlocks them. A module decides for its own tab; a workshop mod runs because the server
+- **Positions:** XUI keeps teleports and the lists that show positions for admins (the server's admin list or an rc
+  login), and no group grant unlocks them. A module decides for its own tab; a workshop mod runs because the server
   chose it, so it may use the game's minimap data.
 
 ## Versions
@@ -64,15 +63,13 @@ Every message goes on its sender's own channel.
   below names what an older XUI draws instead.
 - **The major goes up** for a change an older XUI would draw wrong.
 - **XUI reads its own major and the one before it.** A page from a newer major draws one line instead: "This tab needs
-  a newer XUI (v3). This server has v2."
-- **Read the Hello.** Send blocks only when `Compat.ReadsBlocks(hello)` is true, and a list page otherwise, so a v1 XUI
-  still shows your tab. Send the 2.1 blocks (`form`, `apply`, `swatches`) only when `Compat.ReadsForms(hello)` is true, since
-  an older XUI skips them and the page would have no controls. `Compat.ReadsPlaces(hello)` says whether XUI knows `place`.
-  An older one draws a placed page as a tab of its own.
+  a newer XUI (v2). This server has v1."
+- **Read the Hello.** `Compat.CanRead(hello)` says whether that XUI draws everything your copy can send. When it can't,
+  send one page that says so.
 - **Your copy keeps working.** A newer XUI reads pages from older copies. To get new features, replace your whole `Protocol`
   folder with XUI's and change the namespace again. Never edit the folder.
 
-## Rights (2.2)
+## Rights
 
 XUI's server posts what each ranked player may do under `AdminPanel.Registry`, where only the server's mods can read it:
 
@@ -101,7 +98,7 @@ rights 12 group 50 example.greet,mds.*
 
 Use `AdminsOnly` for anything dangerous and anything that shows positions. XUI reads a level it doesn't know as `AdminsOnly`.
 
-## Manifest (2.2)
+## Manifest
 
 One JSON text in your own store under `Panel.Manifest`. Everyone on the server can read it.
 
@@ -115,7 +112,7 @@ The Groups tab shows your mod under its title with the label of every command a 
 in the Commands tab says who may run it. A command's `name` is its grant (`<key>.<name>`) and the second word of its rc
 (`example greet 12`). Never rename it once servers use it. Change the label instead.
 
-## Without a tab: placed pages (2.2)
+## Without a tab: placed pages
 
 A page with `"place"` goes into one of XUI's own tabs as a pill named after the page's `tab`. Send one page per place.
 
@@ -125,7 +122,7 @@ A page with `"place"` goes into one of XUI's own tabs as a pill named after the 
 | `settings` | Settings, the Mods section | One entry per setting, each with one option. XUI gathers changes until Apply and sends each mod its own |
 
 ```json
-{ "v": 2, "rev": 2, "module": "example", "tab": "Greeter", "place": "settings", "staged": true,
+{ "v": 1, "rev": 0, "module": "example", "tab": "Greeter", "place": "settings", "staged": true,
   "groups": [ { "name": "Greeter", "entries": [
     { "id": "delay", "label": "Delay", "help": "How long after the spawn the greeting shows.",
       "template": "example set delay {delay}", "lines": [ "mod_variable XUIExample:delay:5" ],
@@ -177,13 +174,13 @@ member <AGS id> moderator # Hal
 ```
 
 - A tab with `pageCount` above 1 shows its pages as the tab's sections, in the mode bar at the top, and L2 and R2 step through them on a pad. Send each page as its own message.
-- `layout: "blocks"` draws the page from its `blocks` (see Blocks), and a module may use it from v2. Any other layout
+- `layout: "blocks"` draws the page from its `blocks` (see Blocks). Any other layout
   (`groups`, `players`, `bans`, `logs`, `maps`, `settings`) is one of XUI's own tabs, drawn from `data`; a module
   leaves `data` out.
 - `staged: true` holds the page's changes until the player presses Apply.
 - `place` puts the page in one of XUI's tabs (see Without a tab).
 
-**Entry:** `label`, `id` (2.2, names the entry apart from its label, so a renamed one keeps its pin and what was typed), `meta` (short text on the right), `help`, then either `command` (options appended) or `template`
+**Entry:** `label`, `id` (names the entry apart from its label, so a renamed one keeps its pin and what was typed), `meta` (short text on the right), `help`, then either `command` (options appended) or `template`
 (`{name}` placeholders; a word or comma part whose placeholder is empty drops out), `run` (the button's name),
 `confirm` (asks twice), `secondary` (`label` and `text`, a prefix such as `preview`), `more` and `actions` (buttons with
 `label`, `text`, `confirm`), `lines` (shown under the help), `options`. An entry with no `command`, `template` or
@@ -201,17 +198,16 @@ member <AGS id> moderator # Hal
 | `flag` | Switch; on adds the option's name | |
 | `name` | Dropdown, or a text field with `free: true` | `values`, `free` |
 | `text` | Text field | `placeholder` |
-| `color` (2.1) | Color square, hue strip and hex | `value` and `settingValue` as `r,g,b`, 0 to 255 |
+| `color` | Color square, hue strip and hex | `value` and `settingValue` as `r,g,b`, 0 to 255 |
 
-`segments: true` (2.1) draws a `set` as joined buttons, for two to four short choices. `clock: true` (2.1) shows a
-`number` of seconds as m:ss on a slider with a box; the value sent is still seconds. An older XUI draws the first as a
-dropdown, the second as a plain number and `color` as a text field. An option with no `label` takes the whole row.
+`segments: true` draws a `set` as joined buttons, for two to four short choices. `clock: true` shows a
+`number` of seconds as m:ss on a slider with a box; the value sent is still seconds. An option with no `label` takes the whole row.
 
 A choice without `label` shows its `value`. Every key is optional apart from a page's `module` and `tab`, an entry's
 `label`, an option's `name` and `type`, and a choice's `value`: a missing text is empty, a missing switch false and a
 missing list empty, so the drop-in codec leaves those out.
 
-`configValue` and `unit` (2.2) belong to a setting in the Mods section: what the config gave it, and the unit after its box.
+`configValue` and `unit` belong to a setting in the Mods section: what the config gave it, and the unit after its box.
 
 `setting` and `settingValue` show an empty option's fallback as "Default: ...". `positional: true` appends the value
 bare in order, `word: true` appends it bare, otherwise it goes in as `name=value`. Unknown keys are ignored, so a newer
@@ -220,10 +216,9 @@ page still loads in an older XUI.
 **Shared options:** rows built from one template often repeat the same options, with only their values different.
 A page may list such an option once in `shared`, as an option without `value`. A row then sends
 `{ "use": 3, "value": "15" }`, which XUI reads as a copy of `shared[3]` with that value. The drop-in codec does this
-on its own for any option written twice on a page, so a module never builds `shared` by hand. An XUI older than this
-reads such a row as an empty option, and a choice without `label` as a blank row, so ship the module with a matching XUI.
+on its own for any option written twice on a page, so a module never builds `shared` by hand.
 
-## Blocks (v2)
+## Blocks
 
 A page with `"layout": "blocks"` is drawn from its `blocks`, top to bottom, with the same elements as XUI's own tabs,
 so your tab looks and works like theirs with no client code. Every press sends its `run` text as a `Panel.Run`; answer
@@ -234,7 +229,7 @@ Blocks take the player's own look (Settings > Appearance: theme, accent, text si
 colors or sizes for XUI's own parts; a swatch or arena color is the only color a page carries.
 
 ```json
-{ "v": 2, "rev": 0, "module": "mds", "tab": "MDS", "page": "Fights", "layout": "blocks",
+{ "v": 1, "rev": 0, "module": "mds", "tab": "MDS", "page": "Fights", "layout": "blocks",
   "blocks": [
     { "type": "bar", "items": [
       { "type": "segments", "items": [ { "label": "Live", "run": "mds view live", "on": true },
@@ -268,9 +263,9 @@ colors or sizes for XUI's own parts; a swatch or arena color is the only color a
 | `facts` | Label and value lines | `items`: `label`, `text` |
 | `heading`, `note` | A section heading, a paragraph | `text`; a note's `tone` |
 | `status` | Your tab's live state in Ok, with one action | `text`, `actions` (the first one) |
-| `form` (2.1) | One entry of the page's `groups` as option rows with its buttons, without the list | `id` (the entry's `label`), `label` (a heading) |
-| `apply` (2.1) | A `staged` page's Apply and Revert; its forms then show only their own `more` and `actions` | `actions` |
-| `swatches` (2.1) | Named colors three to a line, the one with `on` picked | `items`: `label`, `swatch`, `run`, `on` |
+| `form` | One entry of the page's `groups` as option rows with its buttons, without the list | `id` (the entry's `label`), `label` (a heading) |
+| `apply` | A `staged` page's Apply and Revert; its forms then show only their own `more` and `actions` | `actions` |
+| `swatches` | Named colors three to a line, the one with `on` picked | `items`: `label`, `swatch`, `run`, `on` |
 
 - **Tones** are `dim`, `ok`, `refused` and `staged`. Anything else reads as plain text. The words must say what the
   color shows.

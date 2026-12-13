@@ -24,6 +24,8 @@ Everything sits in the `XUI` folder beside the server. Edit the files by hand wh
 
 If XUI can't make the folder, it writes `XUI-groups.cfg` and the rest beside the server, then falls back to the server's PlayerPrefs.
 
+If a file is there but XUI can't read it, XUI leaves it alone. It logs a warning, and every change that would be saved in that file is refused until you free the file and change the map.
+
 ## Config lines
 
 Use **global** `mod_variable` or **per‑map** `mod_variable_local` to set options. A global line counts for every map, wherever it stands in the file. A per‑map line only works inside a rotation. A `#` cuts a line off there, so write `\#` when you need one in a text.

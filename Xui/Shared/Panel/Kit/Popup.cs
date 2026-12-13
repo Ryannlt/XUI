@@ -6,7 +6,6 @@ using Xui.Shared.Panel.Protocol;
 namespace Xui.Shared.Panel.Kit
 {
     // A dropdown's list on the window's overlay layer, since a column's mask would clip it.
-    // As in the mockup: Rail with a Dim border, each choice its label and a wrapped description, the current one in Accent, scrolling past 380.
     public sealed class Popup
     {
         private const float MaxHeight = 380f;
@@ -85,7 +84,7 @@ namespace Xui.Shared.Panel.Kit
         // Covers the window behind the list, so a click anywhere else closes it. It has no hover, or the whole window would light up under the pointer.
         private void Catcher()
         {
-            GameObject catcher = _w.Node("Catcher", _overlay);
+            GameObject catcher = _w.Node(KitNames.Catcher, _overlay);
             KitParts.Stretch((RectTransform)catcher.transform, 0f);
             _w.Blocker(catcher, Close);
         }
@@ -109,7 +108,6 @@ namespace Xui.Shared.Panel.Kit
             if (choice.Description.Length > 0) _w.Paragraph(row.transform, choice.Description, TextStyle.SmallDim);
         }
 
-        // The list hangs under its anchor, or above it when there is no room below.
         private void Place(float height)
         {
             var host = (RectTransform)_overlay;

@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // A player's name as rich text: the regiment tag in Gold, read from the name the game gives ("[45e] Hal") without trusting its markup.
     // Every name sits inside noparse, so only the kit's own color tags are read as markup.
     public static class RichName
     {
+        private const string PlainEnd = "</noparse>";
         private const int HexLength = 7;
         private const int RedShift = 16;
         private const int GreenShift = 8;
@@ -36,12 +36,24 @@ namespace Xui.Shared.Panel.Kit
             return hex;
         }
 
-        public static string Plain(string text) => $"<noparse>{(text ?? string.Empty).Replace("</noparse>", string.Empty)}</noparse>";
+        public static string Plain(string text) => $"<noparse>{WithoutEnd(text ?? string.Empty)}</noparse>";
+
+        // Over and over, since taking one out of the middle of another would leave a whole one, and in any case, since TextMeshPro reads tags that way.
+        private static string WithoutEnd(string text)
+        {
+            int at = text.IndexOf(PlainEnd, StringComparison.OrdinalIgnoreCase);
+            while (at >= 0)
+            {
+                text = text.Remove(at, PlainEnd.Length);
+                at = text.IndexOf(PlainEnd, StringComparison.OrdinalIgnoreCase);
+            }
+            return text;
+        }
 
         // Written by hand, since IL2CPP strips ColorUtility from what the game never calls.
         public static string Hex(Color color) => $"#{Byte(color.r):X2}{Byte(color.g):X2}{Byte(color.b):X2}";
 
-        // Hex's inverse, "#RRGGBB" only, read by hand for the same reason; a module's swatches and MDS's arena colors come this way.
+        // Hex's inverse, "#RRGGBB" only, read by hand for the same reason.
         public static bool TryParseHex(string text, out Color color)
         {
             color = default;

@@ -4,7 +4,6 @@ using System.Globalization;
 
 namespace Xui.Features.Settings
 {
-    // A value checked for its setting: as the game's set reads it, or why it can't be sent.
     public readonly struct CheckedValue
     {
         public CheckedValue(string value, string error)
@@ -20,7 +19,6 @@ namespace Xui.Features.Settings
         public bool IsValid => Error.Length == 0;
     }
 
-    // What a value may be for each kind, written the way the game's set reads it.
     // Bools must be True or False (Convert.ToBoolean refuses 1 and 0), and numbers go invariant, with a point.
     public static class SettingValues
     {

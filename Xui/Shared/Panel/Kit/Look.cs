@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // The colors a theme sets; Gold, Ok and Refused stay fixed in every theme (holdfast-ui-design).
+    // Gold, Ok and Refused stay fixed in every theme.
     public sealed class Theme
     {
         public Color Ink { get; set; }
@@ -18,7 +18,7 @@ namespace Xui.Shared.Panel.Kit
         public Theme Copy() => (Theme)MemberwiseClone();
     }
 
-    // The heights and spacing a density sets; widths stay the same in every density.
+    // Widths stay the same in every density.
     public sealed class Density
     {
         public float Row { get; set; }
@@ -29,6 +29,18 @@ namespace Xui.Shared.Panel.Kit
         public float Gap { get; set; }
         public float Group { get; set; }
         public float Pad { get; set; }
+
+        // Taller rows and controls for larger text; the spacing between them stays.
+        public Density Grown(float by)
+        {
+            var grown = (Density)MemberwiseClone();
+            grown.Row += by;
+            grown.Control += by;
+            grown.PillRow += by;
+            grown.Bar += by;
+            grown.Segment += by;
+            return grown;
+        }
     }
 
     public readonly struct TextSizes
@@ -45,7 +57,6 @@ namespace Xui.Shared.Panel.Kit
         public float Heading { get; }
     }
 
-    // What one player's panel looks like: colors, heights, text sizes, the two faces and where the window opens.
     public sealed class LookValues
     {
         public Theme Theme { get; set; }
@@ -54,15 +65,20 @@ namespace Xui.Shared.Panel.Kit
         public string TextFace { get; set; } = string.Empty;
         public string HeadingFace { get; set; } = string.Empty;
 
+        // How much thicker than its font each stroke is drawn.
+        public float Dilate { get; set; }
+
+        // The line beside the compass that says which key opens the panel.
+        public bool KeyHint { get; set; } = true;
+
         // One of the nine screen spots in reading order; -1 keeps wherever the player last dragged the window.
         public int Spot { get; set; } = -1;
     }
 
     // The tokens every view reads through Palette and Sizes, swapped whole when the player changes their look.
-    // Static because ~280 call sites read the tokens as statics; PanelWindow resets it on unload.
+    // Static, since every view reads the tokens as statics; PanelWindow resets it on unload.
     public static class Look
     {
-        // The house tokens from the holdfast-ui-design skill (tokens.md).
         public static readonly Theme Holdfast = new()
         {
             Ink = Hex("#f2ecef"), Dim = Hex("#9a8f96"), Faint = Hex("#6b626a"), Accent = Hex("#ff3c3c"),
@@ -73,6 +89,7 @@ namespace Xui.Shared.Panel.Kit
         public static readonly Density Compact = new() { Row = 28f, Control = 34f, PillRow = 32f, Bar = 46f, Segment = 30f, Gap = 4f, Group = 12f, Pad = 12f };
         public static readonly TextSizes NormalText = new(16f, 18f, 22f);
         public static readonly TextSizes LargeText = new(18f, 20f, 24f);
+        public static readonly TextSizes LargestText = new(20f, 22f, 26f);
 
         public static event Action Changed;
 

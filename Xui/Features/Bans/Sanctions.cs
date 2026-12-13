@@ -4,7 +4,6 @@ using Xui.Shared.Game;
 
 namespace Xui.Features.Bans
 {
-    // Gives warnings, kicks, mutes and bans once BanAccess allows them, keeps each in bans.cfg and the record, and acts on a player who is on the server.
     // Game commands run as the actor, so the game's own admin log names them too.
     public sealed class Sanctions
     {
@@ -28,12 +27,10 @@ namespace Xui.Features.Bans
             _clock = parts.Context.Clock;
         }
 
-        // A player muted or unmuted while on the server, so enforcement can follow.
         public event Action<int> MutesChanged;
 
         private BanBook Book => _store.Book;
 
-        // The reply for the actor: what was done, or why not.
         public WordReply Give(int actorId, SanctionOrder order)
         {
             string refusal = RefusalToGive(actorId, order);
@@ -47,6 +44,8 @@ namespace Xui.Features.Bans
         private string RefusalToGive(int actorId, SanctionOrder order)
         {
             if (!_store.IsLoaded) return NotLoaded;
+            if (order.Kind != OrderKind.Kick && _store.Problem.Length > 0) return _store.Problem;
+            if (order.Kind != OrderKind.Kick && order.Target.BackendId.Length == 0) return $"{order.Target.Name} has no AGS id yet, so XUI couldn't tell them from another player. Try again in a moment.";
 
             string refusal = _access.RefusalToGive(actorId, order);
             if (refusal.Length > 0) return refusal;
@@ -74,7 +73,6 @@ namespace Xui.Features.Bans
             return $"Warned {order.Target.Name}, {count} active." + Ladder(actorId, order, count);
         }
 
-        // Enough warnings kick or ban on their own, as the rules say; 0 turns a step off.
         private string Ladder(int actorId, SanctionOrder order, int count)
         {
             BanRules rules = Book.Rules;

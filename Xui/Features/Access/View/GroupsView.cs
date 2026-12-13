@@ -11,8 +11,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Access.View
 {
-    // The one-screen Groups tab: the group bar on top, members left, access pills in the middle, restrictions on the right.
-    // It draws what the presenter holds and sends every click back to it; each column keeps its scroll through a redraw.
     public sealed class GroupsView : ILayoutView
     {
         private const float MembersWidth = 300f;
@@ -24,7 +22,6 @@ namespace Xui.Features.Access.View
         private const float ParentPick = 150f;
         private const float ImmunityLabel = 84f;
 
-        // The member buttons wrap inside the members column's padding.
         private static float MembersInner => MembersWidth - Sizes.Pad - Sizes.Pad;
         private const float ShortLabel = 64f;
         private const string MembersName = "Members";
@@ -100,7 +97,6 @@ namespace Xui.Features.Access.View
             else MemberButtons(column);
         }
 
-        // Renames on Enter or when the field loses focus, as every text field in the panel commits.
         private void NameRow(Transform column, AccessGroup group)
         {
             Heading(column, "Name");
@@ -185,7 +181,6 @@ namespace Xui.Features.Access.View
 
         private void CommandRow(Transform column, GrantCategory category, GrantCommand command)
         {
-            // A command sits under its category's pill like every list's rows: inside the pill's width, Raised while picked.
             GameObject row = _kit.Lists.EntryRow(column, command.Access == _presenter.PickedAccess, () => _presenter.PickCommand(command.Access));
             _w.Row(row, Spacing, KitParts.Sides(Sizes.Gap, 0f)).childAlignment = TextAnchor.MiddleLeft;
             Tick(row.transform, _presenter.StateOf(category, command), () => _presenter.Toggle(category, command));
@@ -231,7 +226,6 @@ namespace Xui.Features.Access.View
             if (!command.Targets && command.Slots.Count == 0) Note(column, "Nothing in this command can be narrowed.");
         }
 
-        // The option comes from the Commands page, which holds its range and choices.
         private void SlotRows(Transform column, PanelOption option, AccessRestriction restriction)
         {
             if (option.Type == OptionTypes.Number) MaxRow(column, option, restriction);

@@ -5,7 +5,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Players.Moves
 {
-    // A living player where the server says they stand, as Send to regiment weighs them.
     public readonly struct Placed
     {
         public Placed(int playerId, SpawnLook look, Vector3 position)
@@ -47,7 +46,7 @@ namespace Xui.Features.Players.Moves
         public PlayerClass Class { get; }
     }
 
-    // Where Send to regiment puts a player, after AdminHelper's Reg TP: the member of their regiment nearest its middle, same class first.
+    // The member of their regiment nearest its middle, same class first.
     // With no regiment on their side, the nearest friendly player; with nobody friendly, nowhere.
     public static class RegimentSpot
     {

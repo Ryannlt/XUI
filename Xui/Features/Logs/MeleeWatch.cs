@@ -6,7 +6,7 @@ namespace Xui.Features.Logs
 {
     public delegate bool PositionOf(int playerId, out Vector3 position);
 
-    // AdminHelper's melee mark rebuilt on the server: a player is in a melee for a few seconds after a melee hit, block or clash with an enemy, and so is anyone close to them.
+    // A player is in a melee for a few seconds after a melee hit, block or clash with an enemy, and so is anyone close to them.
     // The server never says who landed a melee hit, so a melee hurt marks only the one hurt.
     // Positions are read here and never leave the server.
     public sealed class MeleeWatch
@@ -64,7 +64,7 @@ namespace Xui.Features.Logs
         public float ChainMeters { get; }
     }
 
-    // AdminHelper's multicharge rule: a mounted kill with fewer than the needed riders chained to the killer, each within compass range of the next, is out of spacing.
+    // A mounted kill is out of spacing when fewer than the needed riders are chained to the killer, each within compass range of the next.
     public sealed class ChargeSpacing
     {
         private readonly PositionOf _positionOf;
@@ -94,7 +94,6 @@ namespace Xui.Features.Logs
             return riders;
         }
 
-        // How many riders, the killer included, are chained to the killer.
         private int ChainOf(int killerId, List<(int Id, Vector3 At)> riders, float compass)
         {
             if (!_positionOf(killerId, out Vector3 start)) return 1;

@@ -28,7 +28,6 @@ namespace Xui.Features.Settings
         public string Label { get; }
     }
 
-    // One server variable the Settings tab offers, as the agreed mockup describes it (Source~/settings.json).
     public sealed class SettingSpec
     {
         private const string ClosedMark = "!";
@@ -96,7 +95,7 @@ namespace Xui.Features.Settings
 
         public string Name { get; }
 
-        // Network: rc admins don't get it with everything else, only a superadmin or a group granted it (Ryan, 2026-12-03).
+        // Network: rc admins don't get it with everything else, only a superadmin or a group granted it.
         public bool SuperadminDefault { get; }
 
         public SettingSpec[] Settings { get; }

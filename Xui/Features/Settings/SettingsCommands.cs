@@ -5,11 +5,10 @@ using Xui.Shared.Commands;
 namespace Xui.Features.Settings
 {
     // rc admin set, behind the Settings tab's Apply: checks every change first, then sets them all, so a refused one changes nothing.
-    // The checks are XUI's own grants, so the game's set runs mod-driven, and one adminLog line credits the player in the admin feed and file.
+    // The checks are XUI's own grants, so the game's set runs mod-driven and the admin feed is told who did it.
     public sealed class SettingsCommands
     {
         private const string SetCommand = "set ";
-        private const string AdminLog = "serverAdmin adminLog ";
 
         private readonly SettingsParts _parts;
 
@@ -18,7 +17,6 @@ namespace Xui.Features.Settings
             _parts = parts;
         }
 
-        // Raised after a change ran, so the tab can be sent again.
         public event Action Applied;
 
         public WordReply Set(int actorId, string[] words)
@@ -57,7 +55,7 @@ namespace Xui.Features.Settings
             }
             if (done.Count > 0)
             {
-                Audit(actorId, keep, done);
+                _parts.Feed.Credit(actorId, $"set {string.Join(", ", done)} ({Lasts(keep)})", _parts.Log);
                 Applied?.Invoke();
             }
             string reply = Reply(keep, done.Count, failed);
@@ -65,21 +63,13 @@ namespace Xui.Features.Settings
         }
 
         // ExecuteForCurrentRound is the only way to scope a set to one rotation, and it skips the server's admin-console-disallowed gate.
-        // Ryan kept it for every rank allowed the category (2026-12-03): XUI's own grants are the check here.
+        // Any rank allowed the category may still do it, since XUI's own grants are the check here.
         private bool RunOne(SettingSpec setting, string value, SettingKeep keep)
         {
             string command = SetCommand + setting.Name + " " + value;
             bool ran = keep == SettingKeep.Rotation ? _parts.Console.ExecuteForCurrentRound(command) : _parts.Console.Execute(command);
             if (ran) _parts.State.Applied(setting, value, keep);
             return ran;
-        }
-
-        private void Audit(int actorId, SettingKeep keep, List<string> done)
-        {
-            string who = _parts.Players.Find(actorId)?.Name ?? $"player {actorId}";
-            string line = $"XUI: {who} set {string.Join(", ", done)} ({Lasts(keep)})";
-            _parts.Console.Execute(AdminLog + line.Replace(';', ','));
-            _parts.Log.Info(line);
         }
 
         private static string Reply(SettingKeep keep, int done, List<string> failed)

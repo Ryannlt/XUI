@@ -2,7 +2,7 @@ using System.Text;
 using Holdfast.Modding;
 
 // A server learns its own mod id from the echo of a store write, since no API names it.
-// A write inside OnModLoaded raises no echo on the server (spike, 2026-11-17), so the owner calls Tick from its poll until the echo comes back.
+// A write inside OnModLoaded raises no echo on the server, so the owner calls Tick from its poll until the echo comes back.
 namespace Xui.Shared.Panel.Protocol
 {
     public sealed class OwnChannel

@@ -6,8 +6,7 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
 {
-    // A page this player may not use yet: how to get access, as holdfast-ui-design's Locked state asks.
-    // Settings' Server section is drawn this way for a player with no setting category, since Appearance keeps the tab open to everyone (phase 14).
+    // Settings' Server section is drawn this way for a player with no setting category, since Appearance keeps the tab open to everyone.
     // With no other tab to use, the player is most likely not logged in, so Unlock is offered; otherwise the page's own words say what is missing.
     public sealed class LockedView : ILayoutView
     {

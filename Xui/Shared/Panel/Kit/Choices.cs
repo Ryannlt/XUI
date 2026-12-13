@@ -18,7 +18,6 @@ namespace Xui.Shared.Panel.Kit
         Partial,
     }
 
-    // Every way to pick: a dropdown, joined segments for modes, chips that toggle, a switch, and a favorite's star.
     public sealed class Choices
     {
         private const float SegmentGap = 2f;
@@ -40,7 +39,6 @@ namespace Xui.Shared.Panel.Kit
         private const float CheckInset = 5f;
         private const float CheckBar = 3f;
 
-        // A part-ticked box's bar sits centered in it.
         private const float CheckBarInset = (CheckSize - CheckBar) * Half;
 
         private readonly KitParts _p;
@@ -87,7 +85,6 @@ namespace Xui.Shared.Panel.Kit
             face.Show(label, isDefault, swatch);
         }
 
-        // A dropdown's face alone, for a control that fills its own list, as the arenas' face does: an optional swatch, the value, and a chevron.
         public ChoiceFace Face(GameObject face, Action clicked)
         {
             _p.Box(face, Palette.Raised, Palette.Line);
@@ -107,7 +104,6 @@ namespace Xui.Shared.Panel.Kit
             return new ChoiceFace(value, chip) { Strip = StripSlot(face.transform), Parts = _p };
         }
 
-        // The face's place for a theme strip, filled when the picked choice has one.
         private Transform StripSlot(Transform face)
         {
             GameObject slot = _p.Node("StripSlot", face);
@@ -119,11 +115,10 @@ namespace Xui.Shared.Panel.Kit
             return slot.transform;
         }
 
-        // Buttons joined edge to edge, rounded only on the outer ends, the one that is on underlined in Accent: a tab's modes.
         // A spec's Primary marks the segment that is on.
         public GameObject Segments(Transform parent, IReadOnlyList<ButtonSpec> specs) => Joined(parent, specs, ("Segments", "Segment"));
 
-        // A tab's sections: drawn as segments, but named for L2 and R2 to find, with the Picked marker on the one that is on.
+        // Named for L2 and R2 to find, with the Picked marker on the one that is on.
         public GameObject Sections(Transform parent, IReadOnlyList<ButtonSpec> specs)
         {
             GameObject group = Joined(parent, specs, (KitNames.Sections, KitNames.Section));
@@ -150,10 +145,9 @@ namespace Xui.Shared.Panel.Kit
             if (spec.Primary) _p.Strip(node.transform, Palette.Accent, (Side.Bottom, Sizes.Underline));
         }
 
-        // A rounded toggle sized to its label, in AccentFill while on: the spec's Primary marks it on.
+        // The spec's Primary marks it on.
         public GameObject Chip(Transform parent, ButtonSpec spec) => Toggle(parent, spec, ("Chip", Sizes.Chip));
 
-        // A segment's and a chip's shared body: the label sized with its padding, AccentFill while on, Raised while off.
         private GameObject Toggle(Transform parent, ButtonSpec spec, (string Name, float Height) shape)
         {
             GameObject node = _p.Node(shape.Name, parent);
@@ -164,7 +158,7 @@ namespace Xui.Shared.Panel.Kit
             return node;
         }
 
-        // Chips that wrap onto new lines inside width, since uGUI has no wrapping layout group (Ryan, 2026-12-09: no text under 16, so a long set wraps).
+        // uGUI has no wrapping layout group, so a long set wraps through Flow.
         public Flow Chips(Transform parent, IReadOnlyList<ButtonSpec> specs, float width)
         {
             var flow = new Flow(_p, parent, width) { LineHeight = Sizes.Chip };
@@ -172,7 +166,6 @@ namespace Xui.Shared.Panel.Kit
             return flow;
         }
 
-        // A picked value as a pill in AccentFill, with an X that lets go of it: the player a command acts on, a form's player.
         public GameObject Taken(Transform parent, string label, Action drop)
         {
             GameObject chip = _p.Node("Taken", parent);
@@ -187,7 +180,7 @@ namespace Xui.Shared.Panel.Kit
             return chip;
         }
 
-        // A tick box: Accent while on, ringed with an Accent square inside while inherited, an Accent bar while part of it is on; the words beside it say what it is.
+        // Accent while on, ringed with an Accent square inside while inherited, an Accent bar while part of it is on.
         public GameObject Check(Transform parent, CheckMark mark, Action toggled)
         {
             GameObject box = _p.Node("Tick", parent);
@@ -199,7 +192,6 @@ namespace Xui.Shared.Panel.Kit
             return box;
         }
 
-        // A row that is one tick and its words, the whole row taking the click.
         public void CheckRow(Transform parent, string label, (bool On, Action Toggled) check)
         {
             GameObject row = _p.Node("Check", parent);
@@ -221,7 +213,7 @@ namespace Xui.Shared.Panel.Kit
             image.raycastTarget = false;
         }
 
-        // A pill switch with a round knob and the word beside it, so the state never rests on color (holdfast-ui-design).
+        // The word beside the knob keeps the state from resting on color alone.
         public void Switch(Transform parent, bool on, Action<bool> changed)
         {
             (Image Track, Image Knob, TextMeshProUGUI Word) parts = BuildSwitch(parent);
@@ -260,8 +252,7 @@ namespace Xui.Shared.Panel.Kit
             rect.anchoredPosition = new Vector2(on ? -KnobInset : KnobInset, 0f);
         }
 
-        // A favorite's mark: a Dim star outline while off, a filled Gold star while on, in a square that takes the click.
-        // The game's font has no star glyph.
+        // Drawn, since the game's font has no star glyph.
         public void Pin(Transform parent, bool on, Action clicked)
         {
             GameObject slot = _p.Node(KitNames.Pin, parent);

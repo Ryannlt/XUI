@@ -8,8 +8,6 @@ using Xui.Shared.Panel.View;
 
 namespace Xui.Features.Logs.View
 {
-    // The Logs tab: a top bar of modes and Live, a band of search and round, the mode's chips, then the mode's list.
-    // It draws what the presenter holds and sends every click back to it; the list keeps its scroll through a redraw of the same mode.
     public sealed class LogsView : ILayoutView
     {
         internal const float SearchWidth = 270f;
@@ -72,7 +70,6 @@ namespace Xui.Features.Logs.View
             if (_presenter.Mode != LogMode.Setup) Live(bar);
         }
 
-        // A dot and the word: Live in Ok, or Paused; the word says which.
         private void Live(Transform bar)
         {
             string live = _presenter.IsLive ? "Live" : "Paused";
@@ -93,7 +90,7 @@ namespace Xui.Features.Logs.View
             if (LogFilters.Chips.TryGetValue(_presenter.Mode, out (LogChip Chip, string Label)[] chips)) Chips(screen, chips);
         }
 
-        // The chips get a band of their own, wrapping onto a second line when they don't fit at 16 px (Ryan, 2026-12-09).
+        // The chips get a band of their own, wrapping onto a second line when they don't fit at the smallest text size.
         private void Chips(Transform screen, (LogChip Chip, string Label)[] chips)
         {
             var specs = new List<ButtonSpec>();
@@ -104,7 +101,6 @@ namespace Xui.Features.Logs.View
             _kit.Frames.ChipBand(screen, specs, (ChipsWidth, $"{_presenter.Shown().Count} of {_presenter.Data.Rows.Count} shown"));
         }
 
-        // This round, the rounds still held, then XUI's day files.
         private PopupRequest RoundRequest()
         {
             LogsData data = _presenter.Data;

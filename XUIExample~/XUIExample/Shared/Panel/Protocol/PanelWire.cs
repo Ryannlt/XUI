@@ -55,7 +55,7 @@ namespace XUIExample.Shared.Panel.Protocol
         public const string ModulesKey = "Panel.Modules";
         public const string HostKey = "Panel.Host";
 
-        // XUI bumps this in its store after every change to its groups, so a module that reads XUI-access.cfg knows to read it again.
+        // XUI bumps this in its store after every change to its groups, so a module that reads XUI's group files knows to read them again.
         // The value is only a counter, since everything in the store reaches every client.
         public const string AccessVersionKey = "Panel.AccessVersion";
 
@@ -63,7 +63,7 @@ namespace XUIExample.Shared.Panel.Protocol
         // Names only: the store reaches every client.
         public const string CommandsKey = "Panel.Commands";
 
-        // A module's ModuleManifest as JSON (2.2), which XUI reads instead of CommandsKey when both are there.
+        // A module's ModuleManifest as JSON, which XUI reads instead of CommandsKey when both are there.
         public const string ManifestKey = "Panel.Manifest";
         public const string NoHost = "none";
 

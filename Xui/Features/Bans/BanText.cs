@@ -90,7 +90,7 @@ namespace Xui.Features.Bans
             fields[(int)Field.At] = Stored(s.At);
             fields[(int)Field.Length] = s.Kind == SanctionKind.Warning ? "-" : SanctionLength.Word(s.Length);
             fields[(int)Field.By] = Clean(s.Issuer.Name);
-            fields[(int)Field.ByGroup] = s.Issuer.Group;
+            fields[(int)Field.ByGroup] = Clean(s.Issuer.Group);
             fields[(int)Field.ById] = s.Issuer.BackendId;
             fields[(int)Field.Reason] = Clean(s.Reason);
             fields[(int)Field.Details] = Clean(s.Details);

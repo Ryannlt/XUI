@@ -8,7 +8,7 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
 {
-    // The arenas option, as the nested mockup draws it: up to eight arenas a toggle each in its own color, wrapping onto new lines.
+    // Up to eight arenas get a toggle each in its own color, wrapping onto new lines.
     // Past eight, a face naming the picked ranges opens a grid of checks that stays open while picking.
     // Every toggle and check shows its number, so a choice never rests on the arena's color alone.
     public sealed class ArenaControls
@@ -211,7 +211,6 @@ namespace Xui.Shared.Panel.View
 
         private void Commit(Picking picking) => _presenter.SetValue(picking.Ctx.Entry, picking.Ctx.Option, ArenaList.Join(picking.Chosen));
 
-        // One arenas control's state while it is drawn: where it sits, the arenas picked, each arena's color, and the open grid's checks.
         private sealed class Picking
         {
             private readonly Dictionary<int, Color> _colors;
@@ -227,7 +226,6 @@ namespace Xui.Shared.Panel.View
             public SortedSet<int> Chosen { get; }
             public Dictionary<int, Image> Checks { get; } = new();
 
-            // Redraws the control's face once a check in the open grid changes.
             public System.Action Refreshed { get; set; }
 
             public Color ColorOf(int number) => _colors.TryGetValue(number, out Color color) ? color : Palette.Dim;

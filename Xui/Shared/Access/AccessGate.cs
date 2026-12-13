@@ -2,7 +2,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Shared.Access
 {
-    // AccessRules for players on the server now: superadmin and admin from the AdminRegistry, groups by backend id.
     public sealed class AccessGate
     {
         private readonly AdminRegistry _admins;
@@ -19,7 +18,6 @@ namespace Xui.Shared.Access
 
         public bool IsSuperadmin(int playerId) => _admins.IsSuperadmin(playerId);
 
-        // Either admin rank: every command, every tab but Groups, and what admins see.
         public bool IsAdmin(int playerId) => _admins.IsAdmin(playerId);
 
         public AccessSubject SubjectOf(int playerId) => new(_admins.IsSuperadmin(playerId), BackendIdOf(playerId), _admins.IsAdmin(playerId));

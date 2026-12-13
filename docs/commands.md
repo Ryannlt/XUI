@@ -111,7 +111,7 @@ A player is a player id while they are on, or an AGS id. An AGS id also finds so
 
 * `logs` lists this round's last kills. `chatlog` lists its last chat lines.
 * `logs set` changes Setup and is superadmin only. The rules include `rounds`, `damage`, `keepdays` and `hostconfig`.
-* `logfiles` reads a page of the game's own log files or one of XUI's day files.
+* `logfiles` reads a page of the game's own log files or one of XUI's day files. The `logfiles` grant opens them to a group. `output` and `admin` can show where players are, so give it only to people you trust with that.
 
 ### `admin set`
 

@@ -25,7 +25,6 @@ namespace Xui.Shared.Panel.Pad
         public float CenterY => (YMin + YMax) * Half;
     }
 
-    // Where a pad press goes among the panel's own controls.
     public static class NavPick
     {
         // Leaning sideways costs double, so a control straight below beats a nearer one off to the side.
@@ -82,7 +81,7 @@ namespace Xui.Shared.Panel.Pad
             return sameRow ? a.CenterX < b.CenterX : a.CenterY > b.CenterY;
         }
 
-        // Rows are measured edge to edge, and sideways counts only the gap between the boxes, so a narrow switch on the next row beats a wide control two rows down (Ryan, 2026-12-07).
+        // Rows are measured edge to edge, and sideways counts only the gap between the boxes, so a narrow switch on the next row beats a wide control two rows down.
         // How far the centers sit apart sideways only breaks a tie.
         private static float Score(NavBox from, NavBox to, (int X, int Y) way)
         {

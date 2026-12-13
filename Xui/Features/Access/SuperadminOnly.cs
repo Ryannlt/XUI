@@ -4,7 +4,6 @@ using Xui.Shared.Game;
 
 namespace Xui.Features.Access
 {
-    // Wraps an rc admin word that changes groups or the admin list, which only a superadmin may do.
     // The router lets any admin through, so an rc login alone would otherwise reach these words.
     public sealed class SuperadminOnly : IConsoleCommand
     {

@@ -4,7 +4,7 @@ using Object = UnityEngine.Object;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // Hatches the parts of the color square and hue strip a picker may not reach, so a player sees where they can't go instead of being told after (Ryan, 2026-12-10).
+    // Hatched, so a player sees where they can't go instead of being told after.
     // One square and one strip are on screen at a time, so each texture is made once and repainted in place.
     public sealed class FenceMarks : IDisposable
     {

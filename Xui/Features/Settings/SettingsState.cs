@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Xui.Features.Settings
 {
-    // What the server knows about each setting this map: its value as get last read it, what the rotation's config set, and how long XUI's own changes last.
     // A map change starts the mod over, so all of it is for this map only.
     // The per-side settings (caps and classes) are kept per side, as 'factionMaxPlayers attackers', since one set line changes only the sides it names.
     public sealed class SettingsState

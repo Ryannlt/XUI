@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Xui.Features.Core;
 using Xui.Shared.Access;
@@ -12,15 +11,12 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Panel
 {
-    // XUI's own answers to its clients: its pages on Hello, the result of a Run for the module xui.
     // Modules hear the same Hello and Run on this channel and answer on theirs, so nothing here knows about them.
     public sealed class PanelServer : IDisposable
     {
         private const char Separator = ';';
         private const string Done = "Done.";
-        private const float PlayersResendSeconds = 1f;
 
-        private readonly CorePages _core;
         private readonly List<IPageSource> _sources = new();
         private readonly CoreRunner _runner;
         private readonly CommandRouter _commands;
@@ -29,11 +25,9 @@ namespace Xui.Features.Panel
         private readonly AccessGate _access;
         private readonly ModLog _log;
         private readonly HashSet<int> _viewers = new();
-        private bool _playersChanged;
 
         public PanelServer(CorePages core, CoreRunner runner, ModContext context)
         {
-            _core = core;
             _sources.Add(core);
             _runner = runner;
             _commands = context.Commands;
@@ -41,31 +35,23 @@ namespace Xui.Features.Panel
             _players = context.Players;
             _access = context.Access;
             _log = context.Log.For("Panel");
-            _players.PlayerSpawned += OnPlayersChanged;
-            _players.PlayerDied += OnPlayersChanged;
-            _players.PlayerLeft += OnPlayersChanged;
             _players.IdFreed += OnIdFreed;
             _access.Rules.Changed += OnAccessChanged;
-            context.Routines.Start(ResendPlayers(), "Players resend");
         }
 
         public void Dispose()
         {
-            _players.PlayerSpawned -= OnPlayersChanged;
-            _players.PlayerDied -= OnPlayersChanged;
-            _players.PlayerLeft -= OnPlayersChanged;
             _players.IdFreed -= OnIdFreed;
             _access.Rules.Changed -= OnAccessChanged;
         }
 
-        // Each part of a panel run once it is done: player id, the command, whether it ran, and what the player was told.
+        // Player id, the command, whether it ran, and what the player was told.
         public event Action<int, string, bool, string> PartRan;
 
-        // A run meant for a module, which hears it on this channel itself: player id, the module's key, the command.
+        // Player id, the module's key, the command.
         // Its answer goes straight to the player, so nothing here knows whether it ran.
         public event Action<int, string, string> ModuleRunHeard;
 
-        // Another feature's tabs, sent after the ones added before it.
         public void AddPages(IPageSource source) => _sources.Add(source);
 
         public void OnServerModMessage(int playerId, string messageName, byte[] data)
@@ -78,10 +64,7 @@ namespace Xui.Features.Panel
         public void SendPages(int playerId)
         {
             _viewers.Add(playerId);
-            foreach (IPageSource source in _sources)
-            {
-                foreach (PanelPage page in source.For(playerId)) Send(playerId, page);
-            }
+            foreach (IPageSource source in _sources) SendAll(playerId, source);
         }
 
         private void Run(int playerId, byte[] data)
@@ -124,36 +107,19 @@ namespace Xui.Features.Panel
             return result == HandleResult.Ran;
         }
 
-        private void OnPlayersChanged(IPlayer player) => _playersChanged = true;
-
-        // A round start spawns everyone at once, so the Players pages go out at most once a second.
-        private IEnumerator ResendPlayers()
-        {
-            while (true)
-            {
-                yield return Routines.Wait(PlayersResendSeconds);
-                if (!_playersChanged) continue;
-
-                _playersChanged = false;
-                Resend(_core.PlayersTab);
-            }
-        }
-
-        // Another feature's tab changed, so everyone looking gets its pages again.
         public void Resend(IPageSource source)
         {
-            foreach (int viewer in new List<int>(_viewers))
-            {
-                foreach (PanelPage page in source.For(viewer)) Send(viewer, page);
-            }
+            foreach (int viewer in new List<int>(_viewers)) SendAll(viewer, source);
         }
 
-        // One viewer's copy of a feature's tab, after they asked it for something else to show.
         public void Resend(IPageSource source, int viewerId)
         {
-            if (!_viewers.Contains(viewerId)) return;
+            if (_viewers.Contains(viewerId)) SendAll(viewerId, source);
+        }
 
-            foreach (PanelPage page in source.For(viewerId)) Send(viewerId, page);
+        private void SendAll(int playerId, IPageSource source)
+        {
+            foreach (PanelPage page in source.For(playerId)) Send(playerId, page);
         }
 
         // A group change can open or close tabs for anyone looking, so everyone viewing gets their pages again.

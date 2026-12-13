@@ -2,14 +2,12 @@ using System;
 
 namespace Xui.Features.Bans.Client
 {
-    // How the Bans tab words times: "3 hours ago", "in 21 hours", "Permanent", from the server's clock.
     public static class BansTime
     {
         public static DateTime At(long unixSeconds) => DateTime.UnixEpoch.AddSeconds(unixSeconds);
 
         public static string Ago(DateTime now, long at) => at <= 0 ? "Unknown" : Short(now - At(at)) + " ago";
 
-        // A row's end: Permanent, in 2 days, or when it ended.
         public static string Ends(DateTime now, BanRow row)
         {
             if (!row.IsActive) return (row.LiftedBy.Length > 0 ? "Lifted " : "Ran out ") + Ago(now, row.Ended);
@@ -20,7 +18,7 @@ namespace Xui.Features.Bans.Client
 
         public static string Date(long at) => at <= 0 ? "Unknown" : BanText.Time(At(at)) + " UTC";
 
-        // The two largest units only, as the mockup's "2 d 4 h".
+        // The two largest units only, as "2 d 4 h".
         public static string Short(TimeSpan span)
         {
             if (span < TimeSpan.Zero) span = TimeSpan.Zero;

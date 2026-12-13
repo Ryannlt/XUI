@@ -8,7 +8,6 @@ using Xui.Shared.Storage;
 
 namespace Xui.Features.Appearance.Client
 {
-    // The Appearance section: every pick applies at once and is saved on this machine only, since it reaches no one else (phase 14).
     // A custom color is applied once a drag has settled, so the window is never rebuilt under the pointer or between pad steps.
     public sealed class AppearancePresenter
     {
@@ -40,7 +39,6 @@ namespace Xui.Features.Appearance.Client
         // Which custom color the picker edits, in ThemeRoles order.
         public int Role { get; private set; }
 
-        // The row whose help the right column shows.
         public string Focus { get; private set; } = string.Empty;
 
         public bool IsCustom => Choice.IsCustom;
@@ -64,13 +62,19 @@ namespace Xui.Features.Appearance.Client
 
         public void SetAccent(string key) => Change(() => Choice.Accent = key);
 
-        public void SetLarge(bool large) => Change(() => Choice.Text = large ? LookPresets.LargeText : LookPresets.NormalText);
+        public void SetText(string key) => Change(() => Choice.Text = key);
+
+        public void SetWeight(string key) => Change(() => Choice.Weight = key);
+
+        public void SetGray(string key) => Change(() => Choice.Gray = key);
 
         public void SetFont(string key) => Change(() => Choice.Font = key);
 
         public void SetHeading(string key) => Change(() => Choice.Heading = key);
 
         public void SetCompact(bool compact) => Change(() => Choice.Compact = compact);
+
+        public void SetKeyHint(bool shown) => Change(() => Choice.KeyHint = shown);
 
         public void SetSpot(int spot) => Change(() => Choice.Spot = spot);
 
@@ -98,10 +102,9 @@ namespace Xui.Features.Appearance.Client
         // The role's color as the picker holds it, so a gray keeps the hue it was dragged to.
         public Hsv Editing => _editing.TryGetValue(Role, out Hsv hsv) ? hsv : ColorMath.ToHsv(ThemeRoles.All[Role].Get(Choice.Custom));
 
-        // What the role was before this round of editing, for the picker's Was swatch and Back to was.
         public Color Was => RememberWas();
 
-        // Whether the edited role may take a color: only if every pair still reads with the player's other colors (Ryan, 2026-12-10: pick only what is allowed).
+        // Only if every pair still reads with the player's other colors, so a color that would hide text can't be picked.
         public bool Allows(Hsv hsv)
         {
             if (!IsCustom) return true;

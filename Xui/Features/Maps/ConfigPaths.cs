@@ -4,7 +4,7 @@ using Xui.Features.Logs;
 
 namespace Xui.Features.Maps
 {
-    // Most hosts name the file after the config itself (Ryan, 2026-12-06), so the name as given comes first, then with .txt, then the stock serverconfig_ prefix.
+    // Most hosts name the file after the config itself, so the name as given comes first, then with .txt, then the stock serverconfig_ prefix.
     public static class ConfigPaths
     {
         private const string Extension = ".txt";

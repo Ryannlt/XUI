@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // The slanted button's outline, as the mockup's clip-path cuts a rounded box: the top left and bottom right are cut sharp, the top right and bottom left keep their round.
+    // The top left and bottom right corners are cut sharp, the top right and bottom left keep their round.
     // Points run clockwise from the top left; the shape is convex, so a fan from its middle fills it.
     public static class SlantOutline
     {
@@ -41,8 +41,8 @@ namespace Xui.Shared.Panel.Kit
             return points;
         }
 
-        // The same shape moved in by band at right angles to every side, so a ring between the two is one width all round (Ryan, 2026-12-09).
-        // Moving the slanted sides in by band sideways, as the top and bottom move, left them thinner by the slant's cosine.
+        // Moved in by band at right angles to every side, so a ring between the two is one width all round.
+        // Moving the slanted sides in by band sideways, as the top and bottom move, would leave them thinner by the slant's cosine.
         // The inner shape is shorter by two bands, so its lean shrinks in step and its sides stay parallel to the outer ones.
         public static (Rect Rect, float Lean) Inside(Rect rect, float lean, float band)
         {

@@ -8,7 +8,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Bans.View
 {
-    // Rules, for superadmins: the warning steps, the game's ban list, the appeal line and the form's reasons, staged and sent on Apply.
     public sealed class BansRulesView
     {
         private const int MaxWarnings = 20;
@@ -22,10 +21,8 @@ namespace Xui.Features.Bans.View
         {
             _kit = kit;
             _presenter = presenter;
-            _form = new StagedForm(kit, new StagedRules(presenter.Staged, CurrentOf, presenter.Stage));
+            _form = new StagedForm(kit, new StagedRules(presenter.Staged, presenter.RuleNow, presenter.Stage));
         }
-
-        private BansRulesData Rules => _presenter.Data.Rules;
 
         public void Build(Transform screen)
         {
@@ -68,19 +65,5 @@ namespace Xui.Features.Bans.View
             foreach (string word in SanctionLength.Common) choices.Add(new PanelChoice { Value = word, Label = SanctionLength.TryParse(word, out TimeSpan length) ? SanctionLength.Text(length) : word });
             _form.Choice(column, new FormRow("Warning ban length", RuleLines.LadderBan), choices);
         }
-
-        // What the server holds for each rule, in the words the rule line takes.
-        private string CurrentOf(string rule) => rule switch
-        {
-            RuleLines.KickAt => NumberText.Of(Rules.KickAt),
-            RuleLines.BanAt => NumberText.Of(Rules.BanAt),
-            RuleLines.WarningDays => NumberText.Of(Rules.WarningDays),
-            RuleLines.LadderBan => Rules.LadderBan,
-            RuleLines.Mirror => Rules.Mirror ? "on" : "off",
-            RuleLines.Appeal => Rules.Appeal,
-            RuleLines.GameList => Rules.GameList,
-            RuleLines.Reasons => string.Join(", ", Rules.Reasons),
-            _ => string.Empty,
-        };
     }
 }

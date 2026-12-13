@@ -14,7 +14,7 @@ namespace Xui.Shared.Commands
     }
 
     // A command that isn't this mod's passes silently, which is what lets several mods share the console.
-    // Every entry point goes through Handle, so the admin check here covers rc today and a UI later.
+    // Every entry point goes through Handle, so the admin check here covers them all.
     public sealed class CommandRouter
     {
         public const string AdminsOnly = "Only logged-in admins can run this.";

@@ -7,14 +7,13 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View
 {
-    // One control per option type, as holdfast-ui-design's table lists them (Strategy, picked by the option's type).
     // No control owns its value: each reads it from the presenter and writes back through it.
     public sealed class OptionControls
     {
-        // Ryan: a whole-number count whose common range spans 20 or less gets a stepper (2026-11-17), anything else a slider with its value (2026-11-18).
+        // A whole-number count whose common range spans no more than this gets a stepper, anything else a slider with its value.
         private const double SmallCountSpan = 20;
 
-        // holdfast-ui-design: tenths at most, one decimal only when the range is 10 or less.
+        // One decimal only when the range spans no more than this.
         private const double DecimalSpan = 10;
         private const double Tenth = 0.1;
         private const double Whole = 1;
@@ -196,7 +195,7 @@ namespace Xui.Shared.Panel.View
             _kit.Buttons.Press(toggle, new ButtonSpec(standing ? TypeIt : SetToMyLocation, () => Repoint(ctx, next)));
         }
 
-        // Two boxes and the button overflowed the option column in game (Ryan, 2026-12-11), so the button takes a line under the location.
+        // Two boxes and the button don't fit the option column side by side, so the button takes a line under the location.
         private (Transform Where, Transform Toggle) PointLines(Transform control)
         {
             float twoLines = Sizes.Control + Sizes.Gap + Sizes.Control;
@@ -255,7 +254,7 @@ namespace Xui.Shared.Panel.View
             return choices;
         }
 
-        // An option left empty uses its setting, exactly as the rc does, and the first row says so (holdfast-ui-design).
+        // An option left empty uses its setting, exactly as the rc does, and the first row says so.
         private static PanelChoice FallbackOf(PanelOption option)
         {
             if (option.Type == OptionTypes.Arena) return new PanelChoice { Label = "Default: arena 1" };

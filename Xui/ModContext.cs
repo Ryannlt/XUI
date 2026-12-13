@@ -4,10 +4,13 @@ using Holdfast.Modding;
 using Xui.Features.Access;
 using Xui.Features.Appearance;
 using Xui.Features.Bans;
+using Xui.Features.Combat;
 using Xui.Features.Core;
+using Xui.Features.KeyHint;
 using Xui.Features.Logs;
 using Xui.Features.Maps;
 using Xui.Features.Panel;
+using Xui.Features.Players;
 using Xui.Features.Settings;
 using Xui.Features.Status;
 using Xui.Shared.Access;
@@ -51,6 +54,7 @@ namespace Xui
             Feed = new GameFeed();
             Players = new PlayerRegistry(Round, Queries, Log);
             Admins = new AdminRegistry(Players, Log);
+            AdminFeed = new AdminFeed(Console, Players);
             Access = new AccessGate(Admins, Players, new AccessRules());
             CommandRules = new CommandRules(CommandsCatalog.Rules(), CommandsCatalog.Slots());
             Factions = new FactionResolver(Round, Log);
@@ -114,10 +118,10 @@ namespace Xui
 
         public AdminRegistry Admins { get; }
 
-        // Superadmins and XUI's groups, for every check of who may do what.
+        public AdminFeed AdminFeed { get; }
+
         public AccessGate Access { get; }
 
-        // What the catalog says about each vanilla command, shared by the runner and the grants.
         public CommandRules CommandRules { get; }
 
         public FactionResolver Factions { get; }
@@ -126,7 +130,8 @@ namespace Xui
 
         public CommandRouter Commands { get; }
 
-        // rc admin, whose words (menu, group, user, superadmin) each feature adds.
+        public RcLines TypedRc { get; } = new();
+
         public WordCommand AdminWords { get; }
 
         public ConfigRouter Config { get; }
@@ -150,6 +155,8 @@ namespace Xui
             _features.Add(new StatusFeature(this));
             Panel = new PanelFeature(this);
             _features.Add(Panel);
+            _features.Add(new PlayersFeature(this));
+            _features.Add(new CombatFeature(this));
             var access = new AccessFeature(this, Panel.Modules);
             _features.Add(access);
             if (IsServer) Panel.AddPages(access.Pages);
@@ -158,6 +165,7 @@ namespace Xui
             _features.Add(logs);
             _features.Add(new SettingsFeature(this));
             _features.Add(new AppearanceFeature(this));
+            _features.Add(new KeyHintFeature(this));
             _features.Add(new MapsFeature(this, logs));
         }
 

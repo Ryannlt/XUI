@@ -4,7 +4,6 @@ using Xui.Shared.Game;
 
 namespace Xui.Features.Players.Moves
 {
-    // rc admin toregiment <id|me> and rc admin return <id|me>: one player each, the work done by PlayerMoves.
     public sealed class MoveWord : ISelfCheckedCommand
     {
         private readonly Func<int, string, WordReply> _run;

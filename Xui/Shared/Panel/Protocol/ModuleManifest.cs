@@ -22,7 +22,7 @@ namespace Xui.Shared.Panel.Protocol
         public ModuleAccess Access { get; set; }
     }
 
-    // What a module says about itself, in its own store under PanelWire.ManifestKey (2.2).
+    // What a module says about itself, in its own store under PanelWire.ManifestKey.
     // Every client can read the store, so nothing private goes in here.
     public sealed class ModuleManifest
     {

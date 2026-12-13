@@ -3,7 +3,6 @@ using System.Globalization;
 
 namespace Xui.Features.Logs
 {
-    // A row as one line of text, for rc admin logs and chatlog.
     public static class LogText
     {
         private const string TimeFormat = "HH:mm:ss";

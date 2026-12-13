@@ -1,22 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using Xui.Features.Appearance.Client;
 using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Appearance.View
 {
-    // The right column: what the hovered pick does, the custom colors while the theme is Custom, and a sample of the states this page has none of.
-    // Hovering a row redraws only the help at its top.
     public sealed class AppearanceSide
     {
         private static readonly Dictionary<string, string> Help = new()
         {
             [AppearanceView.ThemeRow] = "The panel's colors. Gold always marks the pad selection and staged changes, and refused answers are always red.",
             [AppearanceView.AccentRow] = "The color of the current tab, the primary button and checked controls.",
-            [AppearanceView.TextRow] = "Large adds 2 to every text size. Rows grow with it.",
-            [AppearanceView.FontRow] = "The face for every label. Only fonts the game has loaded are offered.",
-            [AppearanceView.HeadingRow] = "The face for headings and group names.",
+            [AppearanceView.TextRow] = "Large adds 2 to every text size and Largest adds 4, with taller rows.",
+            [AppearanceView.WeightRow] = "How thick the letters are drawn. Medium or Heavy helps thin fonts and small screens.",
+            [AppearanceView.GrayRow] = "Bright makes labels, notes and other gray text easier to read.",
+            [AppearanceView.FontRow] = "The font for every label. XUI's own and the ones the game has loaded.",
+            [AppearanceView.HeadingRow] = "The font for headings and group names.",
             [AppearanceView.CompactRow] = "Smaller rows, controls and spacing, so more fits. Text keeps its size.",
+            [AppearanceView.HintRow] = "The line beside the compass that says which key opens XUI. It also goes with the game's own General Hints setting.",
             [AppearanceView.SpotRow] = "Where the panel opens. Dragging the tab bar or the wire strip still moves it. On a pad, left and right step through the spots, or A grabs the grid so the d-pad moves around it.",
             [AppearanceView.ResetRow] = "Puts every Appearance pick back to its default.",
         };
@@ -40,6 +42,9 @@ namespace Xui.Features.Appearance.View
             About();
             if (_presenter.IsCustom) Custom(column);
             Sample(column);
+            KitParts.Size(_w.Node("Gap", column), 0f, Sizes.Group);
+            Button reset = _kit.Buttons.Press(_kit.Frames.ButtonRow(column), new ButtonSpec("Reset to defaults", _presenter.Reset));
+            KitParts.OnHover(reset.gameObject, () => _presenter.SetFocus(AppearanceView.ResetRow));
         }
 
         public void RefreshHelp()
@@ -75,7 +80,6 @@ namespace Xui.Features.Appearance.View
             else _kit.Frames.Note(column, $"These colors are too hard to read, so your last readable set is used: {problems[0]}.", TextStyle.Small.Colored(Palette.Refused));
         }
 
-        // What other tabs look like with these picks: an open group, a picked row with a staged value, the pad's ring, the buttons and both answers.
         private void Sample(Transform column)
         {
             _kit.Frames.Title(column, "Sample", TextStyle.Heading);
@@ -103,7 +107,8 @@ namespace Xui.Features.Appearance.View
         {
             GameObject row = _w.Node("Sample", column);
             KitParts.Size(row, 0f, Sizes.Row);
-            _w.Box(row, picked ? Palette.Raised : Color.clear, picked ? Color.clear : Palette.Gold);
+            _w.Box(row, picked ? Palette.Raised : Color.clear, Color.clear);
+            if (!picked) _w.Ring(row.transform, Palette.Gold);
             _w.Row(row, Sizes.Gap, KitParts.Sides(Sizes.Pad, 0f));
             KitParts.Grow(_w.Text(row.transform, text.Label, TextStyle.Body).gameObject, Sizes.Row);
             _w.Fitted(row.transform, text.Value, (TextStyle.Body.Colored(text.ValueColor), Sizes.Row));

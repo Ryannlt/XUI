@@ -9,7 +9,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Access
 {
-    // Which grants exist: every delegable vanilla command, a whole category, or anything under a module, which decides its own commands.
     public sealed class GrantCatalog
     {
         private const string CategoryMark = "@";
@@ -19,6 +18,7 @@ namespace Xui.Features.Access
         private readonly EntryCover[] _covers;
         private readonly ModuleRegistry _modules;
         private readonly List<string> _categories = new();
+        private readonly Dictionary<string, string> _names = CommandsCatalog.Names();
         private readonly GrantCategory _settings = SettingsAccess.GrantCategory(SettingsIndex.FromCatalog());
 
         public GrantCatalog(CommandRules rules, EntryCover[] covers, ModuleRegistry modules)
@@ -41,11 +41,10 @@ namespace Xui.Features.Access
             string rest = access.Substring(CommandRule.AccessPrefix.Length);
             if (rest == Below || IsCategory(rest) || _rules.ForWords(rest.Replace('.', ' ')).IsDelegable) return true;
 
-            error = $"{access} isn't a command a group may have. Teleports, lists that show positions and server controls stay with superadmins.";
+            error = $"{access} isn't a command a group may have.";
             return false;
         }
 
-        // The Groups tab's pills: each catalog category with its delegable commands, the Settings categories, then each module with the commands it published.
         public List<GrantCategory> Categories()
         {
             var categories = new List<GrantCategory>();
@@ -74,8 +73,8 @@ namespace Xui.Features.Access
 
                 category.Commands.Add(new GrantCommand
                 {
-                    Label = cover.Words.Length > 1 ? $"{cover.Label} ({words})" : cover.Label, Access = rule.Access, Entry = cover.Label,
-                    Targets = rule.TargetWord != CommandRule.NoTarget, Slots = _rules.SlotOptionsOf(words),
+                    Label = _names.TryGetValue(words, out string name) ? name : cover.Label, Access = rule.Access, Entry = cover.Label,
+                    Targets = rule.TargetWords.Length > 0, Slots = _rules.SlotOptionsOf(words),
                 });
             }
         }

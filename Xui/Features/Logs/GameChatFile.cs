@@ -5,7 +5,7 @@ using System.Globalization;
 namespace Xui.Features.Logs
 {
     // The game's own chat log (-chatLogFilePath), the only place regiment chat reaches: the game never hands regiment chat to mods.
-    // A line reads "[dd/MM/yyyy HH:mm:ss] <AGS id> => <name>, <channel>, (Muted: <bool>): <text>", in the server's local time (Legacy decompile, ServerChatHandler).
+    // A line reads "[dd/MM/yyyy HH:mm:ss] <AGS id> => <name>, <channel>, (Muted: <bool>): <text>", in the server's local time.
     // The game writes the file at each round's reset, so its lines arrive a round late.
     public static class GameChatFile
     {

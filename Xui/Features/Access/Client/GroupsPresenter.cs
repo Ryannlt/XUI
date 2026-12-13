@@ -15,7 +15,6 @@ namespace Xui.Features.Access.Client
         Some,
     }
 
-    // The one-screen Groups tab's state on the client: which group, pills, member and command are picked, read from the page the server sent.
     // Every change becomes one rc admin line through the panel, and the server's next page shows the result.
     public sealed class GroupsPresenter
     {
@@ -28,6 +27,9 @@ namespace Xui.Features.Access.Client
         private readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
         private readonly AccessRules _rules = new();
         private string _readData;
+
+        // A new or renamed group to select once the server's page has it, since the server may refuse the name.
+        private string _awaited = string.Empty;
 
         public GroupsPresenter(PanelPresenter panel)
         {
@@ -65,6 +67,11 @@ namespace Xui.Features.Access.Client
             _readData = page.Data;
             Data = GroupsCodec.Read(page.Data);
             _rules.Book = AccessText.Read(Data.GroupsCfg + "\n" + Data.MembersCfg, new List<string>());
+            if (_awaited.Length > 0 && Book.IsGroup(_awaited))
+            {
+                Group = _awaited;
+                _awaited = string.Empty;
+            }
             if (!IsFixedRank && Selected == null) Group = Book.Groups.Count > 0 ? Book.Groups[0].Name : AccessBook.SuperadminName;
         }
 
@@ -124,7 +131,7 @@ namespace Xui.Features.Access.Client
         public AccessRestriction RestrictionOf(string access) =>
             Selected != null && Selected.Restrictions.TryGetValue(access, out AccessRestriction restriction) ? restriction : null;
 
-        // The picked command with its category, or nulls when nothing is picked.
+        // Nulls when nothing is picked.
         public (GrantCategory Category, GrantCommand Command) Picked()
         {
             foreach (GrantCategory category in Data.Catalog)
@@ -135,7 +142,7 @@ namespace Xui.Features.Access.Client
             return (null, null);
         }
 
-        // The Commands page's own option for a restrictable value, which has its range and choices; null when the client hasn't got it.
+        // From the Commands page, which has its range and choices; null when the client hasn't got it.
         public PanelOption OptionOf(GrantCategory category, GrantCommand command, string option)
         {
             PanelEntry entry = CommandsEntry(category.Name, command.Entry);
@@ -145,6 +152,7 @@ namespace Xui.Features.Access.Client
         public void SelectGroup(string name)
         {
             Group = name;
+            _awaited = string.Empty;
             PickedMember = string.Empty;
             PickedAccess = string.Empty;
             _panel.Refresh();
@@ -192,15 +200,14 @@ namespace Xui.Features.Access.Client
         {
             if (Selected == null || string.IsNullOrWhiteSpace(name) || name == Group) return;
 
-            Run($"admin group {Group} rename {name}");
-            Group = name;
+            _awaited = name.Trim();
+            Run($"admin group {Group} rename {_awaited}");
         }
 
         public void NewGroup()
         {
-            string name = FreeName();
-            Run($"admin group {name} create {AccessBook.UserGroup} {DefaultImmunity}");
-            Group = name;
+            _awaited = FreeName();
+            Run($"admin group {_awaited} create {AccessBook.UserGroup} {DefaultImmunity}");
         }
 
         public void Delete()

@@ -3,7 +3,7 @@ using Holdfast.Modding;
 
 namespace Xui.Features.Players.View
 {
-    // Two letters per class, standing in until the row shows the game's own class sprite from Hud.TryGetPlayerSprites.
+    // Two letters per class, for when the game has no class sprite to give.
     public static class ClassCodes
     {
         private const string None = "-";

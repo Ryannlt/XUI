@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Xui.Features.Access;
 using Xui.Shared.Logging;
 using Xui.Shared.Storage;
 
 namespace Xui.Features.Logs
 {
-    // logs.cfg in the XUI folder: the Logs tab's Setup, read once and rewritten after every change.
-    public sealed class LogStore
+    public sealed class LogStore : IFirstRun
     {
         private readonly ISettingsStore _store;
         private readonly ModLog _log;
@@ -28,6 +28,9 @@ namespace Xui.Features.Logs
 
         public void Load() => _store.Prepare(() => _store.Read(LogRules.FileName, OnRead));
 
+        // Why Setup can't be saved, empty when it can.
+        public string Problem { get; private set; } = string.Empty;
+
         public bool Save()
         {
             bool saved = _store.Write(LogRules.FileName, Rules.Write());
@@ -41,7 +44,12 @@ namespace Xui.Features.Logs
             var problems = new List<string>();
             Rules = LogRules.Read(text, problems);
             foreach (string problem in problems) _log.Warning(problem);
-            WasFresh = text == null;
+            if (_store.IsUnreadable(LogRules.FileName))
+            {
+                Problem = UnreadableCfg.Refusal(LogRules.FileName);
+                _log.Warning(Problem);
+            }
+            WasFresh = text == null && Problem.Length == 0;
             IsLoaded = true;
             if (WasFresh) Save();
             else Changed?.Invoke();

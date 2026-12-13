@@ -9,7 +9,6 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Features.Modules
 {
-    // XUI's server half announces itself in the scene and collects the modules that announce there, then tells every client their ids through the store.
     // Ids are public facts, so the store is the right channel; pages and replies never go there.
     public sealed class ModuleRegistry : IDisposable
     {
@@ -33,7 +32,7 @@ namespace Xui.Features.Modules
 
         public IReadOnlyDictionary<string, uint> Modules => _book.Ids;
 
-        // What the module says about itself, or null when it wrote no manifest, as a module from before 2.2.
+        // What the module says about itself, or null when it wrote no manifest.
         public ModuleManifest ManifestOf(string module) =>
             TryReadStore(module, PanelWire.ManifestKey, out string text) && ModuleManifest.TryRead(text, out ModuleManifest manifest) ? manifest : null;
 

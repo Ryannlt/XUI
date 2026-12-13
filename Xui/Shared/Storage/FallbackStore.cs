@@ -3,7 +3,7 @@ using Xui.Shared.Logging;
 
 namespace Xui.Shared.Storage
 {
-    // The cfg route writes files without naming System.IO, which Anvil may close in any update, so PlayerPrefs takes over once a write fails.
+    // The cfg route writes files without naming System.IO, which a game update may close, so PlayerPrefs takes over once a write fails.
     // After that it stays on PlayerPrefs for the session, or a later read would bring back the cfg's older text.
     public sealed class FallbackStore : ISettingsStore
     {
@@ -37,13 +37,16 @@ namespace Xui.Shared.Storage
 
             _primary.Read(name, text =>
             {
-                if (text != null) done(text);
+                if (text != null || _primary.IsUnreadable(name)) done(text);
                 else _fallback.Read(name, done);
             });
         }
 
+        public bool IsUnreadable(string name) => HasPrimary() && _primary.IsUnreadable(name);
+
         public bool Write(string name, string text)
         {
+            if (IsUnreadable(name)) return false;
             if (HasPrimary() && _primary.Write(name, text)) return true;
 
             if (!_primaryFailed) _log.Warning($"Could not write {name} beside the server, so it is kept in the server's PlayerPrefs from now on.");

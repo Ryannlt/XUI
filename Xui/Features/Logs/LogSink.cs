@@ -5,7 +5,6 @@ using Xui.Shared.Rounds;
 
 namespace Xui.Features.Logs
 {
-    // Where every captured row goes: stamped with the time and round, kept in the book, then announced for the day file, the echo and the tab.
     public sealed class LogSink
     {
         private readonly LogBook _book;

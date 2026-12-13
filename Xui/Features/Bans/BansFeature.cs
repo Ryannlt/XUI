@@ -10,13 +10,9 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Bans
 {
-    // XUI's own bans, mutes, warnings and record (phase 4), modeled on ULib's bans: its own list in the XUI folder, permanent bans mirrored into the game's.
-    // On the server: the store, enforcement, the rc admin words and the Bans tab. On a client: the tab's view.
     public sealed class BansFeature : IDisposable
     {
         private const float ResendSeconds = 1f;
-        private const float DefaultsWaitSeconds = 1f;
-        private const int DefaultsTries = 30;
 
         private readonly ModContext _context;
         private readonly AccessStore _access;
@@ -118,14 +114,7 @@ namespace Xui.Features.Bans
         {
             yield return null;
             _parts.Store.Load(_context.Clock.UtcNow);
-            _context.Routines.Start(GiveDefaultsOnce(), "Bans defaults");
-        }
-
-        // The first run with bans gives the seeded moderator group its Bans grants, once the groups are read too.
-        private IEnumerator GiveDefaultsOnce()
-        {
-            for (int i = 0; i < DefaultsTries && !(_parts.Store.IsLoaded && _access.IsLoaded); i++) yield return Routines.Wait(DefaultsWaitSeconds);
-            if (_parts.Store.WasFresh && _access.IsLoaded) _access.TryEdit(BanDefaults.TryApply, out _);
+            _context.Routines.Start(FirstRunGrants.Give(_access, _parts.Store, BanDefaults.TryApply), "Bans defaults");
         }
 
         private IEnumerator ResendWhenChanged()

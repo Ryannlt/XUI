@@ -6,7 +6,6 @@ using Xui.Shared.Panel;
 
 namespace Xui.Features.Logs
 {
-    // The rc admin words behind the Logs tab: logs (and its view and set), chatlog and logfiles.
     // Each checks its own grant, so a group member's panel run reaches it.
     public sealed class LogsCommands
     {
@@ -49,7 +48,7 @@ namespace Xui.Features.Logs
             view.Mode = LogMode.Files;
             view.FileSource = source;
             view.FilePage = page;
-            _parts.Files.Read(source, page, tail =>
+            _parts.Files.Read((source, page), line => _parts.Access.MaySeeLine(actorId, line), tail =>
             {
                 view.File = tail;
                 _parts.Context.Panel.Resend(_pages, actorId);
@@ -76,6 +75,8 @@ namespace Xui.Features.Logs
         {
             if (!_parts.Access.IsSuperadmin(actorId)) return WordReply.Refused("Only superadmins change the logs' Setup.");
             if (words.Length <= RuleWord) return WordReply.Refused($"Usage: rc admin logs set <rule> <value>. Rules: {string.Join(", ", LogRules.Names())}.");
+
+            if (_parts.Store.Problem.Length > 0) return WordReply.Refused(_parts.Store.Problem);
 
             string value = words.Length > ValueWord ? string.Join(" ", words, ValueWord, words.Length - ValueWord) : string.Empty;
             if (!_parts.Rules().TrySet(words[RuleWord], value, out string error)) return WordReply.Refused(error);

@@ -9,8 +9,6 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Logs.View
 {
-    // The list half of the Logs tab: a header and one line per row, and under a picked row its one-line dropdown of buttons.
-    // Kills read like the game's kill feed: killer left with a quick Slay outside the name, marks and weapon in the middle, victim right with a quick Revive.
     public sealed class LogsRows
     {
         private static readonly char[] FeedMarks = { LogMarks.Teamkill, LogMarks.Melee, LogMarks.Multicharge };
@@ -61,8 +59,9 @@ namespace Xui.Features.Logs.View
         {
             Header(screen, Columns[_presenter.Mode]);
             ScrollRect scroll = _kit.Frames.List(screen);
-            if (_presenter.Mode == LogMode.Rounds) Rounds(scroll.content);
-            else Rows(scroll.content);
+            LongList list = _kit.Lists.Long(scroll);
+            if (_presenter.Mode == LogMode.Rounds) Rounds(list);
+            else Rows(list);
             return scroll;
         }
 
@@ -76,21 +75,27 @@ namespace Xui.Features.Logs.View
             }
         }
 
-        private void Rows(Transform list)
+        private void Rows(LongList list)
         {
             List<LogRow> shown = _presenter.Shown();
-            if (shown.Count == 0) _kit.Frames.Empty(list, EmptyText());
+            if (shown.Count == 0) _kit.Frames.Empty(list.Now(), EmptyText());
             foreach (LogRow row in shown)
             {
-                string key = LogsPresenter.KeyOf(row);
-                bool picked = _presenter.Picked == key;
-                GameObject line = _kit.Tables.Line(list, Sizes.Row, KitNames.Row);
-                // Only a kill has a dropdown (Ryan, 2026-12-02); the other logs are for reading.
-                if (row.Kind == LogKind.Kill) _kit.Tables.Pickable(line, picked, () => _presenter.Pick(key));
-                if (row.Has(LogMarks.Teamkill)) _kit.Tables.Stripe(line.transform, Palette.Refused);
-                Cells(line.transform, row);
-                if (picked) _drop.Build(list, row, key);
+                if (_presenter.Picked == LogsPresenter.KeyOf(row)) Row(list.Now(), row);
+                else list.Add(parent => Row(parent, row));
             }
+        }
+
+        private void Row(Transform list, LogRow row)
+        {
+            string key = LogsPresenter.KeyOf(row);
+            bool picked = _presenter.Picked == key;
+            GameObject line = _kit.Tables.Line(list, Sizes.Row, KitNames.Row);
+            // Only a kill has a dropdown; the other logs are for reading.
+            if (row.Kind == LogKind.Kill) _kit.Tables.Pickable(line, picked, () => _presenter.Pick(key));
+            if (row.Has(LogMarks.Teamkill)) _kit.Tables.Stripe(line.transform, Palette.Refused);
+            Cells(line.transform, row);
+            if (picked) _drop.Build(list, row, key);
         }
 
         private void Cells(Transform line, LogRow row)
@@ -122,7 +127,6 @@ namespace Xui.Features.Logs.View
             }
         }
 
-        // The marks, then the weapon and range, centered between the names.
         private void Feed(Transform area, LogRow row)
         {
             foreach (char mark in FeedMarks)
@@ -171,13 +175,14 @@ namespace Xui.Features.Logs.View
             _kit.Tables.Cell(line, new CellSpec(reply.Length > 0 ? reply : "-", 0f, kind == AdminKinds.Refused ? TextStyle.Small : TextStyle.SmallDim, ReplyWeight));
         }
 
-        private void Rounds(Transform list)
+        private void Rounds(LongList list)
         {
             List<RoundSummary> rounds = _presenter.Data.Rounds;
-            if (rounds.Count == 0) _kit.Frames.Empty(list, "No rounds yet since the server started.");
+            if (rounds.Count == 0) _kit.Frames.Empty(list.Now(), "No rounds yet since the server started.");
             for (int i = rounds.Count - 1; i >= 0; i--)
             {
-                RoundCells(_kit.Tables.Line(list, Sizes.Row, "Round").transform, rounds[i]);
+                RoundSummary round = rounds[i];
+                list.Add(parent => RoundCells(_kit.Tables.Line(parent, Sizes.Row, "Round").transform, round));
             }
         }
 
@@ -192,7 +197,6 @@ namespace Xui.Features.Logs.View
             _kit.Tables.Cell(line, new CellSpec(round.Winner.Length > 0 ? round.Winner : "-", 0f, TextStyle.Small));
         }
 
-        // A quick button outside a name, or an empty slot of the same width so names line up.
         private void Quick(Transform area, LogPerson person, LogAction action)
         {
             if (!_presenter.May(person, action)) return;
@@ -213,7 +217,7 @@ namespace Xui.Features.Logs.View
             return area.transform;
         }
 
-        // TK in Accent, Melee Dim, Spacing (multicharge) Ink: the word says which, the color only helps.
+        // TK in Refused, Melee Dim, Spacing (multicharge) Ink: the word says which, the color only helps.
         private void Badge(Transform area, char mark)
         {
             string text = mark == LogMarks.Teamkill ? "TK" : mark == LogMarks.Melee ? "Melee" : "Spacing";

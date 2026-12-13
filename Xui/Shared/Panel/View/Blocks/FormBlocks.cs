@@ -5,7 +5,7 @@ using Xui.Shared.Panel.Protocol;
 
 namespace Xui.Shared.Panel.View.Blocks
 {
-    // A form (2.1): the page entry whose label is the block's id, drawn as option rows under an optional heading.
+    // A form: the page entry whose label is the block's id, drawn as option rows under an optional heading.
     // The entry stays in the page's groups, so its typed values, staging and Apply work as on a list page.
     public sealed class FormBlock : IBlockBuilder
     {
@@ -35,7 +35,7 @@ namespace Xui.Shared.Panel.View.Blocks
         }
     }
 
-    // The staged page's Apply and Revert (2.1), then the block's own actions.
+    // The staged page's Apply and Revert, then the block's own actions.
     public sealed class ApplyBlock : IBlockBuilder
     {
         public string Type => BlockTypes.Apply;
@@ -47,7 +47,7 @@ namespace Xui.Shared.Panel.View.Blocks
         }
     }
 
-    // Named swatches (2.1), three to a line, the one that is on Accent-filled; a press sends the item's run.
+    // Named swatches, three to a line, the one that is on Accent-filled; a press sends the item's run.
     public sealed class SwatchesBlock : IBlockBuilder
     {
         public string Type => BlockTypes.Swatches;

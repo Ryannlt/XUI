@@ -20,7 +20,7 @@ namespace Xui.Features.Maps
         public RotationConfig Config { get; }
     }
 
-    // The game takes an import relative to the config's own folder (ServerConfigurationFileManager.HandleImportCommand), and a full path as it is.
+    // The game takes an import relative to the config's own folder, and a full path as it is.
     public sealed class RotationSource
     {
         private readonly IServerFiles _files;

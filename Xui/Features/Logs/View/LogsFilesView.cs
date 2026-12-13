@@ -7,7 +7,6 @@ using Xui.Shared.Panel.Kit;
 
 namespace Xui.Features.Logs.View
 {
-    // Server files: the game's own log files and today's XUI file on the left, a page of the picked one's last lines on the right, newest first.
     public sealed class LogsFilesView
     {
         private const float SourceWidth = 210f;
@@ -67,13 +66,13 @@ namespace Xui.Features.Logs.View
             bool xui = source == XuiSource;
             string title = xui ? "XUI day file" : $"{source} log";
             string note = xui ? XuiSource : path.Length > 0 ? ShortName(path) : "Not set";
-            bool picked = string.Equals(File.Source, source, StringComparison.OrdinalIgnoreCase) || (source == XuiSource && LogFileText.TryDay(File.Source, out _));
+            bool picked = string.Equals(File.Source, source, StringComparison.OrdinalIgnoreCase) || (xui && LogFileText.TryDay(File.Source, out _));
             GameObject item = _w.Node(title, column);
             KitParts.Size(item, 0f, SourceHeight);
-            _kit.Tables.Pickable(item, picked, () => _presenter.ReadFile(source == XuiSource && _presenter.Data.Days.Count > 0 ? _presenter.Data.Days[0] : source, 0));
+            _kit.Tables.Pickable(item, picked, () => _presenter.ReadFile(xui && _presenter.Data.Days.Count > 0 ? _presenter.Data.Days[0] : source, 0));
             _w.Column(item, 0f, new RectOffset(SourceIndent, Pad, Pad, Pad)).childAlignment = TextAnchor.MiddleLeft;
             SourceLine(item.transform, title, TextStyle.Small);
-            SourceLine(item.transform, note, TextStyle.SmallDim.Colored(Palette.Dim));
+            SourceLine(item.transform, note, TextStyle.SmallDim);
         }
 
         // A source's two lines share its height, the file name under the title.
@@ -105,7 +104,6 @@ namespace Xui.Features.Logs.View
             return scroll;
         }
 
-        // While finding, a line that matches reads Ink and the rest Dim.
         private void Line(Transform list, string line)
         {
             bool dimmed = _find.Length > 0 && line.IndexOf(_find, StringComparison.OrdinalIgnoreCase) < 0;

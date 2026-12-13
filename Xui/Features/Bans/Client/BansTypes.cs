@@ -18,7 +18,6 @@ namespace Xui.Features.Bans.Client
         Ended,
     }
 
-    // The Act on a player form while it is open.
     public sealed class BansForm
     {
         public FormPlayer Player { get; set; }
@@ -33,14 +32,12 @@ namespace Xui.Features.Bans.Client
 
         public string Details { get; set; } = string.Empty;
 
-        // What was typed in Find a player, with its matches shown under it.
         public string Find { get; set; } = string.Empty;
 
         // Change length on a ban: the player and the reason stay as they were.
         public bool ChangesBan { get; set; }
     }
 
-    // One player's warnings, as the Warnings mode lists them.
     public sealed class WarningGroup
     {
         public WarningGroup(string backendId, string name)

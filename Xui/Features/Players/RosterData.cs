@@ -4,7 +4,6 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Players
 {
-    // The Players tab's page data: every player with what this viewer may run on each, and the action list once.
     // Nothing here is a position, so it may go to any group member.
     public sealed class RosterData
     {
@@ -22,7 +21,7 @@ namespace Xui.Features.Players
         Bots,
     }
 
-    // One button of a picked player's dropdown: {id} becomes the player's id, and {text} asks for a message first.
+    // {id} becomes the player's id, and {text} asks for a message first.
     public sealed class RosterAction
     {
         public const string IdSlot = "{id}";

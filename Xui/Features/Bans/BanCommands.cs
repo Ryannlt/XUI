@@ -7,7 +7,7 @@ using Xui.Shared.Players;
 
 namespace Xui.Features.Bans
 {
-    // The rc admin words behind the Bans tab, read in rc's positional order: the player, then the options, then the reason as the rest of the line.
+    // The words come in rc's positional order: the player, then the options, then the reason as the rest of the line.
     // A player is a player id while they are on, or an AGS id, which also finds one who left in the last two hours.
     public sealed class BanCommands
     {
@@ -59,7 +59,6 @@ namespace Xui.Features.Bans
         public WordReply Unwarn(int actorId, string[] words) =>
             words.Length > OptionWord && int.TryParse(words[OptionWord], out int number) ? _lifts.Unwarn(actorId, words[0], number) : WordReply.Refused("Give which warning, 1 for the oldest.");
 
-        // rc admin bans lists what is in force; rc admin bans set <rule> <value> changes a rule, superadmins only.
         public WordReply Bans(int actorId, string[] words)
         {
             if (words.Length > 0 && string.Equals(words[0], "set", StringComparison.OrdinalIgnoreCase)) return SetRule(actorId, words);
@@ -97,7 +96,6 @@ namespace Xui.Features.Bans
             return TryOptions(order, words, out error) ? _sanctions.Give(actorId, order) : WordReply.Refused(error);
         }
 
-        // The reason comes after the target and the kind's options.
         private static int FirstReasonWord(OrderKind kind) => kind switch
         {
             OrderKind.Mute => MuteLengthWord + 1,
@@ -122,7 +120,7 @@ namespace Xui.Features.Bans
             return error.Length == 0;
         }
 
-        // Fills the order's target and online id; empty when found, else why not.
+        // Empty when found, else why not.
         private string Resolve(string word, SanctionOrder order)
         {
             int onlineId = int.TryParse(word, out int id) ? id : _recent.OnlineIdOf(word);
@@ -134,14 +132,17 @@ namespace Xui.Features.Bans
             return order.Target == null ? NoPlayer : string.Empty;
         }
 
-        // An AGS id XUI has seen: on a ban, a mute, a warning or the record.
         private SanctionTarget KnownBy(string backendId)
         {
             Sanction known = _store.Book.Sanctions.FindLast(s => string.Equals(s.Target.BackendId, backendId, StringComparison.OrdinalIgnoreCase));
             if (known != null) return known.Target;
 
-            RecordEntry seen = _store.Record.Entries.FindLast(e => string.Equals(e.TargetId, backendId, StringComparison.OrdinalIgnoreCase));
-            return seen == null ? null : new SanctionTarget { BackendId = seen.TargetId, Name = seen.TargetName };
+            List<RecordEntry> seen = _store.Record.Of(backendId);
+            if (seen.Count == 0) return null;
+
+            // Older lines have no Steam id, and without it an admin on the server's list would rank as a plain player.
+            RecordEntry last = seen[seen.Count - 1];
+            return new SanctionTarget { BackendId = last.TargetId, Name = last.TargetName, SteamId = seen.FindLast(e => e.TargetSteamId != 0)?.TargetSteamId ?? 0 };
         }
 
         private WordReply SetRule(int actorId, string[] words)
@@ -149,6 +150,7 @@ namespace Xui.Features.Bans
             if (!_access.IsSuperadmin(actorId)) return WordReply.Refused("Only superadmins change the ban rules.");
             if (words.Length <= RuleNameWord) return WordReply.Refused($"Usage: rc admin bans set <{string.Join("|", RuleLines.Names)}> <value>");
             if (!_store.IsLoaded) return WordReply.Refused(Sanctions.NotLoaded);
+            if (_store.Problem.Length > 0) return WordReply.Refused(_store.Problem);
 
             string value = words.Length > RuleValueWord ? string.Join(" ", words, RuleValueWord, words.Length - RuleValueWord) : string.Empty;
             string error = RuleLines.Set(_store.Book.Rules, words[RuleNameWord], value);

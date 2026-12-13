@@ -6,7 +6,6 @@ using Object = UnityEngine.Object;
 
 namespace Xui.Shared.Panel.Kit
 {
-    // The game's own TMP sprite sheets, found by name among the loaded assets: pad glyphs, class icons and the like, with nothing shipped in the mod.
     // A picture is cut from the sheet's texture as a sprite of our own, so the game's assets are never changed; the cut sprites go with the panel.
     // A sheet the game hasn't loaded (the Unity preview, a test, a renamed asset) answers null, and the caller draws its own shape.
     public sealed class GameSheets : IDisposable

@@ -10,34 +10,31 @@ namespace Xui.Features.Core
         SafeOutput = 2,
     }
 
-    // What the catalog says about one rc command or one of its words: its category, whether a group may ever be given it, and whether a non-admin may read what it prints.
     public sealed class CommandRule
     {
         public const string OtherCategory = "Other";
         public const string AccessPrefix = "core.";
-        public const int NoTarget = -1;
-
         public static readonly CommandRule Unknown = new(string.Empty, OtherCategory, RuleFlags.None);
 
-        public CommandRule(string words, string category, RuleFlags flags, int targetWord = NoTarget)
+        public CommandRule(string words, string category, RuleFlags flags, params int[] targetWords)
         {
             Words = words;
             Category = category;
             Flags = flags;
-            TargetWord = targetWord;
+            TargetWords = targetWords;
         }
 
         public string Words { get; }
         public string Category { get; }
         public RuleFlags Flags { get; }
 
-        // Which word of the run text, counted from 0, names the player it acts on: an id, or a group word such as all.
-        public int TargetWord { get; }
+        // Which words of the run text, counted from 0, name a player: an id, or a group word such as all.
+        // The first is the one it acts on; a teleport's second is who they are sent to.
+        public int[] TargetWords { get; }
 
         public bool IsDelegable => (Flags & RuleFlags.Delegable) != 0;
         public bool IsOutputSafe => (Flags & RuleFlags.SafeOutput) != 0;
 
-        // The grant that allows it, as core.serverAdmin.kick.
         public string Access => AccessPrefix + Words.Replace(' ', '.');
     }
 

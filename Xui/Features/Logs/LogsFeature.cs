@@ -11,8 +11,6 @@ using Xui.Shared.Panel;
 
 namespace Xui.Features.Logs
 {
-    // XUI's Logs tab (phase 5): kills with their marks, damage, chat, joins, admin use and rounds, kept for a few rounds and in XUI's day files, plus the game's own log files.
-    // On the server: capture, the book, the day files, the rc admin words and the tab. On a client: the tab's view.
     public sealed class LogsFeature : IDisposable
     {
         private const float ResendSeconds = 1f;
@@ -128,11 +126,10 @@ namespace Xui.Features.Logs
             yield return null;
             _parts.Store.Load();
             _parts.Days.Open(_context.Clock.UtcNow, Restore);
-            _context.Routines.Start(GiveDefaultsOnce(), "Logs defaults");
+            _context.Routines.Start(FirstRunGrants.Give(_access, _parts.Store, LogDefaults.TryApply), "Logs defaults");
             _context.Routines.Start(FindFilesOnce(), "Logs files");
         }
 
-        // Once the rules are read: fill empty game log paths and delete old day files, then bring in the regiment chat the game wrote before this load.
         private IEnumerator FindFilesOnce()
         {
             for (int i = 0; i < DefaultsTries && !_parts.Store.IsLoaded; i++) yield return Routines.Wait(DefaultsWaitSeconds);
@@ -157,13 +154,6 @@ namespace Xui.Features.Logs
         {
             if (_parts.Book.AddFromFile(lines) > 0) _changed.Add(LogMode.Chat);
         });
-
-        // The first run with logs gives the seeded moderator group its Logs grants, once the groups are read too.
-        private IEnumerator GiveDefaultsOnce()
-        {
-            for (int i = 0; i < DefaultsTries && !(_parts.Store.IsLoaded && _access.IsLoaded); i++) yield return Routines.Wait(DefaultsWaitSeconds);
-            if (_parts.Store.WasFresh && _access.IsLoaded) _access.TryEdit(LogDefaults.TryApply, out _);
-        }
 
         // Live rows go only to viewers looking at that mode of the round now, at most once a second.
         private IEnumerator ResendWhenChanged()

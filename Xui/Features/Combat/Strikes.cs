@@ -55,7 +55,7 @@ namespace Xui.Features.Combat
             if (!verdict.IsAllowed) return WordReply.Refused(verdict.Refusal);
             if (_combat == null) return WordReply.Refused("The game gave XUI no combat handle.");
 
-            int target = order.Target == Me ? actorId : int.TryParse(order.Target, out int id) ? id : -1;
+            int target = string.Equals(order.Target, Me, StringComparison.OrdinalIgnoreCase) ? actorId : int.TryParse(order.Target, out int id) ? id : -1;
             if (!_queries.TryGetStatus(target, out QueryServerPlayerStatus status) || !status.Vitals.IsAlive) return WordReply.Refused($"{NameOf(target)} isn't alive.");
 
             var aim = new Aim(actorId, target, status.Position);

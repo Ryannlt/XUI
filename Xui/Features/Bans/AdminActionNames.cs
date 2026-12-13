@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Xui.Features.Bans
 {
-    // The record's words for the game's ServerAdminAction names, kept as names since HBox adds values the Legacy enum lacks.
+    // Kept as names, since the game adds values to the enum over time.
     public static class AdminActionNames
     {
         public static (string Label, RecordCategory Category) Of(string action) => action switch

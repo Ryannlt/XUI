@@ -23,7 +23,6 @@ namespace Xui.Features.Logs
         // The config name from the LogsHostConfig mod_variable, which wins over Setup's field, since it comes with the server's own config.
         public string FromLaunchConfig { get; set; } = string.Empty;
 
-        // The server config's name: the mod_variable's, else Setup's.
         public string ConfigName => FromLaunchConfig.Length > 0 ? FromLaunchConfig : _store.Rules.Host;
 
         private IServerFiles Files => _runtime.ServerFiles;
