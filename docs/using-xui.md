@@ -1,45 +1,78 @@
 # Using XUI
 
-## Opening the panel
-
-| Device | Open | Close |
+| | Open | Close |
 | --- | --- | --- |
 | Keyboard | F5 | F5 or the X |
-| Pad | Hold d-pad down for half a second | B, once nothing is open inside the panel |
+| Gamepad | Hold d-pad down for half a second | B, once nothing is open inside the panel |
 
-Anyone can open the panel. What you see and can run depends on your rank. [Groups and ranks](groups.md) explains them.
+Pick something on the left and its options open beside it. The bar at the bottom shows what was sent and what the server answered. Green means it worked. Red means it was refused, and the reason is written there.
 
-## Tabs
+Buttons that kick, ban, change the map or restart the server ask you to press twice.
 
-| Tab | What it does |
+Press the star on a command or a setting to keep it under Favorites. Your favorites are saved on your PC.
+
+What you see depends on your rank. [Groups and ranks](groups.md) explains who gets what.
+
+## Commands
+
+The game's admin commands, sorted by what they are for. Each one has a form, so you pick a player or a weapon from a list. You only type names, reasons and messages.
+
+Use Find a player at the top to pick someone first. Every command then fills them in.
+
+Commands from other mods are at the bottom, under Mods. The Mods button at the top shows only those.
+
+Maps, settings, bans and logs have their own tabs, so their commands aren't listed here.
+
+## Settings
+
+**Server** has the game's server settings. Change as many as you like and press Apply. Choose how long they stay at the bottom:
+
+| Keep for | Lasts |
 | --- | --- |
-| Commands | The server console commands an admin uses, sorted into Players, Weapons, Teleport, Fun, Chat, Round, World, Bots, Ships, Horses and Server. Each has a form with dropdowns, steppers, switches and a Find a player field. Only messages, reasons and names are typed. Commands the Maps, Settings, Bans and Logs tabs run don't show here, and developer commands are left out (Any command still runs them). A command the game adds in an update shows up under Other with a plain text box. Mods without a tab of their own have a pill each at the end, under Mods. The Mods button at the top shows only those. |
-| Settings | Three sections. Server has the game's server variables in 11 categories. Changes wait until Apply. Persistent keeps them until a restart. This rotation only puts them back at the next map. A config line always wins at the next map load. Mods has the settings of mods without a tab. Their changes last until the map changes, and the help shows the config line that keeps a value. Appearance is open to every player and changes only your own panel: theme, accent, custom colors, text size, weight and brightness, fonts, compact mode, the key hint beside the compass and where the window opens. It applies at once and is saved on your PC. |
-| Players | Everyone on the server by side or by regiment, with search. Pick a row for its actions: teleport, revive, slay, mute, message, warn, kick, ban and All commands. |
-| Maps | The rotations from your server config, the next one, and every map the server can load with its modes and factions. Go to a rotation, restart it, queue it for when the round ends, or load any map. |
-| Groups | Superadmins only. Groups, their parent, immunity, grants and restrictions, and who is in each. |
-| Bans | XUI's bans, mutes, warnings and the record of admin actions. Timed bans kick on join. Permanent bans also go in the game's ban list. Rules sets the warning steps and the ban list file. |
-| Logs | Kills, damage, chat, joins, admin use and rounds, kept for the last rounds and in day files. Server files shows the game's own log files with IPs masked. Setup is superadmin only. |
+| Persistent | Until the server restarts |
+| This rotation only | Until the next map |
 
-Mods such as MDS and Closing Circle add tabs of their own after these.
+If your server config sets the same thing, the config wins when the next map loads.
 
-* Pick an entry in a list on the left. Its options open beside it.
-* The bar at the bottom shows what was sent and what the server said. Green means it ran. Red means it was refused, with the reason.
-* Buttons that kick, ban, change the map, restart or shut down ask twice.
-* Stars pin favorites in Commands and Settings. Each player keeps their own.
-* A player without a group gets Players, the list with no actions, and Settings, where Server shows how to unlock more and Appearance is theirs. They also get Commands when a mod has one for everyone.
+**Mods** has the settings of mods that don't have their own tab. They go back when the map changes. The help beside a setting shows the config line that keeps it.
 
-## Pad controls
+**Appearance** changes how the panel looks for you. Pick a theme, colors, a font, the size and weight of the text, and where the window opens. You can also turn off the key hint beside the compass. It is saved on your PC and nobody else sees it.
+
+## Players
+
+Everyone on the server. List shows one list, and Split puts the two sides next to each other. You can search by name, tag, class or side, as in `french cav` or `45e`.
+
+Press a player to see everything you can do to them. The most used buttons are already on each row.
+
+## Maps
+
+Your rotations and every map the server can load. Go to a rotation now, restart the one that is playing, or queue one for when the round ends.
+
+## Groups
+
+Superadmins only. This is where you make groups, choose what they can do and add people to them.
+
+## Bans
+
+Bans, mutes and warnings, with who gave them and why. Press New to give one. Someone with a timed ban is kicked when they join. Permanent bans are also added to the game's own ban list.
+
+Record lists what your admins did to players. Rules sets how many warnings kick or ban someone.
+
+## Logs
+
+Kills, damage, chat, joins, admin commands and rounds. Press a kill to act on either player. Server files opens the game's own logs, with IP addresses hidden.
+
+## Gamepad
 
 | Button | Does |
 | --- | --- |
 | D-pad or left stick | Moves. Left and right change a slider, stepper or dropdown. |
-| A or Cross | Selects, opens a dropdown, or opens the pad keyboard on a field |
-| B or Circle | Closes a list or the keyboard, steps back, folds a group, then closes the panel |
-| LB and RB | Top tabs |
-| LT and RT | The sections at the top of a tab |
-| Y or Triangle | The tab's search field |
-| X or Square | Pins the selected row as a favorite |
+| A or Cross | Selects, opens a dropdown, or opens the keyboard on a text field |
+| B or Circle | Goes back a step, then closes the panel |
+| LB and RB | Change tab |
+| LT and RT | Change the section at the top of a tab |
+| Y or Triangle | Jumps to the search field |
+| X or Square | Adds the selected row to your favorites |
 | Right stick | Scrolls |
 
-The hints at the bottom name what each press does on the selected control.
+The hints at the bottom of the panel show what each button does on whatever is selected.

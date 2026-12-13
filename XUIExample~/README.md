@@ -1,8 +1,8 @@
 # XUI Example
 
-*A working mod that joins **XUI**, to load, press and copy from.*
+*A small mod that works with **XUI**. Load it to see what XUI can do, and copy from it for your own.*
 
-It does two things, and you can delete either one.
+It has two parts, and you can delete either one.
 
 | Part | Folder | Shows |
 | --- | --- | --- |
@@ -36,6 +36,10 @@ The line at the bottom of XUI shows what each press sent and what the mod answer
 | Make forms that wait for Apply | `Features/Showcase/StagedPage.cs` |
 
 `Shared/Panel/Join` and `Shared/Panel/Protocol` are the two folders your mod needs. Copy them and don't change them.
+
+## License
+
+MIT. Copy what you need into your own mod, whatever license that has, and keep the [LICENSE](LICENSE) file with it.
 
 ## Guides
 

@@ -1,9 +1,12 @@
 # Adding your mod to XUI
 
-Your mod can show its commands and settings in XUI, or bring a tab of its own. You write C# on the server and XUI draws
-everything. There is no UI code to write.
+You can put your mod's commands and settings in XUI, or give it a tab of its own. Your code runs on the server and XUI
+draws the rest, so you don't write any UI.
 
-Using a coding agent? Give it [AGENTS.md](../XUIExample~/AGENTS.md). It holds the same steps in the order an agent needs them.
+Your mod keeps its own license. The files you copy are MIT, and XUI's GPL doesn't reach a mod that only works with it. The
+[license exceptions](../LICENSE-EXCEPTIONS.md) say so in full.
+
+If you use a coding agent, give it [AGENTS.md](../XUIExample~/AGENTS.md). It has the same steps.
 
 ## What you need
 
@@ -19,7 +22,7 @@ Using a coding agent? Give it [AGENTS.md](../XUIExample~/AGENTS.md). It holds th
 | Where players find it | Commands and Settings, under Mods | A tab with your mod's name |
 | Code | One line per command or setting | A page per section |
 
-You can have both. Start with the first.
+You can have both. The first one is the quickest to get working.
 
 ## Starting a new mod
 
@@ -35,11 +38,11 @@ var info = new ModuleInfo("example", "Example", "1.0") { Support = "https://gith
 
 6. Delete `Features/Showcase` and its line in the mod class. Keep it if you want a tab to work from.
 7. Change the Greeter into your own commands and settings, or delete `Features/Greeter` once you have yours.
-8. Move `LICENSE` into `Shared/Panel`. It covers XUI's code and has to stay with it. The rest of your mod can have any license.
+8. Move `LICENSE` into `Shared/Panel`. It is the MIT License for the files you copied and has to stay with them. The rest of your mod can have any license.
 9. Write your own `README.md`, and delete `AGENTS.md` and `CLAUDE.md`.
 10. Build, load it next to XUI and open the Commands tab. [Setting up a server](server-setup.md#example-config) has a config with two mods.
 
-Your key is one word and has to be yours alone. Server owners' grants start with it, so pick one you can keep. `xui`, `core`, `settings` and `admin` are taken.
+Your key is one word that no other mod uses. Server owners' grants start with it, so pick one you can keep. `xui`, `core`, `settings` and `admin` are taken.
 
 You don't need a script scene unless your mod has a `MonoBehaviour` of its own.
 
@@ -47,7 +50,7 @@ You don't need a script scene unless your mod has a `MonoBehaviour` of its own.
 
 1. Copy `XUIExample/Shared/Panel/Protocol` and `XUIExample/Shared/Panel/Join` into your mod.
 2. Replace `XUIExample.` with your own namespace and a dot in those files.
-3. Copy `XUIExample~/LICENSE` into your `Shared/Panel`. It covers the code you just copied.
+3. Copy `XUIExample~/LICENSE` into your `Shared/Panel`. It is the MIT License for the files you just copied.
 4. Make a `ModuleLink` when your mod loads on the server, as [XUIExampleMod.cs](../XUIExample~/XUIExample/XUIExampleMod.cs) does.
 5. Forward the callbacks that file forwards. XUI hears nothing from your mod until you do.
 6. Keep your own rc commands. Have them and XUI's commands call the same method.

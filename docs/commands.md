@@ -1,6 +1,6 @@
 # Commands
 
-Prefix all commands with `rc`. A player in a group can run the words their group is granted from the panel without logging in.
+Type these in the console with `rc` in front. You need to be logged in with `rc login` or be on the server's admins file. Players in a group use the panel instead and don't have to log in.
 
 ## Quick reference
 
@@ -32,7 +32,7 @@ rc set XuiDebugLogging true
 
 ## Details
 
-A player is a player id while they are on, or an AGS id. An AGS id also finds someone who left in the last two hours.
+`<player>` is a player id, or an AGS id. Use the AGS id for someone who has left. XUI remembers players for two hours after they leave.
 
 ### `admin menu`
 
@@ -75,7 +75,7 @@ A player is a player id while they are on, or an AGS id. An AGS id also finds so
 * `strike` fires real shells at a player, up to 200, scattered over the spread in meters. They start in the sky, just above, or in front of you. A launcher makes them fly that gun's arc and `controlled` lands each rocket on its point.
 * `explode` sets off up to 20 blasts at a player.
 * `hit` deals one hit of a damage type, or kills with `kill`. `head` counts it as a headshot.
-* Nobody owns the shots or blasts, so they hurt every side and nobody gets the kill. The game's own `rc combat` only works after an rc login, so XUI runs these instead.
+* Nobody owns the shots or blasts, so they hurt every side and nobody gets the kill. The game's own `rc combat` only works after an rc login, so XUI has these.
 
 ### `admin warn`, `kick`, `mute` and `ban`
 

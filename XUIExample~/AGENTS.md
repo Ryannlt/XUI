@@ -27,8 +27,8 @@ Start without a tab. Ask the modder before you add one.
 1. Copy `XUIExample/Shared/Panel/Protocol` and `XUIExample/Shared/Panel/Join` into the mod, beside its own scripts.
 2. In the copied files only, replace `XUIExample.` with the mod's own namespace and a dot.
 3. Don't edit them otherwise. Updating means replacing both folders and doing step 2 again.
-4. Copy `LICENSE` in beside them, as `Shared/Panel/LICENSE`. It covers XUI's code and has to stay with it. The rest of the
-   mod can have any license.
+4. Copy `LICENSE` in beside them, as `Shared/Panel/LICENSE`. It is the MIT License for the files you copied and has to
+   stay with them. The rest of the mod can have any license.
 
 ### Starting a new mod
 

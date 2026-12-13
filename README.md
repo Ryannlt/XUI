@@ -1,47 +1,49 @@
 # XUI
 
-*An admin panel for **Holdfast: Nations At War**. Other mods add their commands, settings and tabs to it.*
+*An admin panel for **Holdfast: Nations At War**. Run commands, change settings and look after your players from one window in game.*
 
-| Device | Open | Close |
-| --- | --- | --- |
-| Keyboard | F5 | F5 or the X |
-| Pad | Hold d-pad down for half a second | B, once nothing is open inside the panel |
+Press **F5** to open it. On a gamepad, hold d-pad down for half a second.
 
-Anyone can open the panel. What you see and can run depends on your rank.
+Everyone on the server can open the panel. What they see in it depends on their rank. A regular player gets the player list and the options for how their own panel looks.
 
-## What's in it
+## The tabs
 
-| Tab | What it does |
+| Tab | What you do there |
 | --- | --- |
-| Commands | The server's admin commands as forms, with a player finder. Mods add theirs under Mods. |
-| Settings | Server settings, mod settings, and how the panel looks for you. |
-| Players | Everyone on the server by side or regiment, with actions for each. |
-| Maps | Your rotations, what plays next, and every map the server can load. |
-| Groups | Who may do what. Superadmins only. |
-| Bans | Bans, mutes, warnings and the record of admin actions. |
-| Logs | Kills, damage, chat, joins, admin use and rounds. |
+| Commands | Run the game's admin commands from forms. Other mods put theirs here too. |
+| Settings | Change the server's settings, a mod's settings, or how your panel looks. |
+| Players | Find someone and teleport, revive, slay, mute, warn, kick or ban them. |
+| Maps | See your rotations, pick what plays next, or load any map. |
+| Groups | Make groups for your staff and choose what each one can do. |
+| Bans | Look through bans, mutes, warnings and everything your admins did to players. |
+| Logs | Read kills, damage, chat, joins and admin commands. |
 
 ## Setting up
 
-1. Install XUI and start the server once.
-2. Put your Steam id in the server's admins file. That makes you a superadmin.
-3. Tell XUI where that file is, once: `rc admin superadmin file <path>`.
+1. Put XUI on your server and start the server once.
+2. Add your Steam id to the server's admins file.
+3. Join, and tell XUI where that file is with `rc admin superadmin file <path>`. You only do this once.
+4. Open the Groups tab and add your staff.
 
-[Setting up a server](docs/server-setup.md) has the rest.
+[Setting up a server](docs/server-setup.md) goes through each step and shows the config lines.
 
 ## Guides
 
-| For | Read |
-| --- | --- |
-| Admins | [Using XUI](docs/using-xui.md), [Commands](docs/commands.md) |
-| Server owners | [Setting up a server](docs/server-setup.md), [Groups and ranks](docs/groups.md) |
-| Modders | [Adding your mod to XUI](docs/modding.md), the [example mod](XUIExample~/README.md), the [protocol](XUI-PROTOCOL.md) |
-| Coding agents | [AGENTS.md](XUIExample~/AGENTS.md) |
+* [Using XUI](docs/using-xui.md)
+* [Setting up a server](docs/server-setup.md)
+* [Groups and ranks](docs/groups.md)
+* [Commands](docs/commands.md)
+
+Making a mod? [Adding your mod to XUI](docs/modding.md) shows how to get your commands and settings into the panel, and there is an [example mod](XUIExample~/README.md) to copy from. The [protocol](XUI-PROTOCOL.md) has every detail. [AGENTS.md](XUIExample~/AGENTS.md) is for coding agents.
 
 ## Support
 
-Feedback & bugs: open a GitHub issue or DM **@ryanlt** on Discord.
+Found a bug or have an idea? Open an issue on GitHub or message **@ryanlt** on Discord.
 
-## Fonts
+## License
 
-XUI comes with Inter, Lato and Roboto. Their licenses are in [Fonts/NOTICE.md](Fonts/NOTICE.md).
+XUI is under the [GNU General Public License v3.0](LICENSE) with a few [exceptions](LICENSE-EXCEPTIONS.md). You can use it, change it and share it. If you share a changed version, keep the credit and share its source under the same license.
+
+Your own mod can work with XUI under any license, closed source included. The example mod and the files you copy from it are MIT.
+
+The fonts XUI comes with have [their own licenses](Fonts/NOTICE.md).

@@ -1,32 +1,38 @@
 # Groups and ranks
 
-| Rank | Who | What they get |
+Everyone on the server has one of these ranks:
+
+| Rank | Who | What they can do |
 | --- | --- | --- |
-| Superadmin | On the server's admin list | Everything, always. Nobody below can act on them. |
-| Admin | Logged in with `rc login` but not on the list | Every tab but Groups. Can't act on a superadmin. |
-| Groups | Players you put in a group | The commands and tabs the group is granted, on players below them |
-| User | Everyone else | The player list with no commands, how the panel looks for them, and what a mod opens to everyone |
+| Superadmin | On the server's admins file | Everything. Nobody can act on them. |
+| Admin | Logged in with `rc login` | Everything except the Groups tab. They can't act on a superadmin. |
+| A group | Anyone you put in a group | What the group is allowed, on players below them |
+| User | Everyone else | See the player list and change how their own panel looks. A mod can open more to them. |
 
-A group has a parent, an immunity from 0 to 99 and a list of grants.
+Superadmins manage groups in the Groups tab. The same changes work with `rc admin group` and `rc admin user`, or in `groups.cfg` and `members.cfg` while the server is off.
 
-* **Parent:** the group gets everything its parent has.
-* **Immunity:** members can act only on players with a lower one.
-* **Grants:** what the group may run and see.
+## How a group works
 
-Superadmins edit all of it in the Groups tab, with `rc admin group` and `rc admin user`, or in `groups.cfg` and `members.cfg`.
+| Part | What it does |
+| --- | --- |
+| Parent | The group can do everything its parent can. |
+| Immunity | A number from 0 to 99. Members can only act on players with a lower one. |
+| Grants | The commands, settings and tabs the group is allowed. |
 
 ## The groups you start with
 
-XUI makes two groups the first time it runs. Change or delete them as you like.
+XUI makes two groups the first time it runs. You can change them or delete them.
 
-| Group | May |
+| Group | Can do |
 | --- | --- |
-| `moderator` | Warn, kick, slay, slap, revive, mute and message players, send them to their regiment, broadcast, and read the logs and chat. Mutes last a day at most. No bans and no settings |
-| `admin` | Every command and setting, and all of MDS and Closing Circle. Not the game's own log files |
+| `moderator` | Warn, kick, slay, slap, revive, mute and message players, send them to their regiment, broadcast, and read the logs and chat. Their mutes last a day at most. They can't ban anyone or change settings. |
+| `admin` | Every command and setting, and all of MDS and Closing Circle. They can't open the game's own log files. |
 
 ## Grants
 
-| Grant | Gives |
+Tick a command in the Groups tab to grant it. In a command or a file you write the grant out:
+
+| Grant | Allows |
 | --- | --- |
 | `core.serverAdmin.kick` | One of the game's commands, its words joined with dots |
 | `core.@Chat` | A whole category of the Commands tab |
@@ -36,15 +42,19 @@ XUI makes two groups the first time it runs. Change or delete them as you like.
 | `mds.*` | Everything a mod lets a group have |
 | `*` | Everything a group may have |
 
-Three commands stay with admins, and no grant opens them: the player list, which shows IP addresses, Server transfer,
-which takes the senior password, and Any command. A group with Delayed command can only queue what it may run. Mods can keep
-commands of theirs to admins the same way. Those don't show in the Groups tab.
+Three commands can't be given to a group:
+
+* The player list. It shows IP addresses. The Players tab has the same players without them.
+* Server transfer, which asks for the senior admin password.
+* Any command, which runs whatever you type.
+
+Delayed command only queues what the group is allowed to run. A mod can keep some of its own commands for admins, and those aren't listed in the Groups tab.
 
 ## Restrictions
 
-A restriction narrows a grant.
+A restriction limits how a group uses a command. Pick the command in the Groups tab to add one.
 
-| Rule | Does |
+| Rule | Limit |
 | --- | --- |
 | `self` | Only on themselves |
 | `max <option> <number>` | At most this much. `none` lifts it |
@@ -52,11 +62,11 @@ A restriction narrows a grant.
 | `except <option> <values>` | All but these |
 | `all <option>` | Lifts an `only` or `except` |
 
-Restrictions work on the game's commands and XUI's own. Mods' commands ignore them.
+They work on the game's commands and XUI's own. Commands from other mods ignore them.
 
 ## Example: moderators
 
-Kick, mute and warn, and bans of a day at most, which the moderator group doesn't start with:
+A moderator who can kick, mute and warn, and ban someone for up to a day:
 
 ```
 rc admin group moderator create user 50
@@ -68,11 +78,11 @@ rc admin group moderator restrict core.admin.ban only length 10m,30m,1h,6h,1d
 rc admin user add 12 moderator
 ```
 
-Your server already has a moderator group from the first run, so you may only have to change it.
+Your server already has a `moderator` group from the first run. Skip the first line if you still have it.
 
 ## Example: casters
 
-Closing Circle's stage preview and nothing else:
+Someone who can use Closing Circle's stage preview and nothing else:
 
 ```
 rc admin group caster create user 5
@@ -87,4 +97,4 @@ rc admin group greeter create user 1
 rc admin group greeter grant example.greet
 ```
 
-Its members get a Commands tab with that one command in it.
+Members get a Commands tab with that one command in it.
