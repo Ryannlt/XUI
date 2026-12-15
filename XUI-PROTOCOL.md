@@ -3,7 +3,7 @@
 How a mod joins XUI's admin panel: with a few commands and settings in XUI's own tabs, or with a tab of its own. Your mod
 needs no client code. XUI draws everything from the pages your server sends.
 
-This is the reference. To start, copy the example mod in [XUIExample~](XUIExample~/README.md) and read
+This is the reference. To start, copy the [example mod](https://github.com/Ryannlt/XUIExample) and read
 [docs/modding.md](docs/modding.md). Its `Shared/Panel/Join` folder does everything under Finding each other, Messages and
 Rights for you. Read those sections when you write the messages yourself.
 
