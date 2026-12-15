@@ -6,13 +6,13 @@ draws the rest, so you don't write any UI.
 Your mod keeps its own license. The files you copy are MIT, and XUI's GPL doesn't reach a mod that only works with it. The
 [license exceptions](../LICENSE-EXCEPTIONS.md) say so in full.
 
-If you use a coding agent, give it [AGENTS.md](../XUIExample~/AGENTS.md). It has the same steps.
+If you use a coding agent, give it [AGENTS.md](https://github.com/Ryannlt/XUIExample/blob/main/AGENTS.md). It has the same steps.
 
 ## What you need
 
 * The HBox project, with a script mod you can build.
 * XUI on your test server, next to your mod.
-* A copy of this repo, for the example in [XUIExample~](../XUIExample~/README.md).
+* The [example mod](https://github.com/Ryannlt/XUIExample). It has its own repo, so you don't need XUI's source.
 
 ## Commands and settings, or a tab
 
@@ -26,7 +26,7 @@ You can have both. The first one is the quickest to get working.
 
 ## Starting a new mod
 
-1. Copy `XUIExample~` into `Assets/Mods` and rename it to your mod's name, without the `~`.
+1. Download the [example mod](https://github.com/Ryannlt/XUIExample), put it in `Assets/Mods` and rename the folder to your mod's name.
 2. Rename the `XUIExample` folder inside it and `XUIExampleMod.cs` the same way.
 3. Replace `XUIExample` with your name in every `.cs` file.
 4. Set `modName` and `author` in `mod.asset`. The name there is `XUI Example`, with a space.
@@ -48,10 +48,10 @@ You don't need a script scene unless your mod has a `MonoBehaviour` of its own.
 
 ## Adding XUI to a mod you have
 
-1. Copy `XUIExample/Shared/Panel/Protocol` and `XUIExample/Shared/Panel/Join` into your mod.
+1. Copy `XUIExample/Shared/Panel/Protocol` and `XUIExample/Shared/Panel/Join` from the example mod into yours.
 2. Replace `XUIExample.` with your own namespace and a dot in those files.
-3. Copy `XUIExample~/LICENSE` into your `Shared/Panel`. It is the MIT License for the files you just copied.
-4. Make a `ModuleLink` when your mod loads on the server, as [XUIExampleMod.cs](../XUIExample~/XUIExample/XUIExampleMod.cs) does.
+3. Copy the example's `LICENSE` into your `Shared/Panel`. It is the MIT License for the files you just copied.
+4. Make a `ModuleLink` when your mod loads on the server, as [XUIExampleMod.cs](https://github.com/Ryannlt/XUIExample/blob/main/XUIExample/XUIExampleMod.cs) does.
 5. Forward the callbacks that file forwards. XUI hears nothing from your mod until you do.
 6. Keep your own rc commands. Have them and XUI's commands call the same method.
 
@@ -139,7 +139,7 @@ The Showcase has a page for each way to build one. Load the example, find what y
 
 ## Updating
 
-Replace `Protocol` and `Join` with the ones from the newest XUI and replace the namespace again. An older copy keeps working with a
+Replace `Protocol` and `Join` with the ones from the newest example mod and replace the namespace again. An older copy keeps working with a
 newer XUI. You only need the new one for new features.
 
 ## Reference

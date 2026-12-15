@@ -36,7 +36,7 @@ Everyone on the server can open the panel. What they see in it depends on their 
 * [Groups and ranks](docs/groups.md)
 * [Commands](docs/commands.md)
 
-Making a mod? [Adding your mod to XUI](docs/modding.md) shows how to get your commands and settings into the panel, and there is an [example mod](XUIExample~/README.md) to copy from. The [protocol](XUI-PROTOCOL.md) has every detail. [AGENTS.md](XUIExample~/AGENTS.md) is for coding agents.
+Making a mod? [Adding your mod to XUI](docs/modding.md) shows how to get your commands and settings into the panel, and there is an [example mod](https://github.com/Ryannlt/XUIExample) to copy from. The [protocol](XUI-PROTOCOL.md) has every detail. [AGENTS.md](https://github.com/Ryannlt/XUIExample/blob/main/AGENTS.md) is for coding agents.
 
 ## Support
 

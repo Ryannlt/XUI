@@ -1,0 +1,11 @@
+# Unity makes these again on import
+*.meta
+
+# HBox build output
+Build~/
+
+# Unit tests
+Editor/
+
+*.bak
+*.tmp

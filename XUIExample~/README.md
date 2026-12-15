@@ -11,7 +11,7 @@ It has two parts, and you can delete either one.
 
 ## Trying it
 
-1. Copy this folder into `Assets/Mods` in your HBox project and take the `~` off its name.
+1. Download this repo and put it in `Assets/Mods` in your HBox project. Name the folder `XUIExample`.
 2. Build it with HBox's Script Wizard.
 3. Load it on a server together with XUI.
 4. Join as an admin and open XUI with F5.

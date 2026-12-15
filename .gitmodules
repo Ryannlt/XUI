@@ -1,0 +1,4 @@
+[submodule "XUIExample~"]
+	path = XUIExample~
+	url = https://github.com/Ryannlt/XUIExample.git
+	branch = main

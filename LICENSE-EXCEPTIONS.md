@@ -31,9 +31,9 @@ Such a mod can have any license, closed source included.
 
 ## 3. Files under the MIT License
 
-These are under the MIT License in [XUIExample~/LICENSE](XUIExample~/LICENSE) and not under the GNU General Public License:
+These are under the [MIT License](https://github.com/Ryannlt/XUIExample/blob/main/LICENSE) and not under the GNU General Public License:
 
-* everything in `XUIExample~`
+* the [example mod](https://github.com/Ryannlt/XUIExample), which this repo holds as the submodule `XUIExample~`
 * `Xui/Shared/Panel/Protocol`
 * the code samples in `docs` and `XUI-PROTOCOL.md`
 

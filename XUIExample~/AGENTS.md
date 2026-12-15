@@ -32,7 +32,7 @@ Start without a tab. Ask the modder before you add one.
 
 ### Starting a new mod
 
-Copy this whole folder into `Assets/Mods`, name it after the mod without the `~`, and do step 4. Then:
+Put a copy of this whole repo in `Assets/Mods`, name the folder after the mod, and do step 4. Then:
 
 1. Rename the `XUIExample` folder inside it and `XUIExampleMod.cs`, and replace `XUIExample` in every `.cs` file.
 2. In `mod.asset`, set `modName` and `author`. The name there is `XUI Example`, with a space.
